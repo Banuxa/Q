@@ -1,0 +1,273 @@
+<title>Freedoom</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one-screen game cabinet — thin command bar on top, 4:3 screen in the middle, touch controls in the side wings (below the screen on portrait). */
+:root{
+  --bg:#0f0c14; --panel:#1c1724; --panel2:#2a2236; --line:#41354f;
+  --fg:#f2edf7; --dim:#a99fbb; --accent:#ff5b3a; --amber:#ffb547;
+  --body:"Ubuntu",system-ui,"DejaVu Sans",sans-serif; --mono:"Ubuntu Mono","DejaVu Sans Mono",monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--fg)}
+body{margin:0;font-family:var(--body);font-size:15px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;touch-action:manipulation}
+.app{height:100%;display:flex;flex-direction:column;box-sizing:border-box;padding-block:6px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-bottom:6px}
+.top h1{font-family:var(--mono);font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 8px 0 4px;font-weight:700}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;line-height:1.1}
+.btn:hover{border-color:var(--amber)}
+.btn.on{background:var(--amber);color:#1c1200;border-color:var(--amber)}
+.sp{flex:1}
+.main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px}
+.wing{flex:1 1 0;min-width:170px;max-width:320px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;touch-action:none}
+.screen{position:relative;flex:0 0 auto;width:min(calc((100vh - 90px) * 4 / 3),calc(100vw - 420px));min-width:280px}
+canvas{display:block;width:100%;aspect-ratio:4/3;height:auto;background:#000;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(0,0,0,.6)}
+.stick{width:178px;height:178px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,rgba(255,255,255,.06),rgba(255,255,255,.02));position:relative;touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(255,91,58,.3);border:2px solid var(--accent);pointer-events:none}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-align:center}
+.pair{display:flex;gap:10px}
+.tb{min-width:74px;height:64px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--fg);font-size:20px;cursor:pointer;touch-action:none;padding:0 10px}
+.tb.act{background:var(--amber);color:#1c1200;border-color:var(--amber)}
+.fire{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff7a5c,#c22f14);border:3px solid #ff9b84;color:#fff;font-size:20px;font-weight:700;letter-spacing:.06em;cursor:pointer;touch-action:none}
+.fire.act{filter:brightness(1.35);transform:scale(.97)}
+.use{min-width:132px;height:64px;font-size:17px}
+.weap{display:grid;grid-template-columns:repeat(4,52px);gap:6px}
+.weap .tb{min-width:0;height:46px;font-size:18px;border-radius:10px}
+.cover{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,6,12,.82);border-radius:6px;text-align:center;padding:16px}
+.cover .box{display:grid;gap:12px;justify-items:center;max-width:46ch}
+.cover h2{margin:0;font-family:var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-size:clamp(22px,4vw,34px)}
+.cover p{margin:0;color:var(--dim);font-size:14px;line-height:1.45}
+.cover .go{font-size:20px;padding:14px 34px;min-height:56px}
+.credits{font-size:12px!important}
+@media (max-width:860px),(orientation:portrait){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  .main{flex-wrap:wrap;align-content:flex-start}
+  .screen{width:min(100%,calc((100vh - 330px) * 4 / 3));min-width:0;order:0;flex-basis:100%}
+  .wing{order:1;height:auto;min-width:0;flex-basis:44%;padding-block:8px}
+  .stick{width:150px;height:150px}.fire{width:110px;height:110px}
+}
+</style>
+
+<script type="application/x-gzip-base64" id="wad">%%WAD%%</script>
+<div class="app">
+  <div class="top">
+    <button class="btn" id="back" type="button">← Аркада</button>
+    <h1>Freedoom</h1>
+    <button class="btn" data-key="27" type="button">Меню</button>
+    <button class="btn" data-key="13" type="button">Ввод</button>
+    <button class="btn" data-key="121" type="button">Да</button>
+    <button class="btn" data-key="110" type="button">Нет</button>
+    <button class="btn" data-key="9" type="button">Карта</button>
+    <button class="btn" id="run" type="button">Бег: выкл</button>
+    <span class="sp"></span>
+    <button class="btn" id="mute" type="button">Звук: вкл</button>
+    <button class="btn" id="fs" type="button">Во весь экран</button>
+  </div>
+  <div class="main">
+    <div class="wing" id="left">
+      <div class="label">Ходьба и повороты</div>
+      <div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+      <div class="pair"><button class="tb" data-hold="160" type="button" aria-label="Шаг влево">⇤</button><button class="tb" data-hold="161" type="button" aria-label="Шаг вправо">⇥</button></div>
+      <div class="label">Шаг вбок</div>
+    </div>
+    <div class="screen">
+      <canvas id="cv" width="320" height="200"></canvas>
+      <div class="cover" id="cover"><div class="box">
+        <h2>Freedoom</h2>
+        <p id="msg">Распаковываю уровни…</p>
+        <button class="btn on go" id="go" type="button" hidden>Играть</button>
+        <p class="credits">Движок: doomgeneric, основан на исходном коде DOOM (GPL-2.0). Уровни, графика, звук и музыка: проект Freedoom (лицензия BSD).</p>
+      </div></div>
+    </div>
+    <div class="wing" id="right">
+      <button class="fire" data-hold="163" type="button">ОГОНЬ</button>
+      <button class="tb use" data-hold="162" type="button">Открыть / нажать</button>
+      <div class="weap">
+        <button class="tb" data-key="49" type="button">1</button><button class="tb" data-key="50" type="button">2</button><button class="tb" data-key="51" type="button">3</button><button class="tb" data-key="52" type="button">4</button>
+        <button class="tb" data-key="53" type="button">5</button><button class="tb" data-key="54" type="button">6</button><button class="tb" data-key="55" type="button">7</button>
+      </div>
+      <div class="label">Оружие</div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var Module={noInitialRun:true,print:function(){},printErr:function(){},onRuntimeInitialized:function(){window.__rt=true;window.__bootCheck&&window.__bootCheck()}};
+
+/* ===== audio ===== */
+var AC=null,master=null,sfxBus=null,musBus=null,noiseBuf=null,muted=false;
+function initAudio(){
+  if(AC)return;
+  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+  master=AC.createGain();master.gain.value=muted?0:1;master.connect(AC.destination);
+  sfxBus=AC.createGain();sfxBus.gain.value=.9;sfxBus.connect(master);
+  const comp=AC.createDynamicsCompressor();comp.connect(master);
+  musBus=AC.createGain();musBus.gain.value=.5;musBus.connect(comp);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+}
+
+/* sound effects: DMX lumps (format 3, unsigned 8-bit PCM) */
+const sfxCache=new Map(),chans=[];
+function sfxParams(c,vol,sep){if(!c)return;const t=AC.currentTime;c.g.gain.setTargetAtTime(Math.max(0,Math.min(1,vol/127)),t,.01);c.p.pan.setTargetAtTime(Math.max(-1,Math.min(1,(sep-128)/127)),t,.01)}
+
+/* music: tiny General MIDI synth */
+function parseMidi(d){
+  if(d.length<14||String.fromCharCode(d[0],d[1],d[2],d[3])!=='MThd')return null;
+  let p=4;const u32=()=>((d[p++]<<24)|(d[p++]<<16)|(d[p++]<<8)|d[p++])>>>0,u16=()=>(d[p++]<<8)|d[p++],vlq=()=>{let v=0,b;do{b=d[p++];v=(v<<7)|(b&127)}while(b&128&&p<d.length);return v};
+  const hl=u32();u16();const nt=u16(),div=u16()||96;p=8+hl;const evs=[];
+  for(let t=0;t<nt&&p+8<=d.length;t++){const id=String.fromCharCode(d[p],d[p+1],d[p+2],d[p+3]);p+=4;const len=u32(),end=Math.min(d.length,p+len);
+    if(id!=='MTrk'){p=end;continue}let tick=0,rs=0;
+    while(p<end){tick+=vlq();let st=d[p];if(st&128){p++;if(st<0xf0)rs=st}else st=rs;
+      if(st===0xff){const ty=d[p++],l=vlq();if(ty===0x51)evs.push({tick,k:1,v:(d[p]<<16)|(d[p+1]<<8)|d[p+2]});p+=l;if(ty===0x2f)break}
+      else if(st===0xf0||st===0xf7){p+=vlq()}
+      else{const hi=st&0xf0,a=d[p++],b=(hi===0xc0||hi===0xd0)?0:d[p++];evs.push({tick,k:hi,ch:st&15,a,b})}}
+    p=end}
+  evs.sort((x,y)=>x.tick-y.tick);
+  let tempo=500000,lt=0,sec=0;for(const e of evs){sec+=(e.tick-lt)*tempo/1e6/div;lt=e.tick;e.t=sec;if(e.k===1)tempo=e.v}
+  return{evs,dur:sec};
+}
+const Mus={evs:null,i:0,t0:0,dur:0,loop:false,on:false,paused:false,pauseAt:0,timer:0,ch:[],voices:0};
+function timbre(p){
+  if(p<8)return{w:'triangle',f:0,a:.005,d:.5,s:.25,g:1};
+  if(p<16)return{w:'sine',f:0,a:.002,d:.3,s:.1,g:.9};
+  if(p<24)return{w:'square',f:1800,a:.01,d:1,s:.9,g:.55};
+  if(p<29)return{w:'sawtooth',f:2200,a:.005,d:.4,s:.4,g:.7};
+  if(p<32)return{w:'sawtooth',f:3200,a:.005,d:2,s:.85,g:.8};
+  if(p<40)return{w:'sawtooth',f:700,a:.005,d:.5,s:.6,g:1.2};
+  if(p<56)return{w:'sawtooth',f:1600,a:.06,d:1,s:.85,g:.5};
+  if(p<64)return{w:'sawtooth',f:2000,a:.03,d:.6,s:.75,g:.6};
+  if(p<72)return{w:'square',f:1500,a:.02,d:.6,s:.8,g:.5};
+  if(p<80)return{w:'triangle',f:0,a:.02,d:.6,s:.8,g:.6};
+  if(p<88)return{w:'square',f:3000,a:.005,d:.6,s:.8,g:.5};
+  if(p<96)return{w:'sawtooth',f:1200,a:.15,d:1,s:.9,g:.45};
+  return{w:'triangle',f:0,a:.01,d:.4,s:.5,g:.6};
+}
+function chReset(){Mus.ch.forEach(c=>{try{c.g.disconnect()}catch(e){}});Mus.ch=[];
+  for(let i=0;i<16;i++){const g=AC.createGain(),pn=AC.createStereoPanner();g.gain.value=100/127;g.connect(pn);pn.connect(musBus);Mus.ch.push({prog:0,vol:100,expr:127,pan:64,bend:0,notes:new Map(),g,pn})}}
+function chUpdate(c,when){c.g.gain.setTargetAtTime((c.vol/127)*(c.expr/127),when,.01);c.pn.pan.setTargetAtTime((c.pan-64)/64,when,.01)}
+function noise(dest,when,hp,dec,vol){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=AC.createGain();g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(.0001,when+dec);s.connect(f);f.connect(g);g.connect(dest);s.start(when,Math.random()*.5);s.stop(when+dec+.05)}
+function tone(dest,when,f0,f1,dec,vol,type){const o=AC.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,when);o.frequency.exponentialRampToValueAtTime(f1,when+dec*.6);const g=AC.createGain();g.gain.setValueAtTime(vol,when);g.gain.exponentialRampToValueAtTime(.0001,when+dec);o.connect(g);g.connect(dest);o.start(when);o.stop(when+dec+.05)}
+function drum(n,vel,when){const v=vel/127*.55,d=Mus.ch[9].g;
+  if(n===35||n===36)tone(d,when,160,45,.25,v*1.5);
+  else if(n>=37&&n<=40){noise(d,when,900,.16,v);tone(d,when,190,120,.08,v*.5,'triangle')}
+  else if(n===42||n===44)noise(d,when,7000,.05,v*.45);
+  else if(n===46)noise(d,when,7000,.25,v*.45);
+  else if(n===49||n===52||n===55||n===57)noise(d,when,4000,.9,v*.4);
+  else if(n===51||n===53||n===59)noise(d,when,6000,.4,v*.3);
+  else if(n>=41&&n<=50)tone(d,when,80+(n-41)*18,50+(n-41)*10,.25,v);
+  else noise(d,when,2000,.1,v*.35)}
+function noteOff(c,n,when){const v=c.notes.get(n);if(!v)return;c.notes.delete(n);try{v.g.gain.cancelScheduledValues(when);v.g.gain.setTargetAtTime(0,when,.05);v.o.stop(when+.4)}catch(e){}}
+function noteOn(chi,n,vel,when){if(chi===9){drum(n,vel,when);return}const c=Mus.ch[chi];if(c.notes.has(n))noteOff(c,n,when);if(Mus.voices>40)return;
+  const T=timbre(c.prog),o=AC.createOscillator();o.type=T.w;o.frequency.value=440*Math.pow(2,(n-69)/12);o.detune.value=c.bend*100;
+  const g=AC.createGain(),pk=(vel/127)*T.g*.2;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(pk,when+T.a);g.gain.setTargetAtTime(pk*T.s,when+T.a,T.d);
+  let out=o;if(T.f){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=T.f;o.connect(f);out=f}out.connect(g);g.connect(c.g);
+  o.start(when);Mus.voices++;o.onended=()=>{Mus.voices--};c.notes.set(n,{o,g})}
+function handle(e,when){if(e.k===1)return;const c=Mus.ch[e.ch];
+  switch(e.k){case 0x90:if(e.b>0){noteOn(e.ch,e.a,e.b,when);break}noteOff(c,e.a,when);break;
+    case 0x80:noteOff(c,e.a,when);break;
+    case 0xb0:if(e.a===7)c.vol=e.b;else if(e.a===11)c.expr=e.b;else if(e.a===10)c.pan=e.b;else if(e.a===121){c.expr=127;c.bend=0}else if(e.a===120||e.a===123){for(const n of[...c.notes.keys()])noteOff(c,n,when)}chUpdate(c,when);break;
+    case 0xc0:c.prog=e.a;break;
+    case 0xe0:c.bend=(((e.b<<7)|e.a)-8192)/8192*2;for(const v of c.notes.values())v.o.detune.setValueAtTime(c.bend*100,when);break}}
+function allNotesOff(when){Mus.ch.forEach(c=>{for(const n of[...c.notes.keys()])noteOff(c,n,when)})}
+function pump(){if(!Mus.on||Mus.paused||!AC)return;const hz=AC.currentTime+.3;
+  for(let guard=0;guard<4000;guard++){
+    if(Mus.i>=Mus.evs.length){if(Mus.loop&&Mus.dur>.5){Mus.t0+=Mus.dur;Mus.i=0}else{Mus.on=false;clearInterval(Mus.timer);return}}
+    const e=Mus.evs[Mus.i],w=Mus.t0+e.t;if(w>hz)break;handle(e,Math.max(w,AC.currentTime));Mus.i++}}
+
+/* hooks called from the engine */
+window.DG={
+  img:null,u32:null,cx:null,
+  draw(heap,ptr,w,h){if(!this.img){const cv=document.getElementById('cv');cv.width=w;cv.height=h;this.cx=cv.getContext('2d');this.img=this.cx.createImageData(w,h);this.u32=new Uint32Array(this.img.data.buffer)}
+    const src=new Uint32Array(heap.buffer,ptr,w*h),o=this.u32;for(let i=0;i<src.length;i++){const p=src[i];o[i]=0xff000000|((p&0xff)<<16)|(p&0xff00)|((p>>>16)&0xff)}this.cx.putImageData(this.img,0,0)},
+  title(){},
+  sfxStart(heap,ch,id,ptr,len,vol,sep){if(!AC)return;let buf=sfxCache.get(id);
+    if(buf===undefined){buf=null;const d=heap.subarray(ptr,ptr+len);if(len>8&&(d[0]|(d[1]<<8))===3){const rate=d[2]|(d[3]<<8);let n=Math.min((d[4]|(d[5]<<8)|(d[6]<<16)|(d[7]<<24))>>>0,len-8),st=8;if(n>32){st=24;n-=32}
+        if(n>0&&rate>=3000){try{buf=AC.createBuffer(1,n,rate);const f=buf.getChannelData(0);for(let i=0;i<n;i++)f[i]=(d[st+i]-128)/128}catch(e){buf=null}}}
+      sfxCache.set(id,buf)}
+    if(!buf)return;this.sfxStop(ch);const s=AC.createBufferSource(),g=AC.createGain(),p=AC.createStereoPanner();s.buffer=buf;s.connect(g);g.connect(p);p.connect(sfxBus);
+    const c={s,g,p,on:true};chans[ch]=c;sfxParams(c,vol,sep);g.gain.value=Math.max(0,Math.min(1,vol/127));s.onended=()=>{c.on=false};s.start()},
+  sfxUpdate(ch,vol,sep){if(AC)sfxParams(chans[ch],vol,sep)},
+  sfxStop(ch){const c=chans[ch];if(c&&c.on){c.on=false;try{c.s.stop()}catch(e){}}},
+  sfxPlaying(ch){const c=chans[ch];return!!(c&&c.on)},
+  musicPlay(heap,ptr,len,loop){this.musicStop();if(!AC)return;const m=parseMidi(heap.slice(ptr,ptr+len));if(!m)return;chReset();
+    Object.assign(Mus,{evs:m.evs,dur:m.dur,i:0,t0:AC.currentTime+.1,loop:!!loop,on:true,paused:false});Mus.timer=setInterval(pump,40);pump()},
+  musicStop(){Mus.on=false;clearInterval(Mus.timer);if(AC)allNotesOff(AC.currentTime)},
+  musicPause(p){if(!AC||!Mus.on)return;if(p&&!Mus.paused){Mus.paused=true;Mus.pauseAt=AC.currentTime;clearInterval(Mus.timer);allNotesOff(AC.currentTime)}
+    else if(!p&&Mus.paused){Mus.t0+=AC.currentTime-Mus.pauseAt;Mus.paused=false;Mus.timer=setInterval(pump,40)}},
+  musicVolume(v){if(musBus)musBus.gain.setTargetAtTime(v/127*.6,AC.currentTime,.05)},
+  musicPlaying(){return Mus.on}
+};
+</script>
+<script>%%DOOMJS%%</script>
+<script>
+"use strict";
+(function(){
+  const $=id=>document.getElementById(id);
+  let started=false,wad=null,running=false;
+  const down=new Map(); /* doom key -> number of holders */
+  function key(k,on){if(!running)return;const n=down.get(k)||0;
+    if(on){down.set(k,n+1);if(n===0)Module._dg_key(1,k)}else{if(n<=0)return;down.set(k,n-1);if(n===1)Module._dg_key(0,k)}}
+  function tap(k){key(k,true);setTimeout(()=>key(k,false),90)}
+  function releaseAll(){for(const [k,n] of down)if(n>0)Module._dg_key(0,k);down.clear();if(runOn&&running){down.set(0xb6,1);Module._dg_key(1,0xb6)}}
+
+  /* keyboard */
+  const KM={ArrowUp:0xad,ArrowDown:0xaf,ArrowLeft:0xac,ArrowRight:0xae,KeyW:0xad,KeyS:0xaf,KeyA:0xa0,KeyD:0xa1,Comma:0xa0,Period:0xa1,ControlLeft:0xa3,ControlRight:0xa3,Space:0xa2,KeyE:0xa2,ShiftLeft:0xb6,ShiftRight:0xb6,AltLeft:0xb8,AltRight:0xb8,Enter:13,NumpadEnter:13,Escape:27,Tab:9,Backspace:0x7f,Equal:0x3d,Minus:0x2d,NumpadAdd:0x3d,NumpadSubtract:0x2d,Pause:0xff};
+  for(let i=1;i<=10;i++)KM['F'+i]=0x80+0x3a+i;KM.F11=0x80+0x57;KM.F12=0x80+0x58;
+  const codeOf=e=>{if(KM[e.code]!==undefined)return KM[e.code];let m=/^Digit(\d)$/.exec(e.code);if(m)return 48+(+m[1]);m=/^Key([A-Z])$/.exec(e.code);if(m)return m[1].toLowerCase().charCodeAt(0);return -1};
+  addEventListener('keydown',e=>{if(!running)return;const k=codeOf(e);if(k<0)return;e.preventDefault();if(e.repeat)return;key(k,true)});
+  addEventListener('keyup',e=>{if(!running)return;const k=codeOf(e);if(k<0)return;e.preventDefault();key(k,false)});
+  addEventListener('blur',releaseAll);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+
+  /* touch buttons */
+  document.querySelectorAll('[data-hold]').forEach(b=>{const k=+b.dataset.hold;let id=null;
+    b.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;try{b.setPointerCapture(id)}catch(_){}b.classList.add('act');key(k,true)});
+    const up=e=>{if(e.pointerId!==id)return;id=null;b.classList.remove('act');key(k,false)};
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
+    b.addEventListener('contextmenu',e=>e.preventDefault())});
+  document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tap(+b.dataset.key);b.classList.add('act');setTimeout(()=>b.classList.remove('act'),120)});b.addEventListener('contextmenu',e=>e.preventDefault())});
+
+  /* joystick: up/down = walk, left/right = turn */
+  const st=$('stick'),kn=$('knob');let sid=null,cx=0,cy=0;const sk={u:false,d:false,l:false,r:false};
+  function setDir(n,on,k){if(sk[n]!==on){sk[n]=on;key(k,on)}}
+  function stickMove(e){const R=st.clientWidth/2;let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+    kn.style.transform='translate('+(dx*R*.6)+'px,'+(dy*R*.6)+'px)';
+    setDir('u',dy<-.3,0xad);setDir('d',dy>.3,0xaf);setDir('l',dx<-.3,0xac);setDir('r',dx>.3,0xae)}
+  st.addEventListener('pointerdown',e=>{e.preventDefault();if(sid!==null)return;sid=e.pointerId;try{st.setPointerCapture(sid)}catch(_){}const r=st.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;stickMove(e)});
+  st.addEventListener('pointermove',e=>{if(e.pointerId===sid)stickMove(e)});
+  const sEnd=e=>{if(e.pointerId!==sid)return;sid=null;kn.style.transform='';setDir('u',false,0xad);setDir('d',false,0xaf);setDir('l',false,0xac);setDir('r',false,0xae)};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,sEnd));
+  document.querySelector('.main').addEventListener('contextmenu',e=>e.preventDefault());
+
+  /* top bar */
+  let runOn=false;const runB=$('run');
+  runB.onclick=()=>{runOn=!runOn;runB.textContent='Бег: '+(runOn?'вкл':'выкл');runB.classList.toggle('on',runOn);key(0xb6,runOn);runB.blur()};
+  const muteB=$('mute');muteB.onclick=()=>{muted=!muted;muteB.textContent='Звук: '+(muted?'выкл':'вкл');if(master)master.gain.value=muted?0:1;muteB.blur()};
+  const fsB=$('fs');if(!document.fullscreenEnabled)fsB.hidden=true;
+  fsB.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}fsB.blur()};
+  document.addEventListener('fullscreenchange',()=>{fsB.textContent=document.fullscreenElement?'Обычный экран':'Во весь экран'});
+  $('back').onclick=()=>{if(history.length>1)history.back();else location.href='index.html'};
+
+  /* boot: unpack WAD, wait for the runtime, then start on a tap (audio needs a gesture) */
+  async function unpack(){
+    const el=$('wad'),b64=el.textContent.trim();el.textContent='';
+    if(!b64||b64.indexOf('%%')===0)throw new Error('В файле нет данных уровней.');
+    if(typeof DecompressionStream==='undefined')throw new Error('Браузер слишком старый: обнови Firefox или Chrome.');
+    const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const out=new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip')));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  function ready(){if(wad&&window.__rt){$('msg').textContent='Готово. Нажми «Играть». В меню выбирай пункты джойстиком и кнопкой «Ввод».';$('go').hidden=false}}
+  window.__bootCheck=ready;
+  unpack().then(w=>{wad=w;ready()}).catch(e=>{$('msg').textContent='Не удалось загрузить уровни: '+e.message});
+  $('go').onclick=()=>{if(started)return;started=true;initAudio();$('cover').hidden=true;
+    const FS=Module.FS;try{FS.mkdir('/wad')}catch(e){}FS.writeFile('/wad/freedoom1.wad',wad);wad=null;
+    let synced=false;const begin=()=>{if(synced)return;synced=true;try{FS.chdir('/save')}catch(e){}running=true;if(runOn)key(0xb6,true);
+      try{Module.callMain([])}catch(e){if(e!=='unwind'&&!(e&&e.name==='ExitStatus'))console.error(e)}
+      setInterval(()=>{try{FS.syncfs(false,()=>{})}catch(e){}},4000)};
+    try{FS.mkdir('/save');FS.mount(Module.IDBFS,{},'/save');FS.syncfs(true,()=>begin());setTimeout(begin,2500)}catch(e){begin()}};
+})();
+</script>

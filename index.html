@@ -193,7 +193,7 @@ button{touch-action:manipulation}
 <div class="wrap">
   <section id="menu">
     <header class="top">
-      <div class="eyebrow">21 игра · без установки · без интернета</div>
+      <div class="eyebrow">22 игры · без установки · без интернета</div>
       <h1>Карманная аркада</h1>
       <p class="lead">Весь пак в одном HTML-файле. Он открывается в Firefox на чистой Ubuntu, права администратора, терминал и интернет не нужны. Всё управляется касаниями экрана, клавиатура не обязательна.</p>
     </header>
@@ -311,7 +311,7 @@ function renderMenu(){
     b.children[0].textContent=g.tag;b.children[1].textContent=g.name;b.children[2].textContent=g.desc;
     b.children[3].textContent=v==null?'Ещё не играли':(g.bestLabel||'Рекорд')+': '+fmtBest(g,v);
     if(v==null)b.children[3].classList.add('none');
-    b.onclick=()=>openGame(g);grid.appendChild(b);
+    if(g.href){b.children[3].textContent=g.note;b.children[3].classList.add('none');b.onclick=()=>{location.href=g.href}}else b.onclick=()=>openGame(g);grid.appendChild(b);
   });
 }
 $('#back').onclick=toMenu;$('#ovm').onclick=toMenu;
@@ -941,6 +941,9 @@ reg({id:'sea',name:'Морской бой',tag:'Настольные',desc:'Фл
     if(r==='miss'){turn='me';render()}else{render();a.after(650,aiTurn)}}
   render();
 }});
+
+/* ========== 22. Freedoom (separate file) ========== */
+reg({id:'freedoom',name:'Freedoom',tag:'Шутер',desc:'Шутер от первого лица на открытом движке DOOM с бесплатными уровнями Freedoom. Музыка, звук, сохранения, сенсорное управление.',href:'doom.html',note:'Открывается файлом doom.html из той же папки'});
 
 renderMenu();
 </script>
