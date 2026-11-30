@@ -40,6 +40,19 @@ canvas{display:block;width:100%;aspect-ratio:4/3;height:auto;background:#000;ima
 .cover p{margin:0;color:var(--dim);font-size:14px;line-height:1.45}
 .cover .go{font-size:20px;padding:14px 34px;min-height:56px}
 .credits{font-size:12px!important}
+[data-mode=phone] .top{gap:4px 6px;padding-bottom:4px}
+[data-mode=phone] .top h1{display:none}
+[data-mode=phone] .btn{min-height:36px;padding:5px 9px;font-size:13px}
+[data-mode=phone] .screen{width:min(calc((100vh - 64px) * 4 / 3),calc(100vw - 300px))}
+[data-mode=phone] .wing{min-width:130px;gap:8px}
+[data-mode=phone] .stick{width:132px;height:132px}
+[data-mode=phone] .knob{width:58px;height:58px;margin:-29px 0 0 -29px}
+[data-mode=phone] .fire{width:96px;height:96px;font-size:16px}
+[data-mode=phone] .tb{min-width:58px;height:50px;font-size:17px}
+[data-mode=phone] .use{min-width:110px;font-size:14px}
+[data-mode=phone] .weap{grid-template-columns:repeat(4,38px)}
+[data-mode=phone] .weap .tb{height:36px;font-size:15px;min-width:0}
+[data-mode=phone] .label{display:none}
 @media (max-width:860px),(orientation:portrait){
   body{overflow:auto}
   .app{height:auto;min-height:100%}
@@ -62,6 +75,7 @@ canvas{display:block;width:100%;aspect-ratio:4/3;height:auto;background:#000;ima
     <button class="btn" data-key="9" type="button">Карта</button>
     <button class="btn" id="run" type="button">Бег: выкл</button>
     <span class="sp"></span>
+    <button class="btn" id="mode" type="button">Режим</button>
     <button class="btn" id="mute" type="button">Звук: вкл</button>
     <button class="btn" id="fs" type="button">Во весь экран</button>
   </div>
@@ -246,7 +260,13 @@ window.DG={
   let runOn=false;const runB=$('run');
   runB.onclick=()=>{runOn=!runOn;runB.textContent='Бег: '+(runOn?'вкл':'выкл');runB.classList.toggle('on',runOn);key(0xb6,runOn);runB.blur()};
   const muteB=$('mute');muteB.onclick=()=>{muted=!muted;muteB.textContent='Звук: '+(muted?'выкл':'вкл');if(master)master.gain.value=muted?0:1;muteB.blur()};
-  const fsB=$('fs');if(!document.fullscreenEnabled)fsB.hidden=true;
+  const fsB=$('fs'),modeB=$('mode');
+  let mode=null;try{mode=JSON.parse(localStorage.getItem('arc.mode'))}catch(e){}
+  if(mode!=='phone'&&mode!=='monitor')mode=Math.min(screen.width,screen.height)<700?'phone':'monitor';
+  function applyMode(){document.documentElement.dataset.mode=mode;fsB.hidden=mode==='monitor'||!document.fullscreenEnabled;modeB.textContent=mode==='phone'?'Режим: телефон':'Режим: монитор';
+    if(mode==='monitor'&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}}
+  modeB.onclick=()=>{mode=mode==='phone'?'monitor':'phone';try{localStorage.setItem('arc.mode',JSON.stringify(mode))}catch(e){}applyMode();modeB.blur()};
+  applyMode();
   fsB.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}fsB.blur()};
   document.addEventListener('fullscreenchange',()=>{fsB.textContent=document.fullscreenElement?'Обычный экран':'Во весь экран'});
   $('back').onclick=()=>{if(history.length>1)history.back();else location.href='index.html'};
