@@ -29,6 +29,31 @@ button{font:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--dim);font-size:14px}
 .modes .chip.on{background:var(--amber);border-color:var(--amber);color:#1c1400}
+.modes .netchip{border-color:var(--cyan);color:var(--fg)}
+.modes .netchip.on{background:var(--green);border-color:var(--green);color:#06210f}
+#netInd{color:var(--green);border-color:var(--green)}
+.netgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.ncard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;min-width:0}
+.ncard h3{margin:0;font-size:17px;font-weight:500}
+.ncard p{margin:0;color:var(--dim);font-size:14px}
+.ncard .row{justify-content:flex-start}
+.ncard textarea{width:100%;box-sizing:border-box;min-height:84px;background:#0c0e22;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px var(--mono);resize:vertical;word-break:break-all;user-select:text}
+#nQr{background:#fff;border-radius:8px;max-width:100%;height:auto;justify-self:center}
+#nCam{width:100%;border-radius:8px;background:#000}
+.netst{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);color:var(--dim);font-size:15px}
+.netst i{width:10px;height:10px;border-radius:50%;background:var(--pink)}
+.netst.on i{background:var(--green)}
+.netst small{color:var(--dim)}
+.nerr{color:var(--pink);margin:0 0 12px}
+#nLog{height:170px;overflow:auto;background:#0c0e22;border-radius:8px;padding:8px 10px;font-size:14px;display:grid;align-content:start;gap:4px;user-select:text}
+#nLog .mine{color:var(--cyan)}
+.nrow input{flex:1;min-width:0;min-height:42px;background:#0c0e22;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+.ngames{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--amber);color:var(--fg);padding:10px 18px;border-radius:10px;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.netgate{display:grid;gap:12px;justify-items:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:440px}
+.netgate p{margin:0;color:var(--dim)}
+.board.flip{transform:rotate(180deg)}
+.board.flip button>*{transform:rotate(180deg)}
 [data-mode=phone] .wrap{padding-block:10px 20px}
 [data-mode=phone] .top{margin-bottom:14px}
 [data-mode=phone] .top h1{font-size:30px}
@@ -291,7 +316,7 @@ button{touch-action:manipulation}
       <h1>Карманная аркада</h1>
       <p class="lead">Весь пак в одном HTML-файле. Он открывается в Firefox на чистой Ubuntu, права администратора, терминал и интернет не нужны. Всё управляется касаниями экрана, клавиатура не обязательна.</p>
     </header>
-    <div class="modes" id="modes"><span>Экран:</span><button class="chip" type="button" data-mode="monitor">Сенсорный монитор</button><button class="chip" type="button" data-mode="phone">Телефон</button></div>
+    <div class="modes" id="modes"><span>Экран:</span><button class="chip" type="button" data-mode="monitor">Сенсорный монитор</button><button class="chip" type="button" data-mode="phone">Телефон</button><button class="chip netchip" id="netBtn" type="button">Игра по сети</button></div>
     <div class="chips" id="chips"></div>
     <div class="grid" id="grid"></div>
     <details class="help">
@@ -313,6 +338,7 @@ button{touch-action:manipulation}
         <span><span id="slabel">Счёт</span> <b id="score">0</b></span>
         <span class="bst"><span id="blabel">Рекорд</span> <b id="best">—</b></span>
       </div>
+      <button class="btn" id="netInd" type="button" hidden>● По сети</button>
       <button class="btn" id="mode" type="button">Режим</button>
       <button class="btn" id="fs" type="button">На весь экран</button>
       <button class="btn" id="snd" type="button">Звук: вкл</button>
@@ -324,8 +350,54 @@ button{touch-action:manipulation}
     </div>
     <p class="hint" id="hint"></p>
   </section>
+
+  <section id="netv" hidden>
+    <div class="bar">
+      <button class="btn" id="netBack" type="button">← Все игры</button>
+      <h2>Игра по сети</h2>
+      <span class="netst" id="netSt"><i></i><span id="netStTxt">Не подключено</span><small id="netPing"></small></span>
+      <button class="btn" id="nReset" type="button" hidden>Начать подключение заново</button>
+    </div>
+    <p class="nerr" id="nErr" hidden></p>
+    <div class="netgrid">
+      <div class="ncard" id="nPick">
+        <h3>Соедини два устройства</h3>
+        <p>Оба устройства должны быть в одной Wi‑Fi сети. Интернет и сервер не нужны: коды передаются через QR‑код или копированием.</p>
+        <div class="row"><button class="btn on" id="nHost" type="button">Создать игру (первое устройство)</button><button class="btn" id="nJoin" type="button">Подключиться (второе устройство)</button></div>
+        <p>Не сработает в гостевых и многих офисных сетях: там устройства не видят друг друга.</p>
+      </div>
+      <div class="ncard" id="nShow" hidden>
+        <h3 id="nShowT"></h3>
+        <canvas id="nQr" width="10" height="10"></canvas>
+        <textarea id="nMy" readonly aria-label="Код подключения"></textarea>
+        <div class="row"><button class="btn" id="nCopy" type="button">Копировать код</button></div>
+      </div>
+      <div class="ncard" id="nRead" hidden>
+        <h3 id="nReadT"></h3>
+        <button class="btn on" id="nScan" type="button">Сканировать QR камерой</button>
+        <video id="nCam" playsinline muted hidden></video>
+        <textarea id="nTheir" placeholder="…или вставь код сюда" aria-label="Код с другого устройства"></textarea>
+        <div class="row"><button class="btn" id="nApply" type="button">Применить код</button></div>
+      </div>
+      <div class="ncard" id="nOk" hidden>
+        <h3>Устройства соединены</h3>
+        <p>Выбери игру. У соперника она откроется сама, «Заново» перезапускает партию у обоих.</p>
+        <div class="ngames" id="nGames"></div>
+      </div>
+      <div class="ncard" id="nChat" hidden>
+        <h3>Чат</h3>
+        <div id="nLog"></div>
+        <div class="row nrow"><input id="nMsg" placeholder="Сообщение" aria-label="Сообщение" autocomplete="off"><button class="btn on" id="nSend" type="button">Отправить</button></div>
+      </div>
+    </div>
+  </section>
+  <div id="toast" role="status" hidden></div>
 </div>
 
+<script>
+/* qrcode-generator, (c) Kazuhiko Arase, MIT License */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -377,24 +449,29 @@ function makeApi(g){
     best(v,key){const k='best.'+(key||g.id),b=store.get(k,null);const better=b==null||(g.lower?v<b:v>b);if(better)store.set(k,v);a.showBest(key);return better},
     over(t,s){ov.hidden=false;$('#ovt').textContent=t;$('#ovs').textContent=s||'';$('#ovr').focus()},
     finish(t,s,v,key){const nb=v!=null&&a.best(v,key);a.over(t,s+(nb?' · новый рекорд!':''));if(nb)beep(880,.25,'triangle',.08)},
+    net(fn){NET.handlers.add(fn);subs.push(()=>NET.handlers.delete(fn))},
+    send(o){NET.send(Object.assign({t:'g',game:g.id},o))},
+    netGate(){if(NET.connected)return true;const box=a.el('div','netgate');a.el('b','',box,'Нет соединения со вторым устройством');a.el('p','',box,'Сначала соедини два устройства по Wi‑Fi, потом выбери эту игру.');a.btn('Подключить устройства',box,()=>showNet(),'on');return false},
     cleanup(){subs.forEach(f=>f());subs.length=0}
   };
   a.on(window,'keydown',e=>down.add(e.code));a.on(window,'keyup',e=>down.delete(e.code));a.on(window,'blur',()=>down.clear());
   return a;
 }
 
-function openGame(g){
+function openGame(g,remote){
+  const netNow=isNet(g)&&NET.connected;if(netGameOpen&&!(netNow&&netGameOpen===g.id))NET.send({t:'leave',game:netGameOpen});netGameOpen=null;
   closeGame();cur=g;
-  $('#menu').hidden=true;$('#view').hidden=false;ov.hidden=true;
+  $('#menu').hidden=true;$('#netv').hidden=true;$('#view').hidden=false;ov.hidden=true;
   $('#gname').textContent=g.name;$('#hint').textContent=g.hint;
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
   stage.innerHTML='';
   api=makeApi(g);api.showBest();g.start(api);
+  if(netNow){netGameOpen=g.id;if(!remote)NET.send({t:'open',game:g.id})}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   window.scrollTo(0,0);
 }
 function closeGame(){if(api)api.cleanup();api=null}
-function toMenu(){closeGame();cur=null;stage.innerHTML='';$('#view').hidden=true;$('#menu').hidden=false;renderMenu()}
+function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';$('#view').hidden=true;$('#netv').hidden=true;$('#menu').hidden=false;renderMenu()}
 function renderMenu(){
   const tags=['Все',...new Set(games.map(g=>g.tag))];
   const ch=$('#chips');ch.innerHTML='';
@@ -428,6 +505,82 @@ function setMode(m){devMode=m;store.set('mode',m);applyMode();if(cur)openGame(cu
 document.querySelectorAll('#modes [data-mode]').forEach(b=>{b.onclick=()=>setMode(b.dataset.mode)});
 $('#mode').onclick=()=>setMode(devMode==='phone'?'monitor':'phone');
 applyMode();
+
+/* ===== Игра по сети: WebRTC напрямую между устройствами, без сервера ===== */
+const NET={pc:null,dc:null,role:null,connected:false,handlers:new Set(),timer:0,
+  send(o){try{if(this.dc&&this.dc.readyState==='open')this.dc.send(JSON.stringify(o))}catch(e){}}};
+const isNet=g=>!!(g&&g.net&&store.get(g.net.key,null)===g.net.val);
+let netGameOpen=null,netStep='pick',camStream=null;
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3500)}
+async function netPack(desc){const raw=new TextEncoder().encode(desc.type[0]+desc.sdp);
+  const s=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(s).arrayBuffer());
+  let bin='';buf.forEach(b=>{bin+=String.fromCharCode(b)});return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function netUnpack(code){code=code.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');
+  const bin=atob(code+'==='.slice((code.length+3)%4)),buf=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const s=new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const txt=await new Response(s).text();
+  if(txt[0]!=='o'&&txt[0]!=='a')throw new Error('неизвестный формат');return{type:txt[0]==='o'?'offer':'answer',sdp:txt.slice(1)}}
+function netStatus(on,txt){$('#netSt').classList.toggle('on',on);$('#netStTxt').textContent=txt;$('#netInd').hidden=!on;
+  const b=$('#netBtn');b.textContent=on?'Игра по сети: подключено':'Игра по сети';b.classList.toggle('on',on)}
+function netErr(t){const e=$('#nErr');e.textContent=t||'';e.hidden=!t}
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=$('#nCam');if(v){v.hidden=true;v.srcObject=null}}
+function netClose(){try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}NET.pc=NET.dc=null;NET.connected=false;clearInterval(NET.timer);stopCam()}
+function netNewPC(){netClose();const pc=new RTCPeerConnection({iceServers:[]});NET.pc=pc;
+  pc.onconnectionstatechange=()=>{if(pc!==NET.pc)return;const s=pc.connectionState;
+    if(s==='failed'||s==='disconnected'||s==='closed'){const was=NET.connected;NET.connected=false;netStatus(false,s==='failed'?'Не удалось соединиться':'Связь потеряна');if(was)toast('Связь с соперником потеряна');if(netStep==='ok')netStep='pick';netView()}};
+  pc.ondatachannel=e=>netDC(e.channel);return pc}
+function netDC(ch){NET.dc=ch;ch.onopen=netConnected;
+  ch.onclose=()=>{if(NET.dc!==ch)return;if(NET.connected){NET.connected=false;netStatus(false,'Соединение закрыто');toast('Соединение закрыто');netStep='pick';netView()}};
+  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m)}}
+function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,4000);
+  pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
+const netSupported=()=>typeof RTCPeerConnection!=='undefined'&&typeof CompressionStream!=='undefined';
+async function netHost(){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
+  netErr('');NET.role='host';const pc=netNewPC();netDC(pc.createDataChannel('arcade',{ordered:true}));netStep='host';netView();netStatus(false,'Собираю сетевые адреса…');
+  try{await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);await netShowCode(pc.localDescription);netStatus(false,'Жду ответный код со второго устройства')}
+  catch(e){netErr('Не получилось создать игру: '+(e.message||e))}}
+function netJoin(){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
+  netErr('');NET.role='guest';netNewPC();netStep='guest';netView();netStatus(false,'Жду код с первого устройства')}
+async function netApply(code){netErr('');if(!code||!code.trim())return netErr('Вставь код или отсканируй QR.');const pc=NET.pc;if(!pc)return;
+  try{const d=await netUnpack(code);
+    if(NET.role==='host'){if(d.type!=='answer')throw new Error('это не ответный код, а код создателя игры');await pc.setRemoteDescription(d);netStatus(false,'Соединяюсь…')}
+    else{if(d.type!=='offer')throw new Error('это ответный код, а нужен код создателя игры');await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());
+      netStatus(false,'Собираю сетевые адреса…');await iceDone(pc);netStep='guest2';await netShowCode(pc.localDescription);netView();netStatus(false,'Покажи этот код первому устройству')}}
+  catch(e){netErr('Код не подошёл: '+(e.message||e))}}
+async function netShowCode(desc){const code=await netPack(desc);$('#nMy').value=code;
+  const q=qrcode(0,'L');q.addData(code);q.make();const n=q.getModuleCount(),m=4,sz=Math.max(2,Math.floor(Math.min(340,innerWidth-80)/(n+2*m)));
+  const c=$('#nQr');c.width=c.height=(n+2*m)*sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+m)*sz,(r+m)*sz,sz,sz)}
+async function netScan(){netErr('');if(!('BarcodeDetector' in window))return netErr('Этот браузер не умеет читать QR. Вставь код вручную.');
+  try{const det=new BarcodeDetector({formats:['qr_code']});camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('#nCam');v.srcObject=camStream;v.hidden=false;await v.play();
+    const loop=async()=>{if(!camStream)return;try{const r=await det.detect(v);if(r.length){const code=r[0].rawValue;stopCam();$('#nTheir').value=code;return netApply(code)}}catch(_){}setTimeout(loop,200)};loop()}
+  catch(e){stopCam();netErr('Камера недоступна: '+(e.message||e))}}
+function netConnected(){NET.connected=true;stopCam();netStep='ok';netStatus(true,'Подключено · '+(NET.role==='host'?'ты первый игрок':'ты второй игрок'));
+  clearInterval(NET.timer);NET.timer=setInterval(()=>NET.send({t:'ping',ts:performance.now()}),2000);netView();toast('Устройства соединены!');beep(880,.15,'triangle',.06)}
+function netLog(t,mine){const d=document.createElement('div');d.textContent=(mine?'Ты: ':'Соперник: ')+t;if(mine)d.className='mine';$('#nLog').append(d);$('#nLog').scrollTop=1e9}
+function netMsg(m){
+  if(m.t==='ping')return NET.send({t:'pong',ts:m.ts});
+  if(m.t==='pong'){$('#netPing').textContent=Math.round(performance.now()-m.ts)+' мс';return}
+  if(m.t==='chat'){netLog(String(m.text).slice(0,300),false);if($('#netv').hidden)toast('Соперник: '+String(m.text).slice(0,80));return}
+  if(m.t==='open'){const g=games.find(x=>x.id===m.game);if(g&&g.net){store.set(g.net.key,g.net.val);const same=cur&&cur.id===g.id;openGame(g,true);toast(same?'Соперник начал новую партию':'Соперник открыл «'+g.name+'»')}return}
+  if(m.t==='leave'){if(cur&&cur.id===m.game&&isNet(cur))toast('Соперник вышел из игры');return}
+  if(m.t==='g'&&cur&&cur.id===m.game&&isNet(cur))NET.handlers.forEach(h=>{try{h(m)}catch(e){console.error(e)}})}
+function netView(){const c=NET.connected,s=netStep;
+  $('#nPick').hidden=c||s!=='pick';$('#nShow').hidden=c||!(s==='host'||s==='guest2');$('#nRead').hidden=c||!(s==='host'||s==='guest');
+  $('#nOk').hidden=!c;$('#nChat').hidden=!c;$('#nReset').hidden=s==='pick'&&!c;
+  $('#nShowT').textContent=s==='host'?'1. Покажи этот код второму устройству':'2. Покажи этот код первому устройству';
+  $('#nReadT').textContent=s==='host'?'2. Получи ответный код со второго устройства':'1. Получи код с первого устройства';
+  $('#nScan').hidden=!('BarcodeDetector' in window);
+  const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)})}
+function showNet(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';
+  $('#menu').hidden=true;$('#view').hidden=true;$('#netv').hidden=false;netView();window.scrollTo(0,0)}
+$('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();toMenu()};
+$('#nHost').onclick=netHost;$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;
+$('#nReset').onclick=()=>{netClose();netStep='pick';netStatus(false,'Не подключено');$('#nTheir').value='';$('#nMy').value='';netErr('');netView()};
+$('#nCopy').onclick=async()=>{const t=$('#nMy');try{await navigator.clipboard.writeText(t.value);toast('Код скопирован')}catch(e){t.focus();t.select();try{document.execCommand('copy');toast('Код скопирован')}catch(_){toast('Выдели код и скопируй вручную')}}};
+$('#nSend').onclick=()=>{const i=$('#nMsg'),t=i.value.trim();if(!t||!NET.connected)return;NET.send({t:'chat',text:t});netLog(t,true);i.value=''};
+$('#nMsg').addEventListener('keydown',e=>{if(e.key==='Enter')$('#nSend').onclick()});
+netStatus(false,'Не подключено');
 
 /* ========== 1. Змейка ========== */
 reg({id:'snake',name:'Змейка',tag:'Аркада',desc:'Собирай яблоки и расти. Не врезайся в стены и в собственный хвост.',hint:'Кнопки-стрелки под полем или проведи пальцем по полю · ‖ пауза · на клавиатуре: стрелки, P',start(a){
@@ -581,28 +734,46 @@ reg({id:'breakout',name:'Кирпичи',tag:'Аркада',desc:'Отбивай
 }});
 
 /* ========== 6. Пинг-понг ========== */
-reg({id:'pong',name:'Пинг-понг',tag:'Против компьютера',desc:'Теннис против компьютера, игра до 7 очков. Удар краем ракетки даёт острый угол.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем вверх-вниз по полю, ракетка (голубая, слева) поедет следом',start(a){
+reg({id:'pong',name:'Пинг-понг',tag:'Против компьютера',net:{key:'pong.mode',val:'net'},desc:'Теннис до 7 очков против компьютера или по сети. Удар краем ракетки даёт острый угол.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем вверх-вниз по полю, твоя ракетка поедет следом · по сети создатель игры слева (голубая)',start(a){
+  const mode=store.get('pong.mode','ai'),net=mode==='net';
+  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('pong.mode',m);openGame(cur)},mode===m?'on':''));
+  if(net&&!a.netGate())return;
+  const host=!net||NET.role==='host';
   const W=480,H=320,PH=64,R=6,{c,x}=a.canvas(W,H);
-  let py=H/2,ay=H/2,b,ps=0,as=0,wait=0,dir=1,dead=false;
-  const reset=d=>{b={x:W/2,y:H/2,vx:0,vy:0,sp:280};wait=0.9;dir=d};reset(1);a.score('0 : 0');
-  a.on(c,'pointermove',e=>{py=a.pos(e,c,W,H).y});
+  let py=H/2,ay=H/2,b,ps=0,as=0,wait=0,dir=1,dead=false,sendT=0,remoteY=H/2,tb=null;
+  const lbl=()=>net?(host?ps+' : '+as:as+' : '+ps):ps+' : '+as;
+  const reset=d=>{b={x:W/2,y:H/2,vx:0,vy:0,sp:280};wait=0.9;dir=d};reset(1);a.score(lbl(),net?'Вы : Соперник':'Вы : ИИ');
+  a.on(c,'pointermove',e=>{const y=a.pos(e,c,W,H).y;if(host)py=y;else ay=y});
+  a.on(c,'pointerdown',e=>{const y=a.pos(e,c,W,H).y;if(host)py=y;else ay=y});
   function hit(d,cy){const off=clamp((b.y-cy)/(PH/2),-1,1);b.sp=Math.min(640,b.sp*1.06);b.vx=d*b.sp*Math.cos(off);b.vy=b.sp*Math.sin(off);beep(d>0?440:330,.04)}
-  function point(d){a.score(ps+' : '+as);beep(d>0?660:180,.15,'triangle');
-    if(ps>=7||as>=7){dead=true;if(ps>as){const w=store.get('best.pong',0)+1;a.finish('Победа!','Счёт '+ps+' : '+as+' · всего побед: '+w,w)}else a.over('Поражение','Счёт '+ps+' : '+as)}else reset(d)}
+  function point(d){a.score(lbl());beep(d>0?660:180,.15,'triangle');
+    if(ps>=7||as>=7){dead=true;if(net){a.send({end:[ps,as]});a.over(ps>as?'Победа!':'Поражение','Счёт '+ps+' : '+as);return}
+      if(ps>as){const w=store.get('best.pong',0)+1;a.finish('Победа!','Счёт '+ps+' : '+as+' · всего побед: '+w,w)}else a.over('Поражение','Счёт '+ps+' : '+as)}else reset(d)}
   function step(h){b.x+=b.vx*h;b.y+=b.vy*h;
     if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)}if(b.y>H-R){b.y=H-R;b.vy=-Math.abs(b.vy)}
     if(b.vx<0&&b.x-R<=26&&b.x-R>=12&&Math.abs(b.y-py)<=PH/2+R)hit(1,py);
     if(b.vx>0&&b.x+R>=W-26&&b.x+R<=W-12&&Math.abs(b.y-ay)<=PH/2+R)hit(-1,ay);
     if(b.x<-R){as++;point(1);return true}if(b.x>W+R){ps++;point(-1);return true}return false}
+  a.net(m=>{
+    if(host){if(m.y!=null)remoteY=clamp(+m.y||H/2,PH/2,H-PH/2);return}
+    if(m.s){const s=m.s;tb={x:s[0],y:s[1]};py=s[2];wait=s[5];if(s[3]!==ps||s[4]!==as){const sc=s[4]>as;ps=s[3];as=s[4];a.score(lbl());beep(sc?660:180,.15,'triangle')}}
+    if(m.end&&!dead){dead=true;const [p1,p2]=m.end;a.over(p2>p1?'Победа!':'Поражение','Счёт '+p2+' : '+p1)}});
   a.loop(dt=>{
-    if(!dead){if(a.down.has('ArrowUp')||a.down.has('KeyW'))py-=380*dt;if(a.down.has('ArrowDown')||a.down.has('KeyS'))py+=380*dt;py=clamp(py,PH/2,H-PH/2);
-      const t=b.vx>0?b.y:H/2,d=t-ay;if(Math.abs(d)>6)ay+=Math.sign(d)*Math.min(Math.abs(d),(230+ps*8)*dt);ay=clamp(ay,PH/2,H-PH/2);
-      if(wait>0){wait-=dt;if(wait<=0){const g=(Math.random()-.5)*.8;b.vx=Math.cos(g)*b.sp*dir;b.vy=Math.sin(g)*b.sp}}
-      else{const n=Math.ceil(b.sp*dt/4);for(let i=0;i<n;i++)if(step(dt/n))break}}
+    if(!dead){const up=a.down.has('ArrowUp')||a.down.has('KeyW'),dn=a.down.has('ArrowDown')||a.down.has('KeyS');
+      if(host){if(up)py-=380*dt;if(dn)py+=380*dt;py=clamp(py,PH/2,H-PH/2)}else{if(up)ay-=380*dt;if(dn)ay+=380*dt;ay=clamp(ay,PH/2,H-PH/2)}
+      if(host){
+        if(net)ay+=(remoteY-ay)*Math.min(1,dt*25);
+        else{const t=b.vx>0?b.y:H/2,d=t-ay;if(Math.abs(d)>6)ay+=Math.sign(d)*Math.min(Math.abs(d),(230+ps*8)*dt);ay=clamp(ay,PH/2,H-PH/2)}
+        if(wait>0){wait-=dt;if(wait<=0){const g=(Math.random()-.5)*.8;b.vx=Math.cos(g)*b.sp*dir;b.vy=Math.sin(g)*b.sp}}
+        else{const n=Math.ceil(b.sp*dt/4);for(let i=0;i<n;i++)if(step(dt/n))break}
+        if(net&&!dead){sendT-=dt;if(sendT<=0){sendT=1/30;a.send({s:[Math.round(b.x),Math.round(b.y),Math.round(py),ps,as,wait>0?1:0]})}}}
+      else{sendT-=dt;if(sendT<=0){sendT=1/30;a.send({y:Math.round(ay)})}
+        if(tb){b.x+=(tb.x-b.x)*Math.min(1,dt*30);b.y+=(tb.y-b.y)*Math.min(1,dt*30)}}}
     x.fillStyle=C.bg;x.fillRect(0,0,W,H);x.fillStyle=C.line;for(let y=6;y<H;y+=22)x.fillRect(W/2-1,y,2,12);
     x.fillStyle='#262b62';x.font='64px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='top';x.fillText(ps,W/2-60,18);x.fillText(as,W/2+60,18);
     x.fillStyle=C.cyan;rr(x,16,py-PH/2,10,PH,4);x.fill();x.fillStyle=C.pink;rr(x,W-26,ay-PH/2,10,PH,4);x.fill();
-    if(!dead){x.fillStyle=C.amber;x.beginPath();x.arc(b.x,b.y,R,0,7);x.fill()}
+    if(net){x.fillStyle=C.dim;x.font='12px Rubik,Ubuntu,sans-serif';x.textBaseline='bottom';x.fillText('ты',host?21:W-21,H-6)}
+    if(!dead&&!(net&&!host&&!tb)){x.fillStyle=C.amber;x.beginPath();x.arc(b.x,b.y,R,0,7);x.fill()}
   });
 }});
 
@@ -619,33 +790,42 @@ reg({id:'memory',name:'Пары',tag:'Головоломки',desc:'Перево
 }});
 
 /* ========== 8. Крестики-нолики ========== */
-reg({id:'ttt',name:'Крестики-нолики',tag:'Против компьютера',desc:'Классика 3×3: против компьютера (обычного или непобедимого) или вдвоём с другом на одном экране.',scoreLabel:'В / Н / П',bestLabel:'Побед',hint:'Против компьютера ты играешь крестиками · вдвоём ходите по очереди',start(a){
+reg({id:'ttt',name:'Крестики-нолики',tag:'Против компьютера',net:{key:'ttt.mode',val:'net'},desc:'Классика 3×3: против компьютера, вдвоём на одном экране или по сети с другого устройства.',scoreLabel:'В / Н / П',bestLabel:'Побед',hint:'Против компьютера ты играешь крестиками · вдвоём ходите по очереди · по сети создатель игры ставит ✕',start(a){
   const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  let mode=store.get('ttt.mode',store.get('ttt.hard',false)?'hard':'easy'),st=store.get('ttt.stats',[0,0,0]),two=store.get('ttt.two',[0,0,0]);
-  const row=a.el('div','row');[['easy','Обычный'],['hard','Непобедимый'],['two','Вдвоём']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('ttt.mode',m);openGame(cur)},mode===m?'on':''));
-  const vs=mode!=='two',hard=mode==='hard';let turn='X';
-  const status=a.el('div','status',null,vs?'Твой ход':'Ходят крестики ✕');const g=a.el('div','tiles ttt');
+  let mode=store.get('ttt.mode',store.get('ttt.hard',false)?'hard':'easy'),st=store.get('ttt.stats',[0,0,0]),two=store.get('ttt.two',[0,0,0]),ns=store.get('ttt.net',[0,0,0]);
+  const row=a.el('div','row');[['easy','Обычный'],['hard','Непобедимый'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('ttt.mode',m);openGame(cur)},mode===m?'on':''));
+  const net=mode==='net',vs=mode==='easy'||mode==='hard',hard=mode==='hard';
+  if(net&&!a.netGate())return;
+  const me=net?(NET.role==='host'?'X':'O'):'X',sym=p=>p==='X'?'✕':'○';let turn='X';
+  const status=a.el('div','status',null,net?(me==='X'?'Твой ход ✕':'Ход соперника · ты играешь ○'):vs?'Твой ход':'Ходят крестики ✕');const g=a.el('div','tiles ttt');
   let b=Array(9).fill(''),busy=false,done=false;
   const btns=b.map((_,i)=>{const e=a.el('button','',g);e.type='button';e.onclick=()=>play(i);return e});
-  const showSt=()=>vs?a.score(st.join(' / '),'В / Н / П'):a.score(two[0]+' : '+two[2]+' · ничьих '+two[1],'✕ : ○');showSt();
+  const showSt=()=>net?a.score(ns[0]+' : '+ns[2]+' · ничьих '+ns[1],'Вы : Соперник'):vs?a.score(st.join(' / '),'В / Н / П'):a.score(two[0]+' : '+two[2]+' · ничьих '+two[1],'✕ : ○');showSt();
   const win=bd=>{for(const [p,q,r] of LN)if(bd[p]&&bd[p]===bd[q]&&bd[p]===bd[r])return bd[p];return bd.includes('')?null:'draw'};
   function mm(bd,tn){const w=win(bd);if(w==='O')return{s:1};if(w==='X')return{s:-1};if(w==='draw')return{s:0};let best=null;
     for(let i=0;i<9;i++)if(!bd[i]){bd[i]=tn;const r=mm(bd,tn==='O'?'X':'O');bd[i]='';if(!best||(tn==='O'?r.s>best.s:r.s<best.s))best={s:r.s,i}}return best}
-  const put=(i,p)=>{b[i]=p;btns[i].textContent=p==='X'?'✕':'○';btns[i].className=p==='X'?'x':'o'};
+  const put=(i,p)=>{b[i]=p;btns[i].textContent=sym(p);btns[i].className=p==='X'?'x':'o'};
   function end(){const w=win(b);if(!w)return false;done=true;
+    if(net){if(w==='draw'){ns[1]++;a.over('Ничья','Никто не уступил')}else if(w===me){ns[0]++;a.over('Ты победил!','Счёт '+ns[0]+' : '+ns[2])}else{ns[2]++;a.over('Соперник победил','Счёт '+ns[0]+' : '+ns[2])}store.set('ttt.net',ns);showSt();return true}
     if(!vs){if(w==='X'){two[0]++;a.over('Победили крестики ✕','Счёт '+two[0]+' : '+two[2])}else if(w==='O'){two[2]++;a.over('Победили нолики ○','Счёт '+two[0]+' : '+two[2])}else{two[1]++;a.over('Ничья','Никто не уступил')}store.set('ttt.two',two);showSt();return true}
     if(w==='X'){st[0]++;store.set('ttt.stats',st);store.set('best.ttt',st[0]);a.showBest();a.over('Победа!','Компьютер повержен')}else if(w==='O'){st[2]++;store.set('ttt.stats',st);a.over('Компьютер выиграл','Попробуй ещё')}else{st[1]++;store.set('ttt.stats',st);a.over('Ничья','Никто не уступил')}
     showSt();return true}
   function play(i){if(busy||done||b[i])return;
+    if(net){if(turn!==me)return;put(i,me);a.send({mv:i});beep(500,.04);if(end())return;turn=me==='X'?'O':'X';status.textContent='Ход соперника';return}
     if(!vs){put(i,turn);beep(turn==='X'?500:350,.04);if(end())return;turn=turn==='X'?'O':'X';status.textContent=turn==='X'?'Ходят крестики ✕':'Ходят нолики ○';return}
     put(i,'X');beep(500,.04);if(end())return;busy=true;status.textContent='Компьютер думает…';
     a.after(380,()=>{let mv;const free=b.map((v,k)=>v?-1:k).filter(k=>k>=0);mv=(!hard&&Math.random()<.35)?free[rnd(free.length)]:mm(b,'O').i;put(mv,'O');beep(350,.04);busy=false;status.textContent='Твой ход';end()})}
+  a.net(m=>{if(m.mv==null||done||turn===me||b[m.mv])return;put(m.mv,turn);beep(350,.04);if(end())return;turn=me;status.textContent='Твой ход '+sym(me)});
 }});
 
 /* ========== 9. Четыре в ряд ========== */
-reg({id:'c4',name:'Четыре в ряд',tag:'Против компьютера',desc:'Бросай фишки в столбцы. Первым выстрой четыре в ряд по горизонтали, вертикали или диагонали.',bestLabel:'Побед',scoreLabel:'В / Н / П',hint:'Коснись любой клетки столбца, чтобы бросить туда фишку',start(a){
-  const RW=6,CL=7;let st=store.get('c4.stats',[0,0,0]);a.score(st.join(' / '));
-  const status=a.el('div','status',null,'Твой ход (розовые)');const g=a.el('div','c4');
+reg({id:'c4',name:'Четыре в ряд',tag:'Против компьютера',net:{key:'c4.mode',val:'net'},desc:'Бросай фишки в столбцы. Первым выстрой четыре в ряд по горизонтали, вертикали или диагонали. Против компьютера или по сети.',bestLabel:'Побед',scoreLabel:'В / Н / П',hint:'Коснись любой клетки столбца, чтобы бросить туда фишку · по сети создатель игры играет розовыми',start(a){
+  const RW=6,CL=7,mode=store.get('c4.mode','ai'),net=mode==='net';let st=store.get('c4.stats',[0,0,0]),ns=store.get('c4.net',[0,0,0]);
+  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('c4.mode',m);openGame(cur)},mode===m?'on':''));
+  if(net&&!a.netGate())return;
+  const me=net&&NET.role!=='host'?2:1,col=p=>p===1?'розовые':'жёлтые';let turn=1;
+  const showSt=()=>net?a.score(ns[0]+' : '+ns[2]+' · ничьих '+ns[1],'Вы : Соперник'):a.score(st.join(' / '),'В / Н / П');showSt();
+  const status=a.el('div','status',null,net?(me===1?'Твой ход (розовые)':'Ход соперника · ты играешь жёлтыми'):'Твой ход (розовые)');const g=a.el('div','c4');
   const b=Array.from({length:RW},()=>Array(CL).fill(0));let busy=false,done=false;const cells=[];
   for(let r=0;r<RW;r++){cells.push([]);for(let c=0;c<CL;c++){const e=a.el('button','',g);e.type='button';e.dataset.c=c;e.setAttribute('aria-label','Столбец '+(c+1));e.onclick=()=>human(c);e.onmouseenter=()=>{g.className='c4 hov-'+c};cells[r].push(e)}}
   g.onmouseleave=()=>{g.className='c4'};
@@ -661,10 +841,14 @@ reg({id:'c4',name:'Четыре в ряд',tag:'Против компьютер�
     for(const c of pref)if(Math.random()<.55)return c;return pref[0]}
   function paint(){for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)cells[r][c].className=b[r][c]?'p'+b[r][c]:''}
   function check(p){const L=lineAt(b,p);if(L){paint();L.forEach(([r,c])=>cells[r][c].classList.add('win'));done=true;
-      if(p===1){st[0]++;store.set('best.c4',st[0]);a.showBest();a.over('Победа!','Четыре в ряд')}else{st[2]++;a.over('Компьютер выиграл','Попробуй ещё')}store.set('c4.stats',st);a.score(st.join(' / '));return true}
-    if(!valid(b).length){done=true;st[1]++;store.set('c4.stats',st);a.score(st.join(' / '));a.over('Ничья','Поле заполнено');return true}return false}
-  function human(c){if(busy||done||b[0][c])return;drop(b,c,1);paint();beep(420,.05);if(check(1))return;busy=true;status.textContent='Компьютер думает…';
+      if(net){if(p===me){ns[0]++;a.over('Победа!','Четыре в ряд')}else{ns[2]++;a.over('Соперник победил','Попробуй ещё')}store.set('c4.net',ns);showSt();return true}
+      if(p===1){st[0]++;store.set('best.c4',st[0]);a.showBest();a.over('Победа!','Четыре в ряд')}else{st[2]++;a.over('Компьютер выиграл','Попробуй ещё')}store.set('c4.stats',st);showSt();return true}
+    if(!valid(b).length){done=true;if(net){ns[1]++;store.set('c4.net',ns)}else{st[1]++;store.set('c4.stats',st)}showSt();a.over('Ничья','Поле заполнено');return true}return false}
+  function human(c){if(busy||done||b[0][c])return;
+    if(net){if(turn!==me)return;drop(b,c,me);paint();a.send({mv:c});beep(420,.05);if(check(me))return;turn=3-me;status.textContent='Ход соперника';return}
+    drop(b,c,1);paint();beep(420,.05);if(check(1))return;busy=true;status.textContent='Компьютер думает…';
     a.after(420,()=>{drop(b,aiMove(),2);paint();beep(300,.05);busy=false;status.textContent='Твой ход (розовые)';check(2)})}
+  a.net(m=>{if(m.mv==null||done||turn===me||m.mv<0||m.mv>=CL||b[0][m.mv])return;drop(b,m.mv,turn);paint();beep(300,.05);if(check(turn))return;turn=me;status.textContent='Твой ход ('+col(me)+')'});
   a.key(code=>{const m=/^(?:Digit|Numpad)([1-7])$/.exec(code);if(m)human(+m[1]-1)});
 }});
 
@@ -848,13 +1032,16 @@ reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:'В ка�
 
 
 /* ========== 19. Шашки ========== */
-reg({id:'checkers',name:'Шашки',tag:'Настольные',desc:'Русские шашки: бить обязательно, дамка ходит на любое расстояние. Против компьютера или вдвоём на одном экране.',bestLabel:'Побед',scoreLabel:'Белые : Чёрные',hint:'Коснись своей шашки (они подсвечены), затем клетки, куда идти · если бьёшь несколько, касайся клеток по очереди',start(a){
+reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mode',val:'net'},desc:'Русские шашки: бить обязательно, дамка ходит на любое расстояние. Против компьютера или вдвоём на одном экране.',bestLabel:'Побед',scoreLabel:'Белые : Чёрные',hint:'Коснись своей шашки (они подсвечены), затем клетки, куда идти · если бьёшь несколько, касайся клеток по очереди',start(a){
   let mode=store.get('ck.mode','ai');
   const row=a.el('div','row');
   a.btn('Против компьютера',row,()=>{store.set('ck.mode','ai');openGame(cur)},mode==='ai'?'on':'');
   a.btn('Вдвоём',row,()=>{store.set('ck.mode','two');openGame(cur)},mode==='two'?'on':'');
-  a.btn('↶ Отменить ход',row,()=>undo());
-  const status=a.el('div','status');const bd=a.el('div','board ckb');
+  a.btn('По сети',row,()=>{store.set('ck.mode','net');openGame(cur)},mode==='net'?'on':'');
+  const net=mode==='net',undoB=a.btn('↶ Отменить ход',row,()=>undo());undoB.hidden=net;
+  if(net&&!a.netGate())return;
+  const me=net&&NET.role!=='host'?-1:1;
+  const status=a.el('div','status');const bd=a.el('div','board ckb'+(me<0?' flip':''));
   const D=[[-1,-1],[-1,1],[1,-1],[1,1]],inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
   let b=Array(64).fill(0);for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2){if(r<3)b[r*8+c]=-1;else if(r>4)b[r*8+c]=1}
   let turn=1,sel=-1,prefix=[],hist=[],busy=false,done=false,last=null,quiet=0;
@@ -879,7 +1066,7 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',desc:'Русск
     if(d<=0&&(!ms[0].caps.length||d<=-4))return s*ev(b);
     let best=-1e9;for(const m of ms){const v=-nega(apply(b,m,s),-s,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}return best}
   function aiPick(){const ms=shuffle(moves(b,-1));let bm=ms[0],bv=-1e9;for(const m of ms){const v=-nega(apply(b,m,-1),1,4,-1e9,1e9);if(v>bv){bv=v;bm=m}}return bm}
-  const human=()=>mode==='two'||turn===1;
+  const human=()=>mode==='two'||(net?turn===me:turn===1);
   const cells=[];for(let i=0;i<64;i++){const e=a.el('button',((i>>3)+(i&7))%2?'d':'l',bd);e.type='button';e.onclick=()=>tap(i);cells.push(e)}
   function cand(ms){return sel<0?[]:ms.filter(m=>m.f===sel&&prefix.every((p,k)=>m.path[k]===p))}
   function render(){const ms=done?[]:moves(b,turn),cd=cand(ms),tg=new Set(cd.map(m=>m.path[prefix.length])),mov=new Set(ms.map(m=>m.f));
@@ -890,33 +1077,36 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',desc:'Русск
       e.classList.toggle('last',!!last&&(i===last.f||last.path.includes(i)));
       e.classList.toggle('can',!done&&!busy&&sel<0&&human()&&mov.has(i))});
     const w=b.filter(p=>p>0).length,k=b.filter(p=>p<0).length;a.score(w+' : '+k);
-    if(!done)status.textContent=busy?'Компьютер думает…':(mode==='two'?(turn>0?'Ход белых':'Ход чёрных'):'Твой ход (белые)')+(ms.length&&ms[0].caps.length?' · надо бить':'')}
+    if(!done)status.textContent=busy?'Компьютер думает…':(net?(turn===me?'Твой ход ('+(me>0?'белые':'чёрные')+')':'Ход соперника'):mode==='two'?(turn>0?'Ход белых':'Ход чёрных'):'Твой ход (белые)')+(ms.length&&ms[0].caps.length&&(!net||turn===me)?' · надо бить':'')}
   function tap(i){if(busy||done||!human())return;const ms=moves(b,turn);
     if(sel>=0){const nx=cand(ms).filter(m=>m.path[prefix.length]===i);
       if(nx.length){prefix.push(i);const full=nx.find(m=>m.path.length===prefix.length);if(full)commit(full);else{beep(500,.03);render()}return}
       if(prefix.length)return}
     if(ms.some(m=>m.f===i)){sel=i;prefix=[];beep(600,.02)}else sel=-1;render()}
   function play(m){hist.push({b:b.slice(),turn,last,quiet});const wasKing=Math.abs(b[m.f])===2;b=apply(b,m,turn);quiet=(!m.caps.length&&wasKing)?quiet+1:0;last=m;turn=-turn;sel=-1;prefix=[];beep(m.caps.length?300:420,.06,'triangle')}
-  function commit(m){play(m);render();if(checkEnd())return;
-    if(!human()){busy=true;render();a.after(250,()=>{play(aiPick());busy=false;render();checkEnd()})}}
+  function commit(m){play(m);if(net)a.send({mv:{f:m.f,path:m.path}});render();if(checkEnd())return;
+    if(!human()&&!net){busy=true;render();a.after(250,()=>{play(aiPick());busy=false;render();checkEnd()})}}
   function checkEnd(){let t=null,win=0;
-    if(!moves(b,turn).length){win=-turn;t=mode==='two'?(win>0?'Белые победили':'Чёрные победили'):(win>0?'Победа!':'Компьютер выиграл')}
+    if(!moves(b,turn).length){win=-turn;t=net?(win===me?'Победа!':'Соперник победил'):mode==='two'?(win>0?'Белые победили':'Чёрные победили'):(win>0?'Победа!':'Компьютер выиграл')}
     else if(quiet>=30)t='Ничья: 15 ходов дамками без взятий';
     if(!t)return false;done=true;render();status.textContent=t;
     if(mode==='ai'&&win>0){const w=store.get('best.checkers',0)+1;store.set('best.checkers',w);a.showBest();a.over(t,'Всего побед над компьютером: '+w)}else a.over(t,'');
     return true}
+  a.net(m=>{if(!m.mv||done||turn===me||!Array.isArray(m.mv.path))return;const mv=moves(b,turn).find(o=>o.f===m.mv.f&&o.path.length===m.mv.path.length&&o.path.every((p,k)=>p===m.mv.path[k]));if(!mv)return;sel=-1;prefix=[];play(mv);render();checkEnd()});
   function undo(){if(busy||!hist.length)return;let h=hist.pop();if(mode==='ai'&&h.turn!==1&&hist.length)h=hist.pop();
     b=h.b;turn=h.turn;last=h.last;quiet=h.quiet;sel=-1;prefix=[];done=false;ov.hidden=true;render()}
   render();
 }});
 
 /* ========== 20. Шахматы ========== */
-reg({id:'chess',name:'Шахматы',tag:'Настольные',desc:'Все правила: рокировка, взятие на проходе, превращение пешки, мат и пат. Компьютер двух уровней или игра вдвоём.',bestLabel:'Побед',scoreLabel:'Ход',hint:'Коснись своей фигуры, затем подсвеченной клетки · пешка на последней горизонтали становится ферзём',start(a){
+reg({id:'chess',name:'Шахматы',tag:'Настольные',net:{key:'ch.mode',val:'net'},desc:'Все правила: рокировка, взятие на проходе, превращение пешки, мат и пат. Компьютер двух уровней или игра вдвоём.',bestLabel:'Побед',scoreLabel:'Ход',hint:'Коснись своей фигуры, затем подсвеченной клетки · пешка на последней горизонтали становится ферзём',start(a){
   let mode=store.get('ch.mode','easy');
   const row=a.el('div','row');
-  [['easy','Лёгкий компьютер'],['hard','Сильный компьютер'],['two','Вдвоём']].forEach(([m,t])=>a.btn(t,row,()=>{store.set('ch.mode',m);openGame(cur)},mode===m?'on':''));
-  a.btn('↶ Отменить ход',row,()=>undo());
-  const status=a.el('div','status');const bd=a.el('div','board chb');
+  [['easy','Лёгкий компьютер'],['hard','Сильный компьютер'],['two','Вдвоём'],['net','По сети']].forEach(([m,t])=>a.btn(t,row,()=>{store.set('ch.mode',m);openGame(cur)},mode===m?'on':''));
+  const net=mode==='net',undoB=a.btn('↶ Отменить ход',row,()=>undo());undoB.hidden=net;
+  if(net&&!a.netGate())return;
+  const me=net&&NET.role!=='host'?-1:1;
+  const status=a.el('div','status');const bd=a.el('div','board chb'+(me<0?' flip':''));
   const N8=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],BD=[[-1,-1],[-1,1],[1,-1],[1,1]],RD=[[-1,0],[1,0],[0,-1],[0,1]];
   const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
   function attacked(b,sq,by){const r=sq>>3,c=sq&7,pr=by>0?r+1:r-1;
@@ -974,7 +1164,7 @@ reg({id:'chess',name:'Шахматы',tag:'Настольные',desc:'Все п
   const key=S=>S.b.join(',')+'|'+S.turn+'|'+S.cs+'|'+S.ep;
   const b0=Array(64).fill(0),back=[4,2,3,5,6,3,2,4];for(let c=0;c<8;c++){b0[c]=-back[c];b0[8+c]=-1;b0[48+c]=1;b0[56+c]=back[c]}
   let S={b:b0,turn:1,cs:15,ep:-1,half:0},hist=[],keys=[key(S)],last=null,sel=-1,busy=false,done=false,cache=null;
-  const human=()=>mode==='two'||S.turn===1,legalNow=()=>cache||(cache=legalMoves(S));
+  const human=()=>mode==='two'||(net?S.turn===me:S.turn===1),legalNow=()=>cache||(cache=legalMoves(S));
   const G=['','♟','♞','♝','♜','♛','♚'];
   const cells=[];for(let i=0;i<64;i++){const e=a.el('button',((i>>3)+(i&7))%2?'d':'l',bd);e.type='button';e.onclick=()=>tap(i);cells.push(e)}
   function render(){const ms=done?[]:legalNow(),tg=sel>=0?ms.filter(m=>m.f===sel):[],chk=inCheck(S)?kingSq(S.b,S.turn):-1;
@@ -983,28 +1173,29 @@ reg({id:'chess',name:'Шахматы',tag:'Настольные',desc:'Все п
       e.classList.toggle('sel',i===sel);e.classList.toggle('last',!!last&&(i===last.f||i===last.t));e.classList.toggle('chk',i===chk);
       e.classList.toggle('can',!done&&!busy&&sel<0&&human()&&ms.some(m=>m.f===i))});
     a.score(Math.floor(hist.length/2)+1);
-    if(!done)status.textContent=busy?'Компьютер думает…':(mode==='two'?(S.turn>0?'Ход белых':'Ход чёрных'):'Твой ход (белые)')+(chk>=0?' · Шах!':'')}
+    if(!done)status.textContent=busy?'Компьютер думает…':(net?(S.turn===me?'Твой ход ('+(me>0?'белые':'чёрные')+')':'Ход соперника'):mode==='two'?(S.turn>0?'Ход белых':'Ход чёрных'):'Твой ход (белые)')+(chk>=0?' · Шах!':'')}
   function tap(i){if(busy||done||!human())return;const ms=legalNow();
     if(sel>=0){const m=ms.find(m=>m.f===sel&&m.t===i);if(m){commit(m);return}}
     if(S.b[i]*S.turn>0&&ms.some(m=>m.f===i)){sel=sel===i?-1:i;beep(600,.02)}else sel=-1;render()}
   function play(m){hist.push({S,last,kl:keys.length});S=make(S,m);cache=null;last=m;keys.push(key(S));sel=-1;beep(m.cap?260:440,.06,'triangle')}
-  function commit(m){play(m);render();if(checkEnd())return;
-    if(!human()){busy=true;render();a.after(60,()=>{const mm=mode==='hard'?think(S,4,2000,0):think(S,2,500,70);play(mm);busy=false;render();checkEnd()})}}
+  function commit(m){play(m);if(net)a.send({mv:{f:m.f,t:m.t}});render();if(checkEnd())return;
+    if(!human()&&!net){busy=true;render();a.after(60,()=>{const mm=mode==='hard'?think(S,4,2000,0):think(S,2,500,70);play(mm);busy=false;render();checkEnd()})}}
   function checkEnd(){const ms=legalNow();let t=null,win=0;
-    if(!ms.length){if(inCheck(S)){win=-S.turn;t=mode==='two'?(win>0?'Мат! Белые победили':'Мат! Чёрные победили'):(win>0?'Мат! Ты победил':'Мат. Компьютер победил')}else t='Пат: ничья'}
+    if(!ms.length){if(inCheck(S)){win=-S.turn;t=net?(win===me?'Мат! Ты победил':'Мат. Соперник победил'):mode==='two'?(win>0?'Мат! Белые победили':'Мат! Чёрные победили'):(win>0?'Мат! Ты победил':'Мат. Компьютер победил')}else t='Пат: ничья'}
     else if(S.half>=100)t='Ничья: 50 ходов без взятий';
     else if(keys.filter(k=>k===keys[keys.length-1]).length>=3)t='Ничья: позиция повторилась трижды';
     else{const rest=S.b.filter(p=>p&&Math.abs(p)!==6);if(!rest.length||(rest.length===1&&(Math.abs(rest[0])===2||Math.abs(rest[0])===3)))t='Ничья: не хватает фигур для мата'}
     if(!t)return false;done=true;render();status.textContent=t;
-    if(mode!=='two'&&win>0){const w=store.get('best.chess',0)+1;store.set('best.chess',w);a.showBest();a.over(t,'Всего побед над компьютером: '+w)}else a.over(t,'Ходов: '+Math.ceil(hist.length/2));
+    if((mode==='easy'||mode==='hard')&&win>0){const w=store.get('best.chess',0)+1;store.set('best.chess',w);a.showBest();a.over(t,'Всего побед над компьютером: '+w)}else a.over(t,'Ходов: '+Math.ceil(hist.length/2));
     return true}
+  a.net(m=>{if(!m.mv||done||S.turn===me)return;const mv=legalNow().find(o=>o.f===m.mv.f&&o.t===m.mv.t);if(!mv)return;sel=-1;play(mv);render();checkEnd()});
   function undo(){if(busy||!hist.length)return;let h=hist.pop();if(mode!=='two'&&h.S.turn!==1&&hist.length)h=hist.pop();
     S=h.S;last=h.last;keys.length=h.kl;cache=null;sel=-1;done=false;ov.hidden=true;render()}
   render();
 }});
 
 /* ========== 21. Морской бой ========== */
-reg({id:'sea',name:'Морской бой',tag:'Настольные',desc:'Флот из 10 кораблей против компьютера. Попал, значит стреляешь ещё раз. Потопи всех первым.',lower:true,scoreLabel:'Выстрелы',bestLabel:'Меньше всего выстрелов',hint:'Расставь флот случайно или вручную · в бою касайся клеток поля противника · ✕ попадание, • промах',start(a){
+reg({id:'sea',name:'Морской бой',tag:'Настольные',net:{key:'sea.mode',val:'net'},desc:'Флот из 10 кораблей против компьютера. Попал, значит стреляешь ещё раз. Потопи всех первым.',lower:true,scoreLabel:'Выстрелы',bestLabel:'Меньше всего выстрелов',hint:'Расставь флот случайно или вручную · в бою касайся клеток поля противника · ✕ попадание, • промах',start(a){
   const SH=[4,3,3,2,2,2,1,1,1,1];
   function place(){for(;;){const g=Array(100).fill(0),ships=[];let ok=true;
     for(const L of SH){let placed=false;for(let t=0;t<300&&!placed;t++){const h=Math.random()<.5,r=rnd(h?10:11-L),c=rnd(h?11-L:10);
@@ -1013,11 +1204,17 @@ reg({id:'sea',name:'Морской бой',tag:'Настольные',desc:'Фл
       if(!placed){ok=false;break}}
     if(ok)return{g,ships}}}
   let me=place(),foe=place(),sM=Array(100).fill(0),sF=Array(100).fill(0),phase='place',turn='me',shots=0,manual=false,left=[],sel=0,horiz=true;
+  const smode=store.get('sea.mode','ai'),net=smode==='net';
+  const mrow=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,mrow,()=>{store.set('sea.mode',m);openGame(cur)},smode===m?'on':''));
+  if(net&&!a.netGate())return;
+  let foeAlive=10,meReady=false,foeReady=false;if(net)foe={g:Array(100).fill(0),ships:[]};
+  const startNet=()=>{phase='play';turn=NET.role==='host'?'me':'foe';render()};
+  const markAround=(sh,cells)=>cells.forEach(j=>{const R=(j/10)|0,C2=j%10;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const y=R+dr,x2=C2+dc;if(y>=0&&y<10&&x2>=0&&x2<10&&!sh[y*10+x2])sh[y*10+x2]=1}});
   const ctl=a.el('div','row');
   const reB=a.btn('↻ Случайно',ctl,()=>{if(phase==='place'){manual=false;left=[];me=place();render()}});
   const manB=a.btn('Расставить вручную',ctl,()=>{if(phase!=='place')return;manual=true;me={g:Array(100).fill(0),ships:[]};left=SH.slice();sel=0;render()});
   const rotB=a.btn('Поворот: ━',ctl,()=>{horiz=!horiz;rotB.textContent='Поворот: '+(horiz?'━':'┃');render()});
-  const goB=a.btn('В бой!',ctl,()=>{if(left.length){beep(150,.12,'sawtooth');status.textContent='Сначала расставь все корабли';return}phase='play';[reB,manB,rotB,goB,tray].forEach(e=>{e.hidden=true});render()},'on');
+  const goB=a.btn('В бой!',ctl,()=>{if(left.length){beep(150,.12,'sawtooth');status.textContent='Сначала расставь все корабли';return}phase=net?'wait':'play';[reB,manB,rotB,goB,tray].forEach(e=>{e.hidden=true});if(net){meReady=true;a.send({ready:1});if(foeReady)return startNet()}render()},'on');
   const tray=a.el('div','row tray');
   const status=a.el('div','status');
   const touches=(cs,g)=>cs.every(i=>{const R=(i/10)|0,C2=i%10;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const y=R+dr,x2=C2+dc;if(y>=0&&y<10&&x2>=0&&x2<10&&g[y*10+x2])return false}return true});
@@ -1044,11 +1241,11 @@ reg({id:'sea',name:'Морской бой',tag:'Настольные',desc:'Фл
     e.className=(sh[i]===2?(sunk?'sunk':'hit'):sh[i]===1?'miss':(show&&id?'ship':''));e.textContent=sh[i]===2?'✕':sh[i]===1?'•':''})}
   function render(){paint(cm,me,sM,true);paint(cf,foe,sF,phase==='end');
     seaFoe.classList.toggle('locked',phase!=='play'||turn!=='me');
-    leftMe.textContent='Кораблей на плаву: '+alive(me);leftFoe.textContent='Кораблей на плаву: '+alive(foe);a.score(shots);
+    leftMe.textContent='Кораблей на плаву: '+alive(me);leftFoe.textContent='Кораблей на плаву: '+(net?foeAlive:alive(foe));a.score(shots);
     rotB.hidden=!(phase==='place'&&manual);tray.hidden=!(phase==='place'&&manual&&left.length);seaMe.classList.toggle('placing',phase==='place'&&manual);
     if(phase==='place'){tray.innerHTML='';left.forEach((L,k)=>a.btn('▮'.repeat(L),tray,()=>{sel=k;render()},k===sel?'on':''));
-      status.textContent=!manual?'Расставь флот: «Случайно» или «Расставить вручную», потом «В бой!»':left.length?'Выбери корабль, затем коснись клетки на своём поле. Касание корабля убирает его':'Флот расставлен, жми «В бой!»'}else if(phase==='play')status.textContent=turn==='me'?'Твой выстрел':'Стреляет компьютер…'}
-  function shoot(i){if(phase!=='play'||turn!=='me'||sF[i])return;shots++;const r=fire(foe,sF,i);
+      status.textContent=!manual?'Расставь флот: «Случайно» или «Расставить вручную», потом «В бой!»':left.length?'Выбери корабль, затем коснись клетки на своём поле. Касание корабля убирает его':'Флот расставлен, жми «В бой!»'}else if(phase==='wait')status.textContent='Ждём, пока соперник расставит флот…';else if(phase==='play')status.textContent=turn==='me'?'Твой выстрел':turn==='wait'?'Летит снаряд…':net?'Стреляет соперник…':'Стреляет компьютер…'}
+  function shoot(i){if(phase!=='play'||turn!=='me'||sF[i])return;shots++;if(net){turn='wait';a.score(shots);a.send({shot:i});render();return}const r=fire(foe,sF,i);
     beep(r==='miss'?220:r==='sunk'?880:600,r==='sunk'?.25:.08,r==='miss'?'sine':'square');
     if(!alive(foe)){phase='end';render();a.finish('Победа!','Флот противника потоплен за '+shots+' выстрелов',shots);return}
     if(r==='miss'){turn='ai';render();a.after(700,aiTurn)}else render()}
@@ -1060,6 +1257,16 @@ reg({id:'sea',name:'Морской бой',tag:'Настольные',desc:'Фл
     else if(open.length===1){const i=open[0],c=i%10;if(i>=10)cand.push(i-10);if(i<90)cand.push(i+10);if(c>0)cand.push(i-1);if(c<9)cand.push(i+1)}
     cand=cand.filter(ok);if(cand.length)return cand[rnd(cand.length)];
     const free=[];for(let i=0;i<100;i++)if(!sM[i])free.push(i);const par=free.filter(i=>(((i/10)|0)+i%10)%2===0),pool=par.length?par:free;return pool[rnd(pool.length)]}
+  a.net(m=>{
+    if(m.ready){foeReady=true;if(meReady&&phase==='wait')startNet();return}
+    if(m.shot!=null&&phase==='play'&&turn==='foe'){const i=m.shot|0;if(i<0||i>99||sM[i])return;const r=fire(me,sM,i),all=!alive(me);
+      a.send({res:{i,r,cells:r==='sunk'?me.ships[me.g[i]-1].cells:null,all}});beep(r==='miss'?200:150,.12,r==='miss'?'sine':'sawtooth');
+      if(all){phase='end';render();a.over('Соперник победил','Твой флот потоплен');return}if(r==='miss')turn='me';render();return}
+    if(m.res&&phase==='play'&&turn==='wait'){const {i,r,cells,all}=m.res;
+      if(r==='miss'){sF[i]=1;turn='foe'}else{sF[i]=2;turn='me';if(r==='sunk'&&Array.isArray(cells)){foe.ships.push({cells,hits:cells.length,sunk:true});cells.forEach(c2=>{foe.g[c2]=foe.ships.length;sF[c2]=2});markAround(sF,cells);foeAlive--}}
+      beep(r==='miss'?220:r==='sunk'?880:600,r==='sunk'?.25:.08,r==='miss'?'sine':'square');
+      if(all){phase='end';render();a.send({reveal:me.ships.map(s=>s.cells)});a.over('Победа!','Флот соперника потоплен за '+shots+' выстрелов');return}render();return}
+    if(Array.isArray(m.reveal)){m.reveal.forEach(cs=>{if(!Array.isArray(cs)||cs.some(c2=>foe.g[c2]))return;foe.ships.push({cells:cs,hits:0,sunk:false});cs.forEach(c2=>{foe.g[c2]=foe.ships.length})});render()}});
   function aiTurn(){if(phase!=='play')return;const r=fire(me,sM,aiPick());beep(r==='miss'?200:150,.12,r==='miss'?'sine':'sawtooth');
     if(!alive(me)){phase='end';render();a.over('Компьютер победил','Твой флот потоплен. Корабли противника теперь видны');return}
     if(r==='miss'){turn='me';render()}else{render();a.after(650,aiTurn)}}
