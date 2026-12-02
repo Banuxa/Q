@@ -32,6 +32,8 @@ button{font:inherit}
 .modes .netchip{border-color:var(--cyan);color:var(--fg)}
 .modes .netchip.on{background:var(--green);border-color:var(--green);color:#06210f}
 #netInd{color:var(--green);border-color:var(--green)}
+.exitbtn{color:#ffb3c4;border-color:#7a2f48}
+.exitbtn:hover{border-color:var(--pink);background:#3a1626}
 .netgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
 .ncard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;min-width:0}
 .ncard h3{margin:0;font-size:17px;font-weight:500}
@@ -316,7 +318,7 @@ button{touch-action:manipulation}
       <h1>Карманная аркада</h1>
       <p class="lead">Весь пак в одном HTML-файле. Он открывается в Firefox на чистой Ubuntu, права администратора, терминал и интернет не нужны. Всё управляется касаниями экрана, клавиатура не обязательна.</p>
     </header>
-    <div class="modes" id="modes"><span>Экран:</span><button class="chip" type="button" data-mode="monitor">Сенсорный монитор</button><button class="chip" type="button" data-mode="phone">Телефон</button><button class="chip netchip" id="netBtn" type="button">Игра по сети</button></div>
+    <div class="modes" id="modes"><span>Экран:</span><button class="chip" type="button" data-mode="monitor">Сенсорный монитор</button><button class="chip" type="button" data-mode="phone">Телефон</button><button class="chip netchip" id="netBtn" type="button">Игра по сети</button><button class="chip exitbtn js-exit" type="button">✕ Закрыть</button></div>
     <div class="chips" id="chips"></div>
     <div class="grid" id="grid"></div>
     <details class="help">
@@ -343,6 +345,7 @@ button{touch-action:manipulation}
       <button class="btn" id="fs" type="button">На весь экран</button>
       <button class="btn" id="snd" type="button">Звук: вкл</button>
       <button class="btn" id="again" type="button">Заново</button>
+      <button class="btn exitbtn js-exit" type="button">✕ Закрыть</button>
     </div>
     <div id="stagewrap">
       <div id="stage"></div>
@@ -357,6 +360,7 @@ button{touch-action:manipulation}
       <h2>Игра по сети</h2>
       <span class="netst" id="netSt"><i></i><span id="netStTxt">Не подключено</span><small id="netPing"></small></span>
       <button class="btn" id="nReset" type="button" hidden>Начать подключение заново</button>
+      <button class="btn exitbtn js-exit" type="button">✕ Закрыть</button>
     </div>
     <p class="nerr" id="nErr" hidden></p>
     <div class="netgrid">
@@ -563,6 +567,7 @@ function netMsg(m){
   if(m.t==='pong'){$('#netPing').textContent=Math.round(performance.now()-m.ts)+' мс';return}
   if(m.t==='chat'){netLog(String(m.text).slice(0,300),false);if($('#netv').hidden)toast('Соперник: '+String(m.text).slice(0,80));return}
   if(m.t==='open'){const g=games.find(x=>x.id===m.game);if(g&&g.net){store.set(g.net.key,g.net.val);const same=cur&&cur.id===g.id;openGame(g,true);toast(same?'Соперник начал новую партию':'Соперник открыл «'+g.name+'»')}return}
+  if(m.t==='bye'){netClose();netStep='pick';netStatus(false,'Соперник закрыл игру');netView();toast('Соперник закрыл игру, соединение разорвано');return}
   if(m.t==='leave'){if(cur&&cur.id===m.game&&isNet(cur))toast('Соперник вышел из игры');return}
   if(m.t==='g'&&cur&&cur.id===m.game&&isNet(cur))NET.handlers.forEach(h=>{try{h(m)}catch(e){console.error(e)}})}
 function netView(){const c=NET.connected,s=netStep;
@@ -581,6 +586,10 @@ $('#nCopy').onclick=async()=>{const t=$('#nMy');try{await navigator.clipboard.wr
 $('#nSend').onclick=()=>{const i=$('#nMsg'),t=i.value.trim();if(!t||!NET.connected)return;NET.send({t:'chat',text:t});netLog(t,true);i.value=''};
 $('#nMsg').addEventListener('keydown',e=>{if(e.key==='Enter')$('#nSend').onclick()});
 netStatus(false,'Не подключено');
+/* «Закрыть»: предупредить соперника, разорвать соединение, закрыть вкладку (или очистить её, если браузер не разрешил) */
+function hardExit(){if(hardExit.busy)return;hardExit.busy=true;NET.send({t:'bye'});
+  setTimeout(()=>{netClose();try{window.close()}catch(e){}setTimeout(()=>{try{location.replace('about:blank')}catch(e){document.body.innerHTML=''}},300)},80)}
+document.querySelectorAll('.js-exit').forEach(b=>{b.addEventListener('click',hardExit)});
 
 /* ========== 1. Змейка ========== */
 reg({id:'snake',name:'Змейка',tag:'Аркада',desc:'Собирай яблоки и расти. Не врезайся в стены и в собственный хвост.',hint:'Кнопки-стрелки под полем или проведи пальцем по полю · ‖ пауза · на клавиатуре: стрелки, P',start(a){
