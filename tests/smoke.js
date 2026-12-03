@@ -35,6 +35,23 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
  if(name==='Точки и квадраты'){if(await p.isVisible('#ov'))await p.tap('#ovr');const bb=await (await p.$('#stage canvas')).boundingBox();
    for(let k=0;k<70;k++){const q=await p.evaluate(()=>{const d=cur.dbg();if(d.done||!d.free.length)return null;const e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});if(!q)break;await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height)}
    const d=await p.evaluate(()=>cur.dbg());console.log('  dots finished:',d.done,'score',d.sc.join(':'),await p.textContent('#ovt'));if(!d.done||d.sc[0]+d.sc[1]!==25)errs.push('dots: игра не доиграна')}
+ const dbg=()=>p.evaluate(()=>cur.dbg());const cbb=async()=>(await p.$('#stage canvas')).boundingBox();
+ const holdKey=async(k,ms)=>{await p.keyboard.down(k);await p.waitForTimeout(ms);await p.keyboard.up(k)};
+ if(name==='Танчики'){const d0=await dbg();await holdKey('KeyD',500);await holdKey('Space',80);await p.waitForTimeout(60);const d1=await dbg();
+   const bb=await cbb();await p.touchscreen.tap(bb.x+bb.width*(1-60/d0.W),bb.y+bb.height*.76);await p.waitForTimeout(60);const d2=await dbg();
+   console.log('  tanks: P1 moved',d0.T[0][0],'->',d1.T[0][0],'| shots after keys',d1.shots,'| after right-pad tap',d2.shots);if(d1.T[0][0]<=d0.T[0][0]||d1.shots[0]<=d0.shots[0]||d2.shots[1]<=d1.shots[1])errs.push('tanks: управление не работает')}
+ if(name==='Бомбер'){if(await p.isVisible('#ov'))await p.tap('#ovr');await holdKey('Space',60);await p.waitForTimeout(100);const d1=await dbg();await p.waitForTimeout(2600);const d2=await dbg();
+   console.log('  bomber: bombs',d1.BM,'-> after 2.7s',d2.BM,'| P1 alive',d2.P[0][2],'| map changed',d1.map!==d2.map);if(d1.BM!==1||d2.BM!==0)errs.push('bomber: бомба не взорвалась')}
+ if(name==='Пинбол'){if(await p.isVisible('#ov'))await p.tap('#ovr');await p.waitForTimeout(200);await hold('#stage canvas',700);await p.waitForTimeout(120);const d=await dbg();console.log('  pinball after launch: ball',JSON.stringify(d.ball));if(d.ball.lane&&d.ball.y>450)errs.push('pinball: шарик не запустился')}
+ if(name==='Тир'){if(await p.isVisible('#ov'))await p.tap('#ovr');const bb=await cbb();let s0=await dbg();
+   for(let k=0;k<8;k++){const d=await dbg();const t=d.T.find(t=>t.x>30&&t.x<d.W-30&&t.kind!=='bad');if(!t){await p.waitForTimeout(200);continue}await p.touchscreen.tap(bb.x+(t.x+t.vx*.03)*bb.width/d.W,bb.y+t.y*bb.height/d.H);await p.waitForTimeout(60)}
+   const d=await dbg();console.log('  shoot: score',d.score,'ammo',d.ammo);if(!d.score)errs.push('shoot: ни одного попадания')}
+ if(name==='Три полосы'){if(await p.isVisible('#ov'))await p.tap('#ovr');await p.tap('.tpad button >> nth=0');await p.waitForTimeout(300);const d1=await dbg();await p.waitForTimeout(1500);const d2=await dbg();
+   console.log('  lanes: lane',d1.lane,'dist',d1.dist,'->',d2.dist,'over',d2.over);if(d1.lane!==0||d2.dist<=d1.dist&&!d2.over)errs.push('lanes: управление не работает')}
+ if(name==='Оборона'){if(await p.isVisible('#ov'))await p.tap('#ovr');const d0=await dbg(),bb=await cbb();const cell=[...Array(96).keys()].find(i=>!d0.road.includes(i)&&i%12>1&&i>=12);
+   await p.touchscreen.tap(bb.x+((cell%12)+.5)*40*bb.width/d0.W,bb.y+(Math.floor(cell/12)+.5)*40*bb.height/d0.H);await p.waitForTimeout(100);const d1=await dbg();
+   await p.tap('.btn:has-text("Волна")');await p.tap('.btn:has-text("×2")');await p.waitForTimeout(4000);const d2=await dbg();
+   console.log('  td: towers',d1.TW,'money',d0.money,'->',d1.money,'-> after wave start',d2.money,'| wave',d2.wave,'enemies',d2.E,'lives',d2.lives);if(d1.TW<=d0.TW||d2.wave!==1||d2.money<=d1.money)errs.push('td: башня или волна не работают')}
  console.log(i,name,'pad',padBtns.length,'errors',errs.length);
  if(await p.isVisible('#ov'))await p.tap('#ovm');else await p.tap('#back');}
 console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Все игры открываются без ошибок');await b.close();process.exitCode=errs.length?1:0})();

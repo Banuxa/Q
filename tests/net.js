@@ -97,6 +97,22 @@ await A.tap('#ovm');await A.tap('.ph-app:has-text("Точки и квадрат�
  for(let k=0;k<200;k++){const da=await A.evaluate(()=>cur.dbg());if(da.done)break;await tapE(da.turn===0?A:B)}
  await wait(300);const da=await A.evaluate(()=>cur.dbg()),db=await B.evaluate(()=>cur.dbg());
  console.log('Dots finished: A',await A.textContent('#ovt'),da.sc.join(':'),'| B',await B.textContent('#ovt'),db.sc.join(':'),'| same score:',da.sc.join()===db.sc.join());}
+/* Tanks */
+await A.tap('#ovm');await A.tap('.ph-app:has-text("Танчики")');await A.tap('.row .btn:has-text("По сети")');await wait(1200);console.log('Tanks on B:',await gname(B));
+{const a0=await A.evaluate(()=>cur.dbg());await B.keyboard.down('KeyD');await wait(600);await B.keyboard.up('KeyD');await B.keyboard.down('Space');await wait(120);await B.keyboard.up('Space');
+ await A.keyboard.down('Space');await wait(120);await A.keyboard.up('Space');await wait(300);
+ const a1=await A.evaluate(()=>cur.dbg()),b1=await B.evaluate(()=>cur.dbg());
+ const moved=a1.T[1][0]>a0.T[1][0],sync=Math.abs(a1.T[0][0]-b1.T[0][0])<3&&Math.abs(a1.T[1][0]-b1.T[1][0])<3;
+ console.log('Tanks: guest tank moved on host',a0.T[1][0],'->',a1.T[1][0],'| shots on host',a1.shots,'| positions synced:',sync,'| map on B',b1.map);
+ if(!moved||a1.shots[1]<1||a1.shots[0]<1||!sync||b1.map!==a1.map)errs.push('tanks: сетевая игра не работает')}
+/* Bomber */
+await A.tap('#back');await A.tap('.ph-app:has-text("Бомбер")');await A.tap('.row .btn:has-text("По сети")');await wait(1200);console.log('Bomber on B:',await gname(B));
+{const a0=await A.evaluate(()=>cur.dbg()),b0=await B.evaluate(()=>cur.dbg());await B.keyboard.down('Space');await wait(100);await B.keyboard.up('Space');await wait(300);
+ const a1=await A.evaluate(()=>cur.dbg()),b1=await B.evaluate(()=>cur.dbg());
+ console.log('Bomber: same map at start:',a0.map===b0.map,'| bombs on host',a1.BM,'on guest',b1.BM);await wait(2600);
+ const a2=await A.evaluate(()=>cur.dbg()),b2=await B.evaluate(()=>cur.dbg());
+ console.log('Bomber after blast: host map',a2.map===a0.map?'same':'changed','| maps synced:',a2.map===b2.map,'| players alive A/B:',a2.P.map(q=>q[2]).join(),b2.P.map(q=>q[2]).join());
+ if(a0.map!==b0.map||a1.BM!==1||b1.BM!==1||a2.map!==b2.map)errs.push('bomber: сетевая игра не работает')}
 /* leave */
 await B.tap('#back');await wait(400);console.log('A toast after B left:',await A.textContent('#toast'));
 console.log('errors:',errs.join('\n')||'none');await b.close();process.exitCode=errs.length?1:0})();
