@@ -425,6 +425,44 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
 .sh-panel>.btn{min-height:48px}
 @media (max-height:520px){#phome{gap:12px}.ph-top b{font-size:34px}.ph-top span{margin-top:2px;font-size:13px}.ph-search{height:44px}.ph-app svg{width:54px;height:54px}.dk-btn{width:48px;height:48px}}
 @media (max-width:900px){#desk{grid-template-columns:1fr}.dk-side{display:none}}
+.nlead{margin:0 0 14px;color:var(--fg);font-size:16px;max-width:62ch}
+.nroles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.nrole{display:grid;gap:6px;justify-items:start;text-align:left;padding:20px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer}
+.nrole svg{width:44px;height:44px;color:var(--amber)}
+.nrole b{font-family:var(--display);font-weight:400;font-size:22px}
+.nrole span{color:var(--dim);font-size:14px}
+.nrole:hover,.nrole:focus-visible{border-color:var(--amber);outline:none}
+.nhow{margin:0 0 10px;padding-left:22px;display:grid;gap:6px;color:var(--dim)}
+.nhow b{color:var(--fg);font-weight:500}
+.nnote{margin:0;color:var(--dim);font-size:13px}
+.nsteps{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px}
+.nstep{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:14px}
+.nstep i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-style:normal;font-family:var(--mono)}
+.nstep.now{color:var(--fg)}
+.nstep.now i{background:var(--amber);border-color:var(--amber);color:#1c1400}
+.nstep.done i{background:var(--green);border-color:var(--green);color:#06210f}
+.nflow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.nflow>.ncard{flex:1 1 320px}
+.nscan{position:relative;display:flex;align-items:center;gap:14px;padding:16px;border-radius:14px;border:2px dashed var(--line);background:#0c0e22;cursor:pointer}
+.nscan svg{width:52px;height:52px;flex:0 0 auto;color:var(--cyan)}
+.nscan span{display:grid;gap:4px}
+.nscan small{color:var(--dim)}
+.nscan:focus-within{border-style:solid;border-color:var(--cyan)}
+.nscan.got{border-style:solid;border-color:var(--amber)}
+.nscan.ok{border-style:solid;border-color:var(--green)}
+.nscan.bad{border-style:solid;border-color:var(--pink)}
+#nScanIn{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
+.ncard details summary{cursor:pointer;color:var(--dim);font-size:14px;min-height:28px}
+.ncard details[open]{display:grid;gap:8px}
+.nwait{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--amber)}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,181,71,.25);border-top-color:var(--amber);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nok{margin-bottom:14px}
+.nok h3{color:var(--green);font-size:20px}
+.ngame{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer;font:inherit}
+.ngame:hover{border-color:var(--amber)}
+.nchat summary{cursor:pointer;font-weight:500}
+.nchat[open]{display:grid;gap:10px}
 @media (max-width:480px){
   .ttt{grid-template-columns:repeat(3,80px)}.ttt button{height:80px}
   .p15{grid-template-columns:repeat(4,68px)}.p15 button{height:68px}
@@ -486,41 +524,57 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
       <button class="btn" id="netBack" type="button">← Все игры</button>
       <h2>Игра по сети</h2>
       <span class="netst" id="netSt"><i></i><span id="netStTxt">Не подключено</span><small id="netPing"></small></span>
-      <button class="btn" id="nReset" type="button" hidden>Начать подключение заново</button>
+      <button class="btn" id="nReset" type="button" hidden>Начать заново</button>
       <button class="btn exitbtn js-exit" type="button">✕ Закрыть</button>
     </div>
-    <p class="nerr" id="nErr" hidden></p>
-    <div class="netgrid">
-      <div class="ncard" id="nPick">
-        <h3>Соедини два устройства</h3>
-        <p>Оба устройства должны быть в одной Wi‑Fi сети. Интернет и сервер не нужны: коды передаются через QR‑код или копированием.</p>
-        <div class="row"><button class="btn on" id="nHost" type="button">Создать игру (первое устройство)</button><button class="btn" id="nJoin" type="button">Подключиться (второе устройство)</button></div>
-        <p>Не сработает в гостевых и многих офисных сетях: там устройства не видят друг друга.</p>
+    <p class="nerr" id="nErr" role="alert" hidden></p>
+    <div id="nPick">
+      <p class="nlead">Соедини два устройства в одной Wi‑Fi сети и играйте вдвоём. Интернет и сервер не нужны.</p>
+      <div class="nroles">
+        <button class="nrole" id="nHost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><b>Создать игру</b><span>Первое устройство, обычно монитор. Покажет QR-код.</span></button>
+        <button class="nrole" id="nJoin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></svg><b>Подключиться</b><span>Второе устройство, обычно телефон. Считает QR-код первого.</span></button>
       </div>
-      <div class="ncard" id="nShow" hidden>
-        <h3 id="nShowT"></h3>
-        <canvas id="nQr" width="10" height="10"></canvas>
-        <textarea id="nMy" readonly aria-label="Код подключения"></textarea>
-        <div class="row"><button class="btn" id="nCopy" type="button">Копировать код</button></div>
-      </div>
-      <div class="ncard" id="nRead" hidden>
-        <h3 id="nReadT"></h3>
-        <button class="btn on" id="nScan" type="button">Сканировать QR камерой</button>
-        <video id="nCam" playsinline muted hidden></video>
-        <textarea id="nTheir" placeholder="…или вставь код сюда" aria-label="Код с другого устройства"></textarea>
-        <div class="row"><button class="btn" id="nApply" type="button">Применить код</button></div>
-      </div>
-      <div class="ncard" id="nOk" hidden>
-        <h3>Устройства соединены</h3>
-        <p>Выбери игру. У соперника она откроется сама, «Заново» перезапускает партию у обоих.</p>
-        <div class="ngames" id="nGames"></div>
-      </div>
-      <div class="ncard" id="nChat" hidden>
-        <h3>Чат</h3>
-        <div id="nLog"></div>
-        <div class="row nrow"><input id="nMsg" placeholder="Сообщение" aria-label="Сообщение" autocomplete="off"><button class="btn on" id="nSend" type="button">Отправить</button></div>
+      <ol class="nhow">
+        <li><b>Первое устройство:</b> «Создать игру», появится QR-код.</li>
+        <li><b>Второе устройство:</b> «Подключиться», считать этот QR, появится ответный.</li>
+        <li><b>Первое устройство:</b> считать ответный QR сканером или камерой. Готово!</li>
+      </ol>
+      <p class="nnote">Не сработает в гостевых и многих офисных сетях: там устройства не видят друг друга.</p>
+    </div>
+    <div id="nFlow" hidden>
+      <div class="nsteps" id="nSteps"></div>
+      <div class="nwait" id="nWait" hidden><span class="spin"></span><span id="nWaitT"></span></div>
+      <div class="nflow">
+        <div class="ncard" id="nShow">
+          <h3 id="nShowT"></h3>
+          <p id="nShowP"></p>
+          <canvas id="nQr" width="10" height="10"></canvas>
+          <details><summary>Нет сканера и камеры? Передать кодом</summary><p>Скопируй цифры и отправь их на другое устройство, например через мессенджер.</p><textarea id="nMy" readonly aria-label="Код подключения"></textarea><button class="btn" id="nCopy" type="button">Копировать код</button></details>
+        </div>
+        <div class="ncard" id="nRead">
+          <h3 id="nReadT"></h3>
+          <p id="nReadP"></p>
+          <div class="nscan" id="nScanBox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>
+            <span><b>Жду код со сканера…</b><small id="nScanCount"></small></span>
+            <input id="nScanIn" inputmode="none" autocomplete="off" tabindex="-1" aria-label="Поле для сканера">
+          </div>
+          <div class="row"><button class="btn on" id="nScan" type="button">Считать камерой</button><button class="btn" id="nPaste" type="button">Вставить код</button></div>
+          <video id="nCam" playsinline muted hidden></video>
+          <details id="nManual"><summary>Ввести код вручную</summary><textarea id="nTheir" placeholder="Вставь сюда цифры кода" aria-label="Код с другого устройства"></textarea><button class="btn" id="nApply" type="button">Применить код</button></details>
+        </div>
       </div>
     </div>
+    <div class="ncard nok" id="nOk" hidden>
+      <h3>✓ Устройства соединены</h3>
+      <p>Выбери игру: у соперника она откроется сама. «Заново» перезапускает партию у обоих.</p>
+      <div class="ngames" id="nGames"></div>
+    </div>
+    <details class="ncard nchat" id="nChat" hidden>
+      <summary>Чат с соперником</summary>
+      <div id="nLog"></div>
+      <div class="row nrow"><input id="nMsg" placeholder="Сообщение" aria-label="Сообщение" autocomplete="off"><button class="btn on" id="nSend" type="button">Отправить</button></div>
+    </details>
   </section>
   <div id="toast" role="status" hidden></div>
 <canvas id="wall" aria-hidden="true"></canvas>
@@ -707,13 +761,15 @@ applyMode();
 const NET={pc:null,dc:null,role:null,connected:false,handlers:new Set(),timer:0,
   send(o){try{if(this.dc&&this.dc.readyState==='open')this.dc.send(JSON.stringify(o))}catch(e){}}};
 const isNet=g=>!!(g&&g.net&&store.get(g.net.key,null)===g.net.val);
-let netGameOpen=null,netStep='pick',camStream=null;
+let netGameOpen=null,netStep='pick',camStream=null,netBusy=false;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3500)}
+/* Код подключения — только цифры: не зависит от раскладки клавиатуры сканера и даёт компактный QR (числовой режим) */
 async function netPack(desc){const raw=new TextEncoder().encode(desc.type[0]+desc.sdp);
   const s=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(s).arrayBuffer());
-  let bin='';buf.forEach(b=>{bin+=String.fromCharCode(b)});return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-async function netUnpack(code){code=code.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');
-  const bin=atob(code+'==='.slice((code.length+3)%4)),buf=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  let hex='1';buf.forEach(b=>{hex+=b.toString(16).padStart(2,'0')});return BigInt('0x'+hex).toString(10)}
+async function netUnpack(code){let buf;const c=String(code).replace(/[^0-9A-Za-z_\-+/=]/g,'');
+  if(/^\d+$/.test(c)){const hex=BigInt(c).toString(16);if(hex[0]!=='1'||hex.length%2!==1)throw new Error('код повреждён');buf=new Uint8Array((hex.length-1)/2);for(let i=0;i<buf.length;i++)buf[i]=parseInt(hex.substr(1+i*2,2),16)}
+  else{const b=c.replace(/-/g,'+').replace(/_/g,'/'),bin=atob(b+'==='.slice((b.length+3)%4));buf=Uint8Array.from(bin,x=>x.charCodeAt(0))}
   const s=new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const txt=await new Response(s).text();
   if(txt[0]!=='o'&&txt[0]!=='a')throw new Error('неизвестный формат');return{type:txt[0]==='o'?'offer':'answer',sdp:txt.slice(1)}}
 function netStatus(on,txt){$('#netSt').classList.toggle('on',on);$('#netStTxt').textContent=txt;$('#netInd').hidden=!on;
@@ -723,36 +779,54 @@ function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camS
 function netClose(){try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}NET.pc=NET.dc=null;NET.connected=false;clearInterval(NET.timer);stopCam()}
 function netNewPC(){netClose();const pc=new RTCPeerConnection({iceServers:[]});NET.pc=pc;
   pc.onconnectionstatechange=()=>{if(pc!==NET.pc)return;const s=pc.connectionState;
-    if(s==='failed'||s==='disconnected'||s==='closed'){const was=NET.connected;NET.connected=false;netStatus(false,s==='failed'?'Не удалось соединиться':'Связь потеряна');if(was)toast('Связь с соперником потеряна');if(netStep==='ok')netStep='pick';netView()}};
+    if(s==='failed'||s==='disconnected'||s==='closed'){const was=NET.connected;NET.connected=false;netStatus(false,s==='failed'?'Не удалось соединиться':'Связь потеряна');
+      if(s==='failed'&&!was)netErr('Устройства не нашли друг друга. Проверь, что оба в одной Wi‑Fi сети (не гостевой), и начни заново.');
+      if(was)toast('Связь с соперником потеряна');if(netStep==='ok')netStep='pick';netView()}};
   pc.ondatachannel=e=>netDC(e.channel);return pc}
 function netDC(ch){NET.dc=ch;ch.onopen=netConnected;
   ch.onclose=()=>{if(NET.dc!==ch)return;if(NET.connected){NET.connected=false;netStatus(false,'Соединение закрыто');toast('Соединение закрыто');netStep='pick';netView()}};
   ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m)}}
 function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,4000);
   pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
-const netSupported=()=>typeof RTCPeerConnection!=='undefined'&&typeof CompressionStream!=='undefined';
+const netSupported=()=>typeof RTCPeerConnection!=='undefined'&&typeof CompressionStream!=='undefined'&&typeof BigInt!=='undefined';
+const camPossible=()=>('BarcodeDetector' in window)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&/^https?:$/.test(location.protocol);
 async function netHost(){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
-  netErr('');NET.role='host';const pc=netNewPC();netDC(pc.createDataChannel('arcade',{ordered:true}));netStep='host';netView();netStatus(false,'Собираю сетевые адреса…');
-  try{await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);await netShowCode(pc.localDescription);netStatus(false,'Жду ответный код со второго устройства')}
-  catch(e){netErr('Не получилось создать игру: '+(e.message||e))}}
+  netErr('');NET.role='host';const pc=netNewPC();netDC(pc.createDataChannel('arcade',{ordered:true}));netStep='host';netView();netWait(true,'Готовлю QR-код…');netStatus(false,'Готовлю код');
+  try{await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);await netShowCode(pc.localDescription);netWait(false);netStatus(false,'Жду ответный код');netFocusScan()}
+  catch(e){netWait(false);netErr('Не получилось создать игру: '+(e.message||e))}}
 function netJoin(){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
-  netErr('');NET.role='guest';netNewPC();netStep='guest';netView();netStatus(false,'Жду код с первого устройства')}
-async function netApply(code){netErr('');if(!code||!code.trim())return netErr('Вставь код или отсканируй QR.');const pc=NET.pc;if(!pc)return;
+  netErr('');NET.role='guest';netNewPC();netStep='guest';netView();netStatus(false,'Жду код первого устройства');netFocusScan()}
+async function netApply(code){if(netBusy)return;netErr('');code=String(code||'').trim();if(!code)return netErr('Код пустой. Считай QR или вставь код.');const pc=NET.pc;if(!pc)return;
+  netBusy=true;scanMark('ok');
   try{const d=await netUnpack(code);
-    if(NET.role==='host'){if(d.type!=='answer')throw new Error('это не ответный код, а код создателя игры');await pc.setRemoteDescription(d);netStatus(false,'Соединяюсь…')}
-    else{if(d.type!=='offer')throw new Error('это ответный код, а нужен код создателя игры');await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());
-      netStatus(false,'Собираю сетевые адреса…');await iceDone(pc);netStep='guest2';await netShowCode(pc.localDescription);netView();netStatus(false,'Покажи этот код первому устройству')}}
-  catch(e){netErr('Код не подошёл: '+(e.message||e))}}
+    if(NET.role==='host'){if(d.type!=='answer')throw new Error('это код первого устройства, а нужен ответный со второго');await pc.setRemoteDescription(d);netWait(true,'Соединяюсь…');netStatus(false,'Соединяюсь…');
+      setTimeout(()=>{if(!NET.connected&&NET.pc===pc&&netStep==='host'){netWait(false);netErr('Соединение не установилось за 15 секунд. Проверь, что оба устройства в одной Wi‑Fi сети, и начни заново.')}},15000)}
+    else{if(d.type!=='offer')throw new Error('это ответный код, а нужен код с первого устройства');await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());
+      netStep='guest2';netView();netWait(true,'Готовлю ответный QR…');await iceDone(pc);await netShowCode(pc.localDescription);netWait(false);netStatus(false,'Покажи QR первому устройству')}}
+  catch(e){scanMark('bad');netErr('Код не подошёл: '+(e.message||e)+'. Считай его ещё раз.')}
+  finally{netBusy=false}}
 async function netShowCode(desc){const code=await netPack(desc);$('#nMy').value=code;
-  const q=qrcode(0,'L');q.addData(code);q.make();const n=q.getModuleCount(),m=4,sz=Math.max(2,Math.floor(Math.min(340,innerWidth-80)/(n+2*m)));
+  const q=qrcode(0,'L');q.addData(code,'Numeric');q.make();const n=q.getModuleCount(),m=4,box=Math.min(devMode==='monitor'?440:340,innerWidth-64),sz=Math.max(3,Math.floor(box/(n+2*m)));
   const c=$('#nQr');c.width=c.height=(n+2*m)*sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+m)*sz,(r+m)*sz,sz,sz)}
-async function netScan(){netErr('');if(!('BarcodeDetector' in window))return netErr('Этот браузер не умеет читать QR. Вставь код вручную.');
+function netWait(on,t){$('#nWait').hidden=!on;if(on)$('#nWaitT').textContent=t||'Подожди…'}
+async function netScan(){netErr('');
   try{const det=new BarcodeDetector({formats:['qr_code']});camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
     const v=$('#nCam');v.srcObject=camStream;v.hidden=false;await v.play();
-    const loop=async()=>{if(!camStream)return;try{const r=await det.detect(v);if(r.length){const code=r[0].rawValue;stopCam();$('#nTheir').value=code;return netApply(code)}}catch(_){}setTimeout(loop,200)};loop()}
-  catch(e){stopCam();netErr('Камера недоступна: '+(e.message||e))}}
-function netConnected(){NET.connected=true;stopCam();netStep='ok';netStatus(true,'Подключено · '+(NET.role==='host'?'ты первый игрок':'ты второй игрок'));
+    const loop=async()=>{if(!camStream)return;try{const r=await det.detect(v);if(r.length){const code=r[0].rawValue;stopCam();return netApply(code)}}catch(_){}setTimeout(loop,200)};loop()}
+  catch(e){stopCam();netErr('Камера не открылась. Считай QR приложением камеры телефона или Google Lens, скопируй код и нажми «Вставить код».')}}
+async function netPaste(){netErr('');try{const t=await navigator.clipboard.readText();if(t&&t.trim())return netApply(t);netErr('В буфере обмена пусто. Сначала скопируй код.')}
+  catch(e){$('#nManual').open=true;$('#nTheir').focus();netErr('Браузер не дал прочитать буфер обмена. Вставь код в поле ниже долгим нажатием → «Вставить».')}}
+/* сканер-«клавиатура»: печатает цифры и жмёт Enter; ловим и в поле, и без фокуса */
+let scanBuf='',scanT=0;
+const scanActive=()=>!$('#netv').hidden&&!NET.connected&&((netStep==='host'&&!$('#nRead').hidden)||netStep==='guest');
+function scanMark(s){const b=$('#nScanBox');b.classList.remove('ok','bad','got');if(s)b.classList.add(s)}
+function scanFlush(){clearTimeout(scanT);const c=scanBuf;scanBuf='';$('#nScanIn').value='';if(c.replace(/\D/g,'').length>=60||c.length>=200)netApply(c);else if(c.length>3){scanMark('bad');netErr('Сканер прочитал не весь код. Поднеси экран ровнее и ближе.')}}
+document.addEventListener('keydown',e=>{if(!scanActive()||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&(tg.id==='nTheir'||tg.id==='nMsg'))return;
+  if(e.key==='Enter'||e.key==='Tab'){if(scanBuf){e.preventDefault();scanFlush()}return}
+  if(e.key.length===1){scanBuf+=e.key;e.preventDefault();scanMark('got');$('#nScanCount').textContent='Получено символов: '+scanBuf.length;clearTimeout(scanT);scanT=setTimeout(scanFlush,350)}},true);
+function netFocusScan(){if(!scanActive())return;const i=$('#nScanIn');try{i.focus({preventScroll:true})}catch(e){}}
+function netConnected(){NET.connected=true;stopCam();netWait(false);netStep='ok';netStatus(true,'Подключено · '+(NET.role==='host'?'ты первый игрок':'ты второй игрок'));
   clearInterval(NET.timer);NET.timer=setInterval(()=>NET.send({t:'ping',ts:performance.now()}),2000);netView();toast('Устройства соединены!');beep(880,.15,'triangle',.06)}
 function netLog(t,mine){const d=document.createElement('div');d.textContent=(mine?'Ты: ':'Соперник: ')+t;if(mine)d.className='mine';$('#nLog').append(d);$('#nLog').scrollTop=1e9}
 function netMsg(m){
@@ -763,18 +837,25 @@ function netMsg(m){
   if(m.t==='bye'){netClose();netStep='pick';netStatus(false,'Соперник закрыл игру');netView();toast('Соперник закрыл игру, соединение разорвано');return}
   if(m.t==='leave'){if(cur&&cur.id===m.game&&isNet(cur))toast('Соперник вышел из игры');return}
   if(m.t==='g'&&cur&&cur.id===m.game&&isNet(cur))NET.handlers.forEach(h=>{try{h(m)}catch(e){console.error(e)}})}
-function netView(){const c=NET.connected,s=netStep;
-  $('#nPick').hidden=c||s!=='pick';$('#nShow').hidden=c||!(s==='host'||s==='guest2');$('#nRead').hidden=c||!(s==='host'||s==='guest');
-  $('#nOk').hidden=!c;$('#nChat').hidden=!c;$('#nReset').hidden=s==='pick'&&!c;
-  $('#nShowT').textContent=s==='host'?'1. Покажи этот код второму устройству':'2. Покажи этот код первому устройству';
-  $('#nReadT').textContent=s==='host'?'2. Получи ответный код со второго устройства':'1. Получи код с первого устройства';
-  $('#nScan').hidden=!('BarcodeDetector' in window);
-  const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)})}
+const NSTEPS={host:['Покажи QR','Считай ответный QR','Готово'],guest:['Считай QR','Покажи свой QR','Готово']};
+function netView(){const c=NET.connected,s=netStep,host=NET.role==='host';
+  $('#nPick').hidden=c||s!=='pick';$('#nFlow').hidden=c||s==='pick';$('#nOk').hidden=!c;$('#nChat').hidden=!c;$('#nReset').hidden=s==='pick'&&!c;
+  if(!c&&s!=='pick'){const st=host?NSTEPS.host:NSTEPS.guest,at=host?0:(s==='guest'?0:1),bar=$('#nSteps');bar.innerHTML='';
+    st.forEach((t,i)=>{const d=document.createElement('span');d.className='nstep'+(i<at?' done':i===at?' now':'');d.innerHTML='<i></i><b></b>';d.firstChild.textContent=i+1;d.lastChild.textContent=t;bar.appendChild(d)});
+    $('#nShow').hidden=s==='guest';$('#nRead').hidden=s==='guest2';
+    $('#nShow').style.order=host?0:1;
+    $('#nShowT').textContent=host?'1. Покажи этот QR второму устройству':'2. Покажи этот QR первому устройству';
+    $('#nShowP').textContent=host?'На втором устройстве нажми «Подключиться» и считай этот код: камерой, сканером или скопируй его.':'Поднеси экран к сканеру или камере первого устройства. Соединение установится само.';
+    $('#nReadT').textContent=host?'2. Считай ответный QR со второго устройства':'1. Считай QR с первого устройства';
+    $('#nReadP').textContent=host?'Поднеси экран второго устройства к сканеру — код применится сам.':'Сканером, камерой или через «Вставить код»: например, считай QR приложением камеры телефона, скопируй и вставь.';
+    $('#nScan').hidden=!camPossible();scanMark('');$('#nScanCount').textContent=''}
+  const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ngame';b.innerHTML=icoSvg(g.id,'sm')+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)})}
 function showNet(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';
-  $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0)}
+  $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0);netFocusScan()}
 $('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();toMenu()};
-$('#nHost').onclick=netHost;$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;
-$('#nReset').onclick=()=>{netClose();netStep='pick';netStatus(false,'Не подключено');$('#nTheir').value='';$('#nMy').value='';netErr('');netView()};
+$('#nHost').onclick=netHost;$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;$('#nPaste').onclick=netPaste;
+$('#nScanBox').onclick=()=>netFocusScan();
+$('#nReset').onclick=()=>{netClose();netStep='pick';netStatus(false,'Не подключено');$('#nTheir').value='';$('#nMy').value='';netErr('');netWait(false);netView()};
 $('#nCopy').onclick=async()=>{const t=$('#nMy');try{await navigator.clipboard.writeText(t.value);toast('Код скопирован')}catch(e){t.focus();t.select();try{document.execCommand('copy');toast('Код скопирован')}catch(_){toast('Выдели код и скопируй вручную')}}};
 $('#nSend').onclick=()=>{const i=$('#nMsg'),t=i.value.trim();if(!t||!NET.connected)return;NET.send({t:'chat',text:t});netLog(t,true);i.value=''};
 $('#nMsg').addEventListener('keydown',e=>{if(e.key==='Enter')$('#nSend').onclick()});
