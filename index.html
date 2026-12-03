@@ -372,6 +372,58 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
 [data-mode=monitor] .sea{--bs:min(38px,calc((100vw - 56px)/10),calc((100vh - 430px)/10))}
 [data-mode=monitor] .g2048{width:min(460px,100%,calc(100vh - 310px))}
 [data-mode=monitor] .rpg.monitor .rpg-m{width:min(calc((100vh - 290px) * 1.5),calc(100vw - 520px))}
+[data-mode=phone].ph-home #wall{display:block}
+[data-mode=phone].ph-home .wrap{position:relative;z-index:1}
+[data-mode=phone].ph-home body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#phome{display:grid;gap:18px;max-width:780px;margin:0 auto;padding-top:4px}
+.ph-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ph-top b{display:block;font-family:var(--display);font-weight:400;font-size:56px;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+.ph-top span{display:block;margin-top:6px;color:#efe6ff;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.ph-ico{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:rgba(16,14,40,.6);border:1px solid rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;padding:0}
+.ph-ico svg{width:24px;height:24px}
+.ph-search{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-radius:26px;background:rgba(16,14,40,.68);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--dim)}
+.ph-search svg{width:22px;height:22px;flex:0 0 auto}
+.ph-search input{flex:1;min-width:0;background:transparent;border:0;color:#fff;font:inherit;font-size:16px;outline:none}
+.ph-search:focus-within{border-color:var(--amber)}
+.ph-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.ph-cats::-webkit-scrollbar{display:none}
+.ph-chip{flex:0 0 auto;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(16,14,40,.6);color:#e9e4f6;font-size:14px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ph-chip.on{background:var(--amber);border-color:var(--amber);color:#2a1500}
+.ph-h{margin:0 0 10px;font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:#d8f4ff;text-shadow:0 1px 4px #000}
+.ph-recent{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory}
+.ph-recent::-webkit-scrollbar{display:none}
+.ph-card{flex:0 0 auto;width:178px;scroll-snap-align:start;display:flex;gap:10px;align-items:center;padding:10px 12px 10px 10px;border-radius:18px;background:rgba(16,14,40,.74);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;text-align:left;cursor:pointer}
+.ph-card svg{width:46px;height:46px;flex:0 0 auto}
+.ph-card span{display:grid;gap:2px;min-width:0}
+.ph-card b{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-card small{color:var(--amber);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-card:active,.ph-app:active,.dk-btn:active{transform:scale(.94)}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:16px 6px}
+.ph-app{display:grid;justify-items:center;align-content:start;gap:7px;background:none;border:0;color:#fff;font-size:12.5px;line-height:1.2;text-align:center;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.75);padding:4px 2px;cursor:pointer;min-width:0}
+.ph-app svg{width:62px;height:62px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.ph-app span{max-width:100%;overflow-wrap:anywhere}
+.ph-empty{grid-column:1/-1;margin:0;color:#e9e4f6;text-shadow:0 1px 4px #000}
+#phdock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:26px;background:rgba(16,14,40,.74);border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}
+.ph-dockapps{display:flex;gap:8px}
+.ph-dsep{width:1px;height:34px;background:rgba(255,255,255,.18)}
+.dk-btn{width:56px;height:56px;border-radius:16px;border:0;background:transparent;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer}
+.dk-btn svg{width:100%;height:100%;display:block}
+.dk-btn.sys{background:rgba(255,255,255,.1)}
+.dk-btn.sys svg{width:26px;height:26px}
+#phNet .dot{fill:var(--pink)}
+#phNet.on{color:var(--green)}
+#phNet.on .dot{fill:var(--green)}
+#phsheet{position:fixed;inset:0;z-index:60;background:rgba(5,4,15,.55);display:flex;align-items:flex-end;justify-content:center}
+.sh-panel{width:min(560px,100%);background:rgba(22,20,52,.98);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.sh-grip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);justify-self:center}
+.sh-title{font-family:var(--display);font-weight:400;font-size:20px;color:var(--amber);padding:2px 4px}
+.sh-row{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--fg);font-size:16px;text-align:left;cursor:pointer}
+.sh-row svg{width:24px;height:24px;flex:0 0 auto;color:var(--cyan)}
+.sh-row span{display:grid;gap:2px}
+.sh-row small{color:var(--dim);font-size:13px}
+.sh-row.danger,.sh-row.danger svg{color:#ffb3c4}
+.sh-panel>.btn{min-height:48px}
+@media (max-height:520px){#phome{gap:12px}.ph-top b{font-size:34px}.ph-top span{margin-top:2px;font-size:13px}.ph-search{height:44px}.ph-app svg{width:54px;height:54px}.dk-btn{width:48px;height:48px}}
 @media (max-width:900px){#desk{grid-template-columns:1fr}.dk-side{display:none}}
 @media (max-width:480px){
   .ttt{grid-template-columns:repeat(3,80px)}.ttt button{height:80px}
@@ -492,6 +544,34 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
     <button class="btn exitbtn js-exit" type="button">✕ Закрыть</button>
   </div>
 </div>
+
+<section id="phome" hidden>
+  <header class="ph-top">
+    <div><b id="phTime">00:00</b><span id="phDate"></span></div>
+    <button class="ph-ico" id="phMenuBtn" type="button" aria-label="Быстрые настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <label class="ph-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="phSearch" type="search" placeholder="Найти игру" aria-label="Найти игру" autocomplete="off"></label>
+  <div class="ph-cats" id="phCats"></div>
+  <section class="ph-sec" id="phRecentSec"><h3 class="ph-h">Продолжить</h3><div class="ph-recent" id="phRecent"></div></section>
+  <section class="ph-sec"><h3 class="ph-h" id="phGridTitle">Все игры</h3><div class="ph-grid" id="phGrid"></div></section>
+</section>
+<nav id="phdock" hidden aria-label="Док">
+  <div class="ph-dockapps" id="phDockApps"></div>
+  <span class="ph-dsep"></span>
+  <button class="dk-btn sys" id="phNet" type="button" aria-label="Игра по сети"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle class="dot" cx="12" cy="19.5" r="2" stroke="none"/></svg></button>
+  <button class="dk-btn sys" id="phMore" type="button" aria-label="Ещё"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+</nav>
+<div id="phsheet" hidden>
+  <div class="sh-panel" role="dialog" aria-label="Быстрые настройки">
+    <span class="sh-grip"></span>
+    <b class="sh-title">Карманная аркада</b>
+    <button class="sh-row" id="shNet" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Игра по сети<small id="shNetSub"></small></span></button>
+    <button class="sh-row" id="shSnd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Звук<small id="shSndSub"></small></span></button>
+    <button class="sh-row" id="shMode" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><span>Режим сенсорного монитора<small>Рабочий стол для большого экрана</small></span></button>
+    <button class="sh-row danger js-exit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>Закрыть аркаду<small>Разрывает соединение и закрывает вкладку</small></span></button>
+    <button class="btn" id="shClose" type="button">Готово</button>
+  </div>
+</div>
 <nav id="taskbar" hidden aria-label="Панель задач">
   <button class="tb-start" id="tbStart" type="button"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="17" width="26" height="11" rx="5" fill="#2a1500"/><rect x="14.5" y="6" width="3" height="13" rx="1.5" fill="#2a1500"/><circle cx="16" cy="6.5" r="4.5" fill="#ff5b3a" stroke="#2a1500" stroke-width="1.5"/><circle cx="9" cy="22.5" r="2" fill="#ffd166"/><circle cx="23" cy="22.5" r="2" fill="#5ad6e6"/></svg>Пуск</button>
   <button class="tb-ico" id="tbDesk" type="button" title="Рабочий стол" aria-label="Рабочий стол"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
@@ -575,7 +655,7 @@ function makeApi(g){
 function openGame(g,remote){
   const netNow=isNet(g)&&NET.connected;if(netGameOpen&&!(netNow&&netGameOpen===g.id))NET.send({t:'leave',game:netGameOpen});netGameOpen=null;
   closeGame();cur=g;
-  $('#menu').hidden=true;$('#desk').hidden=true;$('#netv').hidden=true;$('#view').hidden=false;ov.hidden=true;pushRecent(g.id);if(window.__ready){closeStart();renderTaskApps()}
+  $('#menu').hidden=true;$('#desk').hidden=true;$('#netv').hidden=true;$('#view').hidden=false;ov.hidden=true;pushRecent(g.id);if(window.__ready){closeStart();renderTaskApps();phShow(false)}
   $('#gname').textContent=g.name;$('#hint').textContent=g.hint;
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
   stage.innerHTML='';
@@ -586,7 +666,7 @@ function openGame(g,remote){
 }
 function closeGame(){if(api)api.cleanup();api=null}
 function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';$('#view').hidden=true;$('#netv').hidden=true;goHome()}
-function goHome(){if(!window.__ready)return;if(devMode==='monitor'){$('#menu').hidden=true;$('#desk').hidden=false;renderDesk();drawWall()}else{$('#desk').hidden=true;$('#menu').hidden=false;renderMenu()}}
+function goHome(){if(!window.__ready)return;if(devMode==='monitor'){phShow(false);$('#menu').hidden=true;$('#desk').hidden=false;renderDesk();drawWall()}else{$('#desk').hidden=true;$('#menu').hidden=true;phShow(true);renderPhone();drawWall()}}
 function renderMenu(){
   const tags=['Все',...new Set(games.map(g=>g.tag))];
   const ch=$('#chips');ch.innerHTML='';
@@ -617,7 +697,7 @@ function applyMode(){document.documentElement.dataset.mode=devMode;fsBtn.hidden=
   $('#mode').textContent=devMode==='phone'?'Режим: телефон':'Режим: монитор';
   document.querySelectorAll('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===devMode));
   $('#taskbar').hidden=devMode!=='monitor';$('#back').textContent=devMode==='monitor'?'← Рабочий стол':'← Все игры';$('#netBack').textContent=$('#back').textContent;
-  if(devMode!=='monitor')$('#desk').hidden=true;if(window.__ready&&!cur&&$('#netv').hidden)goHome()}
+  if(devMode!=='monitor')$('#desk').hidden=true;else if(window.__ready)phShow(false);if(window.__ready&&!cur&&$('#netv').hidden)goHome()}
 function setMode(m){devMode=m;store.set('mode',m);applyMode();if(cur)openGame(cur)}
 document.querySelectorAll('#modes [data-mode]').forEach(b=>{b.onclick=()=>setMode(b.dataset.mode)});
 $('#mode').onclick=()=>setMode(devMode==='phone'?'monitor':'phone');
@@ -691,7 +771,7 @@ function netView(){const c=NET.connected,s=netStep;
   $('#nScan').hidden=!('BarcodeDetector' in window);
   const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)})}
 function showNet(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';
-  $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;$('#netv').hidden=false;netView();if(window.__ready)renderTaskApps();window.scrollTo(0,0)}
+  $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0)}
 $('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();toMenu()};
 $('#nHost').onclick=netHost;$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;
 $('#nReset').onclick=()=>{netClose();netStep='pick';netStatus(false,'Не подключено');$('#nTheir').value='';$('#nMy').value='';netErr('');netView()};
@@ -746,10 +826,10 @@ function drawWall(){const cv=$('#wall');if(!cv)return;const w=innerWidth,h=inner
   x.strokeStyle='rgba(90,214,230,.45)';x.lineWidth=1;for(let k=1;k<18;k++){const t=k/18,yy=hz+(h-hz)*t*t;x.globalAlpha=.25+t*.6;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke()}
   for(let k=-24;k<=24;k++){x.globalAlpha=.5;x.beginPath();x.moveTo(sx+k*14,hz);x.lineTo(sx+k*w*.09,h);x.stroke()}x.globalAlpha=1;
   x.fillStyle='rgba(255,255,255,.07)';x.font='700 '+Math.round(Math.min(w,h)*.05)+'px "Russo One",Ubuntu,sans-serif';x.textAlign='right';x.fillText('Карманная аркада',w-340,h-80)}
-let wallT=0;addEventListener('resize',()=>{clearTimeout(wallT);wallT=setTimeout(()=>{if(devMode==='monitor')drawWall()},150)});
+let wallT=0;addEventListener('resize',()=>{clearTimeout(wallT);wallT=setTimeout(()=>{if(devMode==='monitor'||!$('#phome').hidden)drawWall()},150)});
 function deskNet(){const on=NET.connected,txt=$('#netStTxt')?$('#netStTxt').textContent:'';
   const t=$('#tbNet');if(t){t.classList.toggle('on',on);t.title=on?'Игра по сети: подключено':'Игра по сети'}
-  const w=$('#wgNet');if(w)w.textContent=on?txt:'Не подключено. Соедини два устройства в одной Wi‑Fi сети, чтобы играть вдвоём.';const b=$('#wgNetBtn');if(b)b.textContent=on?'Выбрать игру':'Подключить'}
+  const w=$('#wgNet');if(w)w.textContent=on?txt:'Не подключено. Соедини два устройства в одной Wi‑Fi сети, чтобы играть вдвоём.';const b=$('#wgNetBtn');if(b)b.textContent=on?'Выбрать игру':'Подключить';if(window.__ready)phNet()}
 function deskClock(){const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const dt=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   $('#tbTime').textContent=hm;$('#tbDate').textContent=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});$('#wgTime').textContent=hm;$('#wgDate').textContent=dt.charAt(0).toUpperCase()+dt.slice(1)}
@@ -785,6 +865,35 @@ $('#tbSnd').onclick=toggleSound;$('#smSnd').onclick=toggleSound;$('#tbSnd').clas
 $('#tbNet').onclick=()=>{closeStart();showNet()};$('#smNet').onclick=()=>{closeStart();showNet()};$('#wgNetBtn').onclick=showNet;
 $('#tbMode').onclick=()=>{closeStart();setMode('phone')};$('#smMode').onclick=()=>{closeStart();setMode('phone')};
 $('#tbDesk').onclick=()=>{closeStart();toMenu()};
+
+/* ===== Домашний экран (режим телефона) ===== */
+let phCat='Все';
+const phShow=on=>{$('#phome').hidden=!on;$('#phdock').hidden=!on;document.documentElement.classList.toggle('ph-home',on);if(!on)$('#phsheet').hidden=true};
+function phClock(){const d=new Date();$('#phTime').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const dt=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#phDate').textContent=dt.charAt(0).toUpperCase()+dt.slice(1)}
+setInterval(()=>{if(!$('#phome').hidden)phClock()},10000);
+function phNet(){const on=NET.connected;$('#phNet').classList.toggle('on',on);$('#shNetSub').textContent=on?'Подключено':'Не подключено'}
+function renderPhone(){phClock();phNet();
+  const cats=['Все',...new Set(games.map(g=>g.tag))],cb=$('#phCats');cb.innerHTML='';
+  cats.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='ph-chip'+(c===phCat?' on':'');b.textContent=c;b.onclick=()=>{phCat=c;renderPhone()};cb.appendChild(b)});
+  const rec=store.get('recent',[]).map(id=>games.find(g=>g.id===id)).filter(Boolean),rb=$('#phRecent');rb.innerHTML='';$('#phRecentSec').hidden=!rec.length;
+  rec.forEach(g=>{const v=store.get('best.'+g.id,null),b=document.createElement('button');b.type='button';b.className='ph-card';b.innerHTML=icoSvg(g.id)+'<span><b></b><small></small></span>';
+    b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=v==null?g.tag:(g.bestLabel||'Рекорд')+': '+fmtBest(g,v);b.onclick=()=>launch(g);rb.appendChild(b)});
+  const q=$('#phSearch').value.trim().toLowerCase(),list=games.filter(g=>(phCat==='Все'||g.tag===phCat)&&(!q||g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)));
+  $('#phGridTitle').textContent=q?'Найдено: '+list.length:phCat==='Все'?'Все игры · '+games.length:phCat;
+  const gb=$('#phGrid');gb.innerHTML='';list.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ph-app';b.innerHTML=icoSvg(g.id)+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>launch(g);gb.appendChild(b)});
+  if(!list.length){const p=document.createElement('p');p.className='ph-empty';p.textContent='Ничего не нашлось. Попробуй другое слово.';gb.appendChild(p)}
+  const dk=$('#phDockApps');dk.innerHTML='';(rec.length?rec:games).slice(0,3).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='dk-btn';b.setAttribute('aria-label',g.name);b.title=g.name;b.innerHTML=icoSvg(g.id);b.onclick=()=>launch(g);dk.appendChild(b)});
+  $('#shSndSub').textContent=sound?'Включён':'Выключен'}
+$('#phSearch').addEventListener('input',renderPhone);
+$('#phNet').onclick=()=>showNet();
+const phSheet=on=>{$('#phsheet').hidden=!on};
+$('#phMore').onclick=()=>{renderPhone();phSheet(true)};$('#phMenuBtn').onclick=()=>{renderPhone();phSheet(true)};
+$('#phsheet').addEventListener('click',e=>{if(e.target.id==='phsheet')phSheet(false)});
+$('#shNet').onclick=()=>{phSheet(false);showNet()};
+$('#shSnd').onclick=()=>{toggleSound();renderPhone()};
+$('#shMode').onclick=()=>{phSheet(false);setMode('monitor')};
+$('#shClose').onclick=()=>phSheet(false);
 
 /* ========== 1. Змейка ========== */
 reg({id:'snake',name:'Змейка',tag:'Аркада',desc:'Собирай яблоки и расти. Не врезайся в стены и в собственный хвост.',hint:'Кнопки-стрелки под полем или проведи пальцем по полю · ‖ пауза · на клавиатуре: стрелки, P',start(a){
