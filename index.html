@@ -112,6 +112,29 @@ body{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
 #view{user-select:none;-webkit-user-select:none}
 .bar .btn{min-height:46px;padding:10px 16px;font-size:16px}
+
+/* телефон: компактная панель с иконками */
+.bar .ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[data-mode=phone] #view .bar .ic,[data-mode=phone] #netv .bar .ic{display:block}
+[data-mode=phone] #view .bar .tx,[data-mode=phone] #netv .bar .tx{display:none}
+[data-mode=phone] #view .bar .btn,[data-mode=phone] #netv .bar .btn{min-width:46px;min-height:46px;padding:0 11px;display:grid;place-items:center}
+[data-mode=phone] #view .bar{gap:6px;margin-bottom:10px;flex-wrap:wrap}
+[data-mode=phone] #view .bar h2{flex:1 1 calc(100% - 60px);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-mode=phone] #view .stats{flex:1 1 150px;min-width:0;margin-left:0;justify-content:flex-start;align-items:center;min-height:46px}
+[data-mode=phone] #view .bar .js-exit,[data-mode=phone] #netv .bar .js-exit{display:none}
+@media (orientation:landscape) and (max-height:520px){
+ [data-mode=phone] .wrap{padding-block:6px 8px}
+ [data-mode=phone] #view .bar{flex-wrap:nowrap;margin-bottom:6px}
+ [data-mode=phone] #view .bar h2{flex:0 1 auto}
+ [data-mode=phone] #view .stats{flex:1 1 auto;justify-content:flex-end;margin-right:6px}
+ [data-mode=phone] .board{--cs:calc((100vh - 76px)/8)}
+ [data-mode=phone] .sea{--bs:calc((100vh - 120px)/10)}
+ [data-mode=phone] .g2048{width:calc(100vh - 90px)}
+ [data-mode=phone] .mines{--mres:80px}
+}
+#stage.land{display:grid;grid-template-columns:auto auto;grid-auto-flow:row dense;align-content:start;justify-content:center;justify-items:center;align-items:center;column-gap:18px;row-gap:8px}
+#stage.land>*{grid-column:2;max-width:40vw}
+#stage.land>.main{grid-column:1;max-width:none;align-self:start}
 #ov .btn{min-height:52px;padding:12px 22px;font-size:17px}
 .row .btn{min-height:46px;padding:10px 16px}
 .chip{min-height:42px}
@@ -129,7 +152,7 @@ button{touch-action:manipulation}
 @keyframes pop{from{transform:scale(.7)}to{transform:scale(1)}}
 /* mines */
 .mines{display:grid;gap:2px;background:#0c0e22;padding:6px;border-radius:8px;border:1px solid var(--line);user-select:none}
-.mines button{width:36px;height:36px;padding:0;border:0;border-radius:4px;background:#2e3370;color:var(--fg);font-family:var(--mono);font-weight:700;font-size:20px;cursor:pointer;touch-action:manipulation}
+.mines button{width:var(--ms);height:var(--ms);padding:0;border:0;border-radius:4px;background:#2e3370;color:var(--fg);font-family:var(--mono);font-weight:700;font-size:20px;cursor:pointer;touch-action:manipulation}
 .mines button:hover{background:#3a408a}
 .mines button.op{background:#151838;cursor:default}
 .mines button.boom{background:var(--pink)}
@@ -242,6 +265,10 @@ button{touch-action:manipulation}
 .pc.b{color:#141628;text-shadow:0 0 1px #fff,0 0 2px rgba(255,255,255,.7)}
 /* sea battle */
 .fleets{display:flex;flex-wrap:wrap;gap:18px 30px;justify-content:center}
+[data-mode=phone] .fleets.placing .fleet:last-child{display:none}
+[data-mode=phone] .fleets:not(.placing){align-items:flex-start;gap:12px 16px}
+[data-mode=phone] .fleets:not(.placing) .fleet:first-child{zoom:.5}
+[data-mode=phone] .fleets:not(.placing) .fleet:last-child{order:-1}
 .fleet{display:grid;gap:6px;justify-items:center}
 .fleet h3{margin:0;font-family:var(--mono);font-size:14px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .fleet .left{font-family:var(--mono);font-size:14px;color:var(--dim)}
@@ -288,7 +315,7 @@ button{touch-action:manipulation}
 .rpg.phone .rpg-stick{width:118px;height:118px;background:rgba(20,22,46,.45)}
 .rpg.phone .rpg-knob{width:50px;height:50px;margin:-25px 0 0 -25px}
 .rpg.phone .rpg-btns{gap:6px;grid-template-columns:repeat(3,auto);grid-template-areas:"sk act atk" "hp mp atk" "bag bag atk"}
-.rpg.phone .rb{min-width:62px;height:42px;font-size:11.5px;background:rgba(39,43,90,.72);border-radius:10px}
+.rpg.phone .rb{min-width:62px;height:46px;font-size:11.5px;background:rgba(39,43,90,.72);border-radius:10px}
 .rpg.phone .rb.big{width:88px;height:88px;font-size:15px;align-self:end;background:radial-gradient(circle at 40% 35%,rgba(255,122,92,.85),rgba(184,48,26,.85))}
 .rpg.phone .rb.skill{background:rgba(43,42,99,.8)}
 .rpg.phone .rb.big{border-radius:50%}
@@ -305,13 +332,13 @@ button{touch-action:manipulation}
 .rp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .rp-head b{font-family:var(--display);font-size:20px;color:var(--amber);font-weight:400}
 .rp-head span{color:var(--amber);font-family:var(--mono)}
-.rp-head .btn{margin-left:auto}
+.rp-head .btn{margin-left:auto;min-height:44px}
 .rp-body{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:10px}
 .rp-eq{display:grid;gap:6px;align-content:start}
 .rp-slot{display:grid;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--fg);cursor:pointer;min-height:44px}
 .rp-slot small{color:var(--dim);font-size:11px}
 .rp-slot span{font-size:13px}
-.rp-inv{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-content:start}
+.rp-inv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-content:start}
 .rp-cell{aspect-ratio:1;min-height:38px;background:#151838;border:1px solid var(--line);border-radius:8px;font-size:17px;cursor:pointer;padding:0;font-family:"DejaVu Sans",sans-serif}
 .rp-cell:disabled{cursor:default;opacity:.45}
 .rp-slot.sel,.rp-cell.sel{outline:2px solid var(--amber);outline-offset:1px}
@@ -333,6 +360,9 @@ button{touch-action:manipulation}
 .rp-offer div{display:grid;gap:2px;min-width:0;flex:1 1 220px}
 .rp-offer small{color:var(--dim);font-size:12px}
 .rpg.phone .rpg-ov{padding:8px 10px;gap:8px}
+.rpg.phone .rpg-m{position:static}
+@media (orientation:landscape){.rpg.phone .rp-body{grid-template-columns:minmax(120px,1fr) 2fr}}
+.rpg.phone .rp-classes{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 @media (max-width:640px){.rp-body{grid-template-columns:1fr}}
 :root{--tbh:60px}
 #wall{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:none;pointer-events:none}
@@ -406,6 +436,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
 [data-mode=monitor] .hint{margin-top:10px}
 [data-mode=monitor] .board{--cs:min(68px,calc((100vw - 48px)/8),calc((100vh - 380px)/8))}
 [data-mode=monitor] .sea{--bs:min(38px,calc((100vw - 56px)/10),calc((100vh - 430px)/10))}
+[data-mode=monitor] .mines{--mres:400px}
 [data-mode=monitor] .g2048{width:min(460px,100%,calc(100vh - 310px))}
 [data-mode=monitor] .rpg.monitor .rpg-m{width:min(calc((100vh - 290px) * 1.5),calc(100vw - 520px))}
 [data-mode=phone].ph-home #wall{display:block}
@@ -754,11 +785,35 @@ function openGame(g,remote){
   $('#gname').textContent=g.name;$('#hint').textContent=g.hint;
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
   stage.innerHTML='';
-  api=makeApi(g);api.showBest();g.start(api);
+  api=makeApi(g);api.showBest();g.start(api);fitStage();setTimeout(fitSoon,150);
   if(netNow){netGameOpen=g.id;if(!remote)NET.send({t:'open',game:g.id})}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   window.scrollTo(0,0);
 }
+
+/* ландшафт телефона: поле слева во всю высоту, остальное справа */
+function fitStage(){
+  stage.classList.remove('land');const kids=[...stage.children];kids.forEach(k=>{k.classList.remove('main');k.style.zoom='';k.style.gridRow=''});
+  stage.querySelectorAll('canvas.cv').forEach(c=>{if(c.dataset.w0!==undefined){c.style.width=c.dataset.w0;c.style.minWidth=c.dataset.m0;delete c.dataset.w0}});
+  if(!cur||$('#view').hidden||!kids.length)return;
+  let main=null,ba=0;kids.forEach(k=>{const r=k.getBoundingClientRect(),s=r.width*r.height;if(s>ba){ba=s;main=k}});
+  if(!main||main.classList.contains('ctab')||main.classList.contains('nofit'))return;
+  const isCv=main.tagName==='CANVAS',setW=w=>{main.dataset.w0=main.style.width;main.dataset.m0=main.style.minWidth;main.style.minWidth='0';main.style.width=Math.floor(w)+'px'};
+  const land=devMode==='phone'&&innerWidth>innerHeight&&innerHeight<=520;
+  if(land){if(kids.length>1){stage.classList.add('land');main.style.gridRow='1 / span '+(kids.length-1)}main.classList.add('main');
+    const sw=kids.length>1?Math.max(...kids.filter(k=>k!==main).map(k=>k.getBoundingClientRect().width)):0;
+    const H=innerHeight-stage.getBoundingClientRect().top-12,Wd=stage.parentElement.clientWidth-sw-24;
+    if(isCv){setW(Math.max(120,Math.min(Wd,H*main.width/main.height)));return}
+    if(main.querySelector('canvas'))return;
+    const r=main.getBoundingClientRect(),z=Math.min(1,H/r.height,Wd/r.width);if(z<.98)main.style.zoom=z.toFixed(3);return}
+  // монитор и портрет: если окно не помещается по высоте, уменьшаем поле
+  const lim=devMode==='monitor'?innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||60)-24:innerHeight-8;
+  const over=(devMode==='monitor'?$('#view'):stage).getBoundingClientRect().bottom-lim;if(over<=2)return;
+  const r=main.getBoundingClientRect(),k=Math.max(.6,(r.height-over)/r.height);
+  if(isCv)setW(r.width*k);else if(!main.querySelector('canvas'))main.style.zoom=k.toFixed(3)}
+let fitQ=0;const fitSoon=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitStage()})};
+new MutationObserver(fitSoon).observe(stage,{childList:true});
+addEventListener('resize',fitSoon);
 function closeGame(){if(api)api.cleanup();api=null}
 function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';$('#view').hidden=true;$('#netv').hidden=true;goHome()}
 function goHome(){if(!window.__ready)return;if(devMode==='monitor'){phShow(false);$('#menu').hidden=true;$('#desk').hidden=false;renderDesk();drawWall()}else{$('#desk').hidden=true;$('#menu').hidden=true;phShow(true);renderPhone();drawWall()}}
@@ -777,21 +832,27 @@ function renderMenu(){
     if(g.href){b.children[3].textContent=g.note;b.children[3].classList.add('none');b.onclick=()=>{location.href=g.href}}else b.onclick=()=>openGame(g);grid.appendChild(b);
   });
 }
+
+const ICB={back:'<path d="M15 5l-7 7 7 7"/>',mode:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ snd1:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',snd0:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+ again:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',exit:'<path d="M6 6l12 12M18 6L6 18"/>'};
+function setBtn(b,ic,txt){b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICB[ic]+'</svg><span class="tx"></span>';b.querySelector('.tx').textContent=txt;b.title=txt.replace(/^[←✕] /,'');b.setAttribute('aria-label',b.title)}
+setBtn($('#again'),'again','Заново');document.querySelectorAll('#view .js-exit,#netv .js-exit').forEach(b=>setBtn(b,'exit','✕ Закрыть'));
 $('#back').onclick=toMenu;$('#ovm').onclick=toMenu;
 $('#again').onclick=()=>cur&&openGame(cur);$('#ovr').onclick=()=>cur&&openGame(cur);
-const sndBtn=$('#snd');const sndLabel=()=>sndBtn.textContent='Звук: '+(sound?'вкл':'выкл');sndLabel();
+const sndBtn=$('#snd');const sndLabel=()=>setBtn(sndBtn,sound?'snd1':'snd0','Звук: '+(sound?'вкл':'выкл'));sndLabel();
 sndBtn.onclick=()=>{sound=!sound;store.set('sound',sound);sndLabel();sndBtn.blur()};
 window.addEventListener('keydown',e=>{if(e.code==='Escape'&&cur&&!document.fullscreenElement)toMenu()});
 $('#view').addEventListener('contextmenu',e=>e.preventDefault());
-const fsBtn=$('#fs');const fsLabel=()=>fsBtn.textContent=document.fullscreenElement?'Обычный экран':'На весь экран';
+const fsBtn=$('#fs');const fsLabel=()=>setBtn(fsBtn,'fs',document.fullscreenElement?'Обычный экран':'На весь экран');fsLabel();
 fsBtn.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}fsBtn.blur()};
 document.addEventListener('fullscreenchange',fsLabel);
 let devMode=store.get('mode',Math.min(screen.width,screen.height)<700?'phone':'monitor');
 function applyMode(){document.documentElement.dataset.mode=devMode;fsBtn.hidden=devMode==='monitor'||!document.fullscreenEnabled;
   if(devMode==='monitor'&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
-  $('#mode').textContent=devMode==='phone'?'Режим: телефон':'Режим: монитор';
+  setBtn($('#mode'),'mode',devMode==='phone'?'Режим: телефон':'Режим: монитор');
   document.querySelectorAll('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===devMode));
-  $('#taskbar').hidden=devMode!=='monitor';$('#back').textContent=devMode==='monitor'?'← Рабочий стол':'← Все игры';$('#netBack').textContent=$('#back').textContent;
+  $('#taskbar').hidden=devMode!=='monitor';setBtn($('#back'),'back',devMode==='monitor'?'← Рабочий стол':'← Все игры');setBtn($('#netBack'),'back',devMode==='monitor'?'← Рабочий стол':'← Все игры');if(window.__ready)fitStage();
   if(devMode!=='monitor')$('#desk').hidden=true;else if(window.__ready)phShow(false);if(window.__ready&&!cur&&$('#netv').hidden)goHome()}
 function setMode(m){devMode=m;store.set('mode',m);applyMode();if(cur)openGame(cur)}
 document.querySelectorAll('#modes [data-mode]').forEach(b=>{b.onclick=()=>setMode(b.dataset.mode)});
@@ -1109,7 +1170,7 @@ reg({id:'mines',name:'Сапёр',tag:'Головоломки',desc:'Откро�
   let flagMode=false;const modeRow=a.el('div','row');
   const mOpen=a.btn('⛏ Открывать',modeRow,()=>setMode(false),'on'),mFlag=a.btn('⚑ Флажок',modeRow,()=>setMode(true));
   const setMode=f=>{flagMode=f;mOpen.classList.toggle('on',!f);mFlag.classList.toggle('on',f)};
-  const sc=a.el('div','scroll'),grid=a.el('div','mines',sc);grid.style.gridTemplateColumns='repeat('+w+',36px)';
+  const sc=a.el('div','scroll'+(L?' nofit':'')),grid=a.el('div','mines',sc);grid.style.gridTemplateColumns='repeat('+w+',var(--ms))';grid.style.setProperty('--ms','clamp(34px, min(calc((100vw - 52px) / '+w+' - 2px), calc((100vh - var(--mres, 300px)) / '+h+' - 2px)), 52px)');
   let mine=Array(n).fill(false),open=Array(n).fill(false),flag=Array(n).fill(false),cnt=Array(n).fill(0),first=true,done=false,t0=0,opened=0;
   const btns=[];
   const nb=i=>{const r=(i/w)|0,c=i%w,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const R=r+dr,K=c+dc;if(R>=0&&R<h&&K>=0&&K<w)o.push(R*w+K)}return o};
@@ -1525,7 +1586,10 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mod
       const rec=(pos,k,capd,path)=>{let f=false;const r0=pos>>3,c0=pos&7;
         for(const [dr,dc] of D){
           if(k){let r=r0+dr,c=c0+dc;while(inb(r,c)&&b[r*8+c]===0){r+=dr;c+=dc}if(!inb(r,c))continue;const e=r*8+c;if(Math.sign(b[e])!==-s||capd.includes(e))continue;
-            let r2=r+dr,c2=c+dc;while(inb(r2,c2)&&b[r2*8+c2]===0){f=true;const l=r2*8+c2;rec(l,true,capd.concat(e),path.concat(l));r2+=dr;c2+=dc}}
+            let r2=r+dr,c2=c+dc;const Ls=[];while(inb(r2,c2)&&b[r2*8+c2]===0){Ls.push(r2*8+c2);r2+=dr;c2+=dc}if(!Ls.length)continue;f=true;
+            // дамка обязана встать на поле, с которого бой продолжается (если такое есть)
+            const subs=Ls.map(l=>{const s0=caps.length;rec(l,true,capd.concat(e),path.concat(l));return caps.splice(s0)}),cont=subs.filter(s=>s.some(m=>m.caps.length>capd.length+1));
+            (cont.length?cont:subs).forEach(s=>caps.push(...s))}
           else{const r=r0+dr,c=c0+dc,r2=r+dr,c2=c+dc;if(!inb(r2,c2))continue;const e=r*8+c,l=r2*8+c2;
             if(Math.sign(b[e])===-s&&!capd.includes(e)&&b[l]===0){f=true;rec(l,s>0?r2===0:r2===7,capd.concat(e),path.concat(l))}}}
         if(!f&&capd.length)caps.push({f:i,path,caps:capd,king:k})};
@@ -1541,6 +1605,7 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mod
     if(d<=0&&(!ms[0].caps.length||d<=-4))return s*ev(b);
     let best=-1e9;for(const m of ms){const v=-nega(apply(b,m,s),-s,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}return best}
   function aiPick(){const ms=shuffle(moves(b,-1));let bm=ms[0],bv=-1e9;for(const m of ms){const v=-nega(apply(b,m,-1),1,4,-1e9,1e9);if(v>bv){bv=v;bm=m}}return bm}
+  cur.dbgMoves=(bb,s)=>moves(bb.slice(),s);
   const human=()=>mode==='two'||(net?turn===me:turn===1);
   const cells=[];for(let i=0;i<64;i++){const e=a.el('button',((i>>3)+(i&7))%2?'d':'l',bd);e.type='button';e.onclick=()=>tap(i);cells.push(e)}
   function cand(ms){return sel<0?[]:ms.filter(m=>m.f===sel&&prefix.every((p,k)=>m.path[k]===p))}
@@ -1714,7 +1779,7 @@ reg({id:'sea',name:'Морской бой',tag:'Настольные',net:{key:'
   const alive=side=>side.ships.filter(s=>!s.sunk).length;
   function paint(cells,side,sh,show){cells.forEach((e,i)=>{const id=side.g[i],sunk=id&&side.ships[id-1].sunk;
     e.className=(sh[i]===2?(sunk?'sunk':'hit'):sh[i]===1?'miss':(show&&id?'ship':''));e.textContent=sh[i]===2?'✕':sh[i]===1?'•':''})}
-  function render(){paint(cm,me,sM,true);paint(cf,foe,sF,phase==='end');
+  function render(){fl.classList.toggle('placing',phase==='place');paint(cm,me,sM,true);paint(cf,foe,sF,phase==='end');
     seaFoe.classList.toggle('locked',phase!=='play'||turn!=='me');
     leftMe.textContent='Кораблей на плаву: '+alive(me);leftFoe.textContent='Кораблей на плаву: '+(net?foeAlive:alive(foe));a.score(shots);
     rotB.hidden=!(phase==='place'&&manual);tray.hidden=!(phase==='place'&&manual&&left.length);seaMe.classList.toggle('placing',phase==='place'&&manual);

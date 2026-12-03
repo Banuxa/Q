@@ -52,6 +52,8 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
    await p.touchscreen.tap(bb.x+((cell%12)+.5)*40*bb.width/d0.W,bb.y+(Math.floor(cell/12)+.5)*40*bb.height/d0.H);await p.waitForTimeout(100);const d1=await dbg();
    await p.tap('.btn:has-text("Волна")');await p.tap('.btn:has-text("×2")');await p.waitForTimeout(4000);const d2=await dbg();
    console.log('  td: towers',d1.TW,'money',d0.money,'->',d1.money,'-> after wave start',d2.money,'| wave',d2.wave,'enemies',d2.E,'lives',d2.lives);if(d1.TW<=d0.TW||d2.wave!==1||d2.money<=d1.money)errs.push('td: башня или волна не работают')}
+ if(name==='Шашки'){const r=await p.evaluate(()=>{const b=Array(64).fill(0);b[56]=2;b[42]=-1;b[26]=-1;const ms=cur.dbgMoves(b,1);return ms.map(m=>m.path.join('-')+'/'+m.caps.length)});
+   console.log('  checkers king capture options:',r.join(' '));if(!r.length||r.some(x=>!x.startsWith('35-')||!x.endsWith('/2')))errs.push('checkers: дамка должна вставать на поле, с которого бой продолжается')}
  console.log(i,name,'pad',padBtns.length,'errors',errs.length);
  if(await p.isVisible('#ov'))await p.tap('#ovm');else await p.tap('#back');}
 console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Все игры открываются без ошибок');await b.close();process.exitCode=errs.length?1:0})();
