@@ -462,6 +462,10 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
 .ngame{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer;font:inherit}
 .ngame:hover{border-color:var(--amber)}
 .nchat summary{cursor:pointer;font-weight:500}
+.nawake{display:flex;gap:12px;align-items:flex-start;margin-top:6px;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer}
+.nawake input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--amber);flex:0 0 auto}
+.nawake span{display:grid;gap:4px}
+.nawake small{color:var(--dim);font-size:13px}
 .nchat[open]{display:grid;gap:10px}
 @media (max-width:480px){
   .ttt{grid-template-columns:repeat(3,80px)}.ttt button{height:80px}
@@ -569,6 +573,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
       <h3>✓ Устройства соединены</h3>
       <p>Выбери игру: у соперника она откроется сама. «Заново» перезапускает партию у обоих.</p>
       <div class="ngames" id="nGames"></div>
+      <label class="nawake"><input type="checkbox" id="nAwake"><span><b>Не давать устройству засыпать</b><small>Экран не гаснет сам, а при свёрнутом браузере соединение держится дольше. Может появиться значок воспроизведения звука, это нормально: звук неслышимый.</small></span></label>
     </div>
     <details class="ncard nchat" id="nChat" hidden>
       <summary>Чат с соперником</summary>
@@ -776,12 +781,32 @@ function netStatus(on,txt){$('#netSt').classList.toggle('on',on);$('#netStTxt').
   const b=$('#netBtn');b.textContent=on?'Игра по сети: подключено':'Игра по сети';b.classList.toggle('on',on);if(window.__ready)deskNet()}
 function netErr(t){const e=$('#nErr');e.textContent=t||'';e.hidden=!t}
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=$('#nCam');if(v){v.hidden=true;v.srcObject=null}}
-function netClose(){try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}NET.pc=NET.dc=null;NET.connected=false;clearInterval(NET.timer);stopCam()}
+function netClose(){try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}NET.pc=NET.dc=null;NET.connected=false;NET.peerAway=false;clearInterval(NET.timer);clearTimeout(NET.grace);NET.grace=0;keepAwake(false);stopCam()}
+const netConnTxt=()=>'Подключено · '+(NET.role==='host'?'ты первый игрок':'ты второй игрок');
+function netLost(pc,s){const was=NET.connected;NET.connected=false;NET.peerAway=false;clearTimeout(NET.grace);NET.grace=0;keepAwake(false);
+  netStatus(false,s==='failed'&&!was?'Не удалось соединиться':'Связь потеряна');
+  if(s==='failed'&&!was)netErr('Устройства не нашли друг друга. Проверь, что оба в одной Wi‑Fi сети (не гостевой), и начни заново.');
+  if(was)toast('Связь с соперником потеряна');if(netStep==='ok')netStep='pick';netView()}
+/* Не дать телефону уснуть: запрет гашения экрана + неслышимый звук, чтобы вкладку не «замораживали» в фоне */
+let wakeLock=null,keepAudio=null;
+function silentWav(){const sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round((Math.random()*2-1)*3),true);  /* около −80 дБ: не слышно */
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+async function keepAwake(on){const want=on&&store.get('net.awake',true);
+  if(want){
+    try{if('wakeLock' in navigator&&!wakeLock&&document.visibilityState==='visible'){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}}catch(e){}
+    try{if(!keepAudio){keepAudio=new Audio(silentWav());keepAudio.loop=true;keepAudio.setAttribute('playsinline','')}if(keepAudio.paused)await keepAudio.play();
+      if('mediaSession' in navigator&&typeof MediaMetadata!=='undefined')navigator.mediaSession.metadata=new MediaMetadata({title:'Игра по сети',artist:'Карманная аркада'})}catch(e){}}
+  else{try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null;try{keepAudio&&keepAudio.pause()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(!NET.connected)return;NET.send({t:document.hidden?'away':'back'});if(!document.hidden)keepAwake(true)});
+addEventListener('pagehide',()=>{if(NET.connected)NET.send({t:'away'})});
 function netNewPC(){netClose();const pc=new RTCPeerConnection({iceServers:[]});NET.pc=pc;
   pc.onconnectionstatechange=()=>{if(pc!==NET.pc)return;const s=pc.connectionState;
-    if(s==='failed'||s==='disconnected'||s==='closed'){const was=NET.connected;NET.connected=false;netStatus(false,s==='failed'?'Не удалось соединиться':'Связь потеряна');
-      if(s==='failed'&&!was)netErr('Устройства не нашли друг друга. Проверь, что оба в одной Wi‑Fi сети (не гостевой), и начни заново.');
-      if(was)toast('Связь с соперником потеряна');if(netStep==='ok')netStep='pick';netView()}};
+    if(s==='connected'){if(NET.grace){clearTimeout(NET.grace);NET.grace=0;netStatus(true,netConnTxt());toast('Связь восстановлена')}return}
+    if(s==='disconnected'&&NET.connected){  /* часто временно: ждём до 25 секунд, пока связь вернётся */
+      if(!NET.grace){netStatus(true,'Связь прерывается… ждём');NET.grace=setTimeout(()=>{NET.grace=0;if(pc===NET.pc&&pc.connectionState!=='connected')netLost(pc,'disconnected')},25000)}return}
+    if(s==='failed'||s==='closed'||s==='disconnected')netLost(pc,s)};
   pc.ondatachannel=e=>netDC(e.channel);return pc}
 function netDC(ch){NET.dc=ch;ch.onopen=netConnected;
   ch.onclose=()=>{if(NET.dc!==ch)return;if(NET.connected){NET.connected=false;netStatus(false,'Соединение закрыто');toast('Соединение закрыто');netStep='pick';netView()}};
@@ -826,12 +851,15 @@ document.addEventListener('keydown',e=>{if(!scanActive()||e.ctrlKey||e.metaKey||
   if(e.key==='Enter'||e.key==='Tab'){if(scanBuf){e.preventDefault();scanFlush()}return}
   if(e.key.length===1){scanBuf+=e.key;e.preventDefault();scanMark('got');$('#nScanCount').textContent='Получено символов: '+scanBuf.length;clearTimeout(scanT);scanT=setTimeout(scanFlush,350)}},true);
 function netFocusScan(){if(!scanActive())return;const i=$('#nScanIn');try{i.focus({preventScroll:true})}catch(e){}}
-function netConnected(){NET.connected=true;stopCam();netWait(false);netStep='ok';netStatus(true,'Подключено · '+(NET.role==='host'?'ты первый игрок':'ты второй игрок'));
-  clearInterval(NET.timer);NET.timer=setInterval(()=>NET.send({t:'ping',ts:performance.now()}),2000);netView();toast('Устройства соединены!');beep(880,.15,'triangle',.06)}
+function netConnected(){NET.connected=true;NET.peerAway=false;NET.weak=false;NET.lastPong=performance.now();stopCam();netWait(false);netStep='ok';netStatus(true,netConnTxt());keepAwake(true);
+  clearInterval(NET.timer);NET.timer=setInterval(()=>{NET.send({t:'ping',ts:performance.now()});
+    if(!NET.grace&&!document.hidden&&!NET.peerAway&&performance.now()-NET.lastPong>7000&&!NET.weak){NET.weak=true;netStatus(true,'Слабая связь…')}},2000);netView();toast('Устройства соединены!');beep(880,.15,'triangle',.06)}
 function netLog(t,mine){const d=document.createElement('div');d.textContent=(mine?'Ты: ':'Соперник: ')+t;if(mine)d.className='mine';$('#nLog').append(d);$('#nLog').scrollTop=1e9}
 function netMsg(m){
   if(m.t==='ping')return NET.send({t:'pong',ts:m.ts});
-  if(m.t==='pong'){$('#netPing').textContent=Math.round(performance.now()-m.ts)+' мс';return}
+  if(m.t==='pong'){NET.lastPong=performance.now();$('#netPing').textContent=Math.round(performance.now()-m.ts)+' мс';if(NET.weak&&!NET.grace){NET.weak=false;netStatus(true,netConnTxt())}return}
+  if(m.t==='away'){if(!NET.peerAway){NET.peerAway=true;toast('Соперник свернул игру. Ждём, пока вернётся')}return}
+  if(m.t==='back'){if(NET.peerAway){NET.peerAway=false;NET.lastPong=performance.now();toast('Соперник вернулся')}return}
   if(m.t==='chat'){netLog(String(m.text).slice(0,300),false);if($('#netv').hidden)toast('Соперник: '+String(m.text).slice(0,80));return}
   if(m.t==='open'){const g=games.find(x=>x.id===m.game);if(g&&g.net){store.set(g.net.key,g.net.val);const same=cur&&cur.id===g.id;openGame(g,true);toast(same?'Соперник начал новую партию':'Соперник открыл «'+g.name+'»')}return}
   if(m.t==='bye'){netClose();netStep='pick';netStatus(false,'Соперник закрыл игру');netView();toast('Соперник закрыл игру, соединение разорвано');return}
@@ -857,6 +885,7 @@ $('#nHost').onclick=netHost;$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=
 $('#nScanBox').onclick=()=>netFocusScan();
 $('#nReset').onclick=()=>{netClose();netStep='pick';netStatus(false,'Не подключено');$('#nTheir').value='';$('#nMy').value='';netErr('');netWait(false);netView()};
 $('#nCopy').onclick=async()=>{const t=$('#nMy');try{await navigator.clipboard.writeText(t.value);toast('Код скопирован')}catch(e){t.focus();t.select();try{document.execCommand('copy');toast('Код скопирован')}catch(_){toast('Выдели код и скопируй вручную')}}};
+$('#nAwake').checked=store.get('net.awake',true);$('#nAwake').onchange=e=>{store.set('net.awake',e.target.checked);keepAwake(NET.connected)};
 $('#nSend').onclick=()=>{const i=$('#nMsg'),t=i.value.trim();if(!t||!NET.connected)return;NET.send({t:'chat',text:t});netLog(t,true);i.value=''};
 $('#nMsg').addEventListener('keydown',e=>{if(e.key==='Enter')$('#nSend').onclick()});
 netStatus(false,'Не подключено');
@@ -1153,7 +1182,8 @@ reg({id:'pong',name:'Пинг-понг',tag:'Против компьютера',
     if(m.s){const s=m.s;tb={x:s[0],y:s[1]};py=s[2];wait=s[5];if(s[3]!==ps||s[4]!==as){const sc=s[4]>as;ps=s[3];as=s[4];a.score(lbl());beep(sc?660:180,.15,'triangle')}}
     if(m.end&&!dead){dead=true;const [p1,p2]=m.end;a.over(p2>p1?'Победа!':'Поражение','Счёт '+p2+' : '+p1)}});
   a.loop(dt=>{
-    if(!dead){const up=a.down.has('ArrowUp')||a.down.has('KeyW'),dn=a.down.has('ArrowDown')||a.down.has('KeyS');
+    const hold=net&&NET.peerAway;
+    if(!dead&&!hold){const up=a.down.has('ArrowUp')||a.down.has('KeyW'),dn=a.down.has('ArrowDown')||a.down.has('KeyS');
       if(host){if(up)py-=380*dt;if(dn)py+=380*dt;py=clamp(py,PH/2,H-PH/2)}else{if(up)ay-=380*dt;if(dn)ay+=380*dt;ay=clamp(ay,PH/2,H-PH/2)}
       if(host){
         if(net)ay+=(remoteY-ay)*Math.min(1,dt*25);
@@ -1168,6 +1198,7 @@ reg({id:'pong',name:'Пинг-понг',tag:'Против компьютера',
     x.fillStyle=C.cyan;rr(x,16,py-PH/2,10,PH,4);x.fill();x.fillStyle=C.pink;rr(x,W-26,ay-PH/2,10,PH,4);x.fill();
     if(net){x.fillStyle=C.dim;x.font='12px Rubik,Ubuntu,sans-serif';x.textBaseline='bottom';x.fillText('ты',host?21:W-21,H-6)}
     if(!dead&&!(net&&!host&&!tb)){x.fillStyle=C.amber;x.beginPath();x.arc(b.x,b.y,R,0,7);x.fill()}
+    if(hold&&!dead)banner(x,W,H,'Пауза','Соперник свернул игру, ждём его');
   });
 }});
 
