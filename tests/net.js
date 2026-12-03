@@ -14,6 +14,16 @@ await A.tap('.netgate .btn');console.log('gate button opens net screen:',await A
 /* connect */
 await A.tap('#nHost');await A.waitForFunction(()=>document.getElementById('nMy').value.length>50,null,{timeout:15000});
 const offer=await A.inputValue('#nMy');console.log('offer code length:',offer.length,'| QR drawn:',await A.evaluate(()=>document.getElementById('nQr').width>100));
+// короткий код = крупный QR; старый полный формат кода по-прежнему читается; IPv4-адреса переносятся без потерь
+if(offer.length>400)errs.push('код слишком длинный для сканеров: '+offer.length+' цифр');
+{const r=await A.evaluate(async()=>{const sdp='v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=ice-ufrag:abcd\r\na=mid:0\r\n';const raw=new TextEncoder().encode('a'+sdp);
+   const st=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(st).arrayBuffer());let hex='1';buf.forEach(b=>{hex+=b.toString(16).padStart(2,'0')});
+   const old=await netUnpack(BigInt('0x'+hex).toString(10));
+   const fp=Array(32).fill(0).map((_,i)=>(i*7&255).toString(16).padStart(2,'0').toUpperCase()).join(':');
+   const src={type:'answer',sdp:'m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=candidate:0 1 UDP 2122187007 192.168.1.23 50123 typ host\r\na=candidate:1 1 TCP 2105458943 192.168.1.23 9 typ host tcptype active\r\na=ice-ufrag:ab+/\r\na=ice-pwd:0123456789abcdef01234567\r\na=fingerprint:sha-256 '+fp+'\r\na=setup:active\r\na=mid:0\r\n'};
+   const back=await netUnpack(await netPack(src));
+   return{old:old.type==='answer'&&old.sdp===sdp,ip:back.type==='answer'&&back.sdp.includes(' 192.168.1.23 50123 typ host')&&!back.sdp.includes('TCP')&&back.sdp.includes('a=fingerprint:sha-256 '+fp)&&back.sdp.includes('a=setup:active')&&back.sdp.includes('a=ice-ufrag:ab+/')}});
+ console.log('legacy code still decodes:',r.old,'| compact code keeps IPv4 candidate, keys and role:',r.ip);if(!r.old||!r.ip)errs.push('формат кода соединения сломан')}
 await B.tap('#phNet');await B.tap('#nJoin');await B.keyboard.type(offer,{delay:0});await B.keyboard.press('Enter');
 await B.waitForFunction(()=>document.getElementById('nMy').value.length>50,null,{timeout:15000});const answer=await B.inputValue('#nMy');console.log('answer code length:',answer.length);
 await A.keyboard.type(answer,{delay:0});await A.keyboard.press('Enter');

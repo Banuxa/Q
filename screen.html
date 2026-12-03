@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Размер экрана</title>
+<style>
+:root{--bg:#12122b;--panel:#1c1d42;--panel2:#26285a;--line:#3a3d7a;--fg:#eeedf7;--dim:#a3a2c8;--amber:#ffb547;--cyan:#5ad6e6;--pink:#ff6f91;--green:#86e39c;
+  --mono:"DejaVu Sans Mono","Ubuntu Mono",ui-monospace,monospace;--sans:Ubuntu,"DejaVu Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-tap-highlight-color:transparent}
+body{padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:22px;font-weight:500;margin:0 0 12px;color:var(--amber)}
+h2{font-size:15px;font-weight:500;margin:22px 0 10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+button,select,input{font:inherit;color:var(--fg)}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;touch-action:manipulation}
+.btn:hover{border-color:var(--amber)}
+.btn.on{background:var(--amber);border-color:var(--amber);color:#1c1400}
+/* главное число */
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.hero .big{font-family:var(--mono);font-size:clamp(34px,11vw,64px);line-height:1;color:var(--fg);font-variant-numeric:tabular-nums}
+.hero .big small{font-size:.45em;color:var(--dim)}
+.hero .cap{color:var(--dim);font-size:14px;flex-basis:100%}
+.hero .tags{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.tag{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+.tag.ok{color:var(--green);border-color:#2f6b45}.tag.warn{color:var(--amber);border-color:#7a5a20}
+/* таблица */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.it span{display:block;font-size:12.5px;color:var(--dim)}
+.it b{display:block;font-family:var(--mono);font-weight:400;font-size:17px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* вкладки */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tabs .btn{flex:none;white-space:nowrap}
+.tabs .btn small{display:block;font-family:var(--mono);font-size:11.5px;opacity:.75}
+.tabs .btn.on small{opacity:.8}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.tools label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px}
+.tools input[type=number]{width:92px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0f1030;font-family:var(--mono)}
+.tools select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0f1030}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg .btn{border:0;border-radius:0}
+.info{color:var(--dim);font-size:14px;font-family:var(--mono)}
+/* предпросмотр */
+.stagebox{position:relative;width:100%;height:var(--ph,70vh);min-height:260px;background:repeating-conic-gradient(#16173a 0 25%,#1a1b44 0 50%) 0 0/24px 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.device{position:relative;flex:none;border-radius:10px;box-shadow:0 0 0 3px #000,0 0 0 5px #444a8f,0 12px 40px rgba(0,0,0,.5);overflow:hidden;background:#000}
+.device iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#12122b}
+.dim{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:12px;color:var(--dim);background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px;pointer-events:none}
+.note{color:var(--dim);font-size:13.5px;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--amber);color:#1c1400;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+#probe{position:fixed;left:0;top:0;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden;pointer-events:none}
+</style>
+</head>
+<body>
+<h1>Размер экрана</h1>
+
+<div class="hero">
+  <div class="big" id="vp">—</div>
+  <div class="cap">окно браузера в CSS‑пикселях (ширина × высота) — по этим числам строится раскладка</div>
+  <div class="tags" id="tags"></div>
+</div>
+
+<div class="grid" id="info"></div>
+<div class="acts">
+  <button class="btn" type="button" id="copy">Скопировать всё</button>
+  <button class="btn" type="button" id="fs">На весь экран</button>
+</div>
+<p class="note">Числа обновляются сами при повороте и изменении окна. «На весь экран» убирает адресную строку — так видно, сколько места получит аркада в полноэкранном режиме.</p>
+
+<h2>Предпросмотр аркады</h2>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="tools">
+  <label>Ширина <input type="number" id="w" min="200" max="3840" inputmode="numeric"></label>
+  <label>Высота <input type="number" id="h" min="200" max="2160" inputmode="numeric"></label>
+  <button class="btn" type="button" id="rot" title="Поменять ширину и высоту">⟲ Повернуть</button>
+  <span class="seg" role="group" aria-label="Режим аркады">
+    <button class="btn" type="button" data-m="auto">Авто</button><button class="btn" type="button" data-m="phone">Телефон</button><button class="btn" type="button" data-m="monitor">Монитор</button>
+  </span>
+  <button class="btn" type="button" id="save">＋ Вкладка</button>
+  <button class="btn" type="button" id="del" hidden>✕ Удалить вкладку</button>
+  <a class="btn" id="open" href="index.html" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none;color:var(--fg)">Открыть аркаду</a>
+</div>
+<div class="info" id="pinfo"></div>
+<div class="stagebox" id="box"><div class="device" id="dev"><iframe id="fr" title="Аркада" src="about:blank"></iframe></div><div class="dim" id="dimt"></div></div>
+<p class="note">Аркада показывается внутри рамки ровно в выбранном размере и уменьшается, чтобы поместиться. В ней можно играть. Режим «Авто» выбирает его как аркада: телефон, если меньшая сторона экрана меньше 700 px.</p>
+
+<div id="probe"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('scr.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('scr.'+k,JSON.stringify(v))}catch(e){}}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1600)}
+
+/* ---------- сведения об экране ---------- */
+let lines=[];
+function readInfo(){
+  const W=innerWidth,H=innerHeight,dpr=window.devicePixelRatio||1,sw=screen.width,sh=screen.height,vv=window.visualViewport;
+  const ori=(screen.orientation&&screen.orientation.type)||(W>H?'landscape':'portrait');
+  const pr=getComputedStyle($('#probe')),sa=['paddingTop','paddingRight','paddingBottom','paddingLeft'].map(k=>Math.round(parseFloat(pr[k])||0));
+  const mq=q=>window.matchMedia&&matchMedia(q).matches;
+  const phone=Math.min(sw,sh)<700,compact=phone&&W>H&&H<=520;
+  $('#vp').innerHTML=W+' <small>×</small> '+H;
+  const tags=[[ori.startsWith('landscape')?'ландшафт':'портрет',''],[phone?'аркада: режим «Телефон»':'аркада: режим «Монитор»','ok']];
+  if(compact)tags.push(['компактная раскладка: поле слева, кнопки справа','warn']);
+  if(mq('(pointer:coarse)'))tags.push(['сенсорный экран','ok']);
+  if(vv&&Math.abs(vv.scale-1)>.01)tags.push(['страница увеличена ×'+vv.scale.toFixed(2)+' — числа могут быть неточны','warn']);
+  $('#tags').innerHTML='';tags.forEach(([t,c])=>{const s=document.createElement('span');s.className='tag '+c;s.textContent=t;$('#tags').append(s)});
+  const items=[
+    ['Окно браузера, CSS px',W+' × '+H],
+    ['Экран целиком, CSS px',sw+' × '+sh],
+    ['Доступно на экране, CSS px',screen.availWidth+' × '+screen.availHeight],
+    ['Плотность пикселей (DPR)',+dpr.toFixed(3)+''],
+    ['Физические пиксели экрана',Math.round(sw*dpr)+' × '+Math.round(sh*dpr)],
+    ['Физические пиксели окна',Math.round(W*dpr)+' × '+Math.round(H*dpr)],
+    ['Видимая область (с клавиатурой)',vv?Math.round(vv.width)+' × '+Math.round(vv.height):'нет данных'],
+    ['Ориентация',ori.startsWith('landscape')?'ландшафт ('+ori+')':'портрет ('+ori+')'],
+    ['Точек касания одновременно',navigator.maxTouchPoints||0],
+    ['Указатель',mq('(pointer:coarse)')?'палец (coarse)':mq('(pointer:fine)')?'мышь (fine)':'нет'],
+    ['Вырезы / безопасные зоны, px','сверху '+sa[0]+', справа '+sa[1]+', снизу '+sa[2]+', слева '+sa[3]],
+    ['Кнопка 44 CSS px',Math.round(44*dpr)+' физ. пикселей'],
+    ['Глубина цвета',screen.colorDepth+' бит'],
+    ['Браузер',navigator.userAgent]];
+  $('#info').innerHTML='';items.forEach(([k,v])=>{const d=document.createElement('div');d.className='it';const s=document.createElement('span');s.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(s,b);$('#info').append(d)});
+  lines=['Окно: '+W+'×'+H,...items.slice(1).map(([k,v])=>k+': '+v)];
+  const t=tabs.find(t=>t.id==='me');if(t){t.w=W;t.h=H}
+  if(cur==='me')setSize(W,H,false);else renderTabs()}
+$('#copy').onclick=async()=>{const txt=lines.join('\n');try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Не получилось скопировать')}ta.remove()}};
+const fsBtn=$('#fs');fsBtn.hidden=!document.fullscreenEnabled;
+fsBtn.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{fsBtn.textContent=document.fullscreenElement?'Обычный экран':'На весь экран';readInfo()});
+
+/* ---------- вкладки с размерами ---------- */
+const PRESETS=[
+  {id:'me',n:'Это устройство',w:innerWidth,h:innerHeight,m:'auto'},
+  {id:'p7',n:'Pixel 7',w:412,h:839,m:'phone'},
+  {id:'p7l',n:'Pixel 7, ландшафт',w:863,h:360,m:'phone'},
+  {id:'sm',n:'Маленький телефон',w:360,h:640,m:'phone'},
+  {id:'tab',n:'Планшет',w:800,h:1280,m:'phone'},
+  {id:'mon',n:'Монитор',w:1366,h:768,m:'monitor'},
+  {id:'fhd',n:'Full HD',w:1920,h:1080,m:'monitor'}];
+let tabs=[...PRESETS,...store.get('tabs',[])],cur=store.get('cur','me'),mode='auto',W=0,H=0;
+if(!tabs.some(t=>t.id===cur))cur='me';
+function renderTabs(){const box=$('#tabs');box.innerHTML='';tabs.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='btn'+(t.id===cur?' on':'');b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===cur);
+  b.innerHTML='';b.append(t.n);const s=document.createElement('small');s.textContent=t.w+' × '+t.h;b.append(s);b.onclick=()=>pick(t.id);box.append(b)});
+  $('#del').hidden=!String(cur).startsWith('u')}
+function pick(id){cur=id;store.set('cur',id);const t=tabs.find(t=>t.id===id);mode=t.m||'auto';setSize(t.w,t.h,true);renderTabs();
+  const on=$('#tabs .btn.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+const effMode=()=>mode!=='auto'?mode:(Math.min(W,H)<700?'phone':'monitor');
+let lastSrc='';
+function setSize(w,h,reload){W=Math.max(200,Math.min(3840,Math.round(w)||0));H=Math.max(200,Math.min(2160,Math.round(h)||0));$('#w').value=W;$('#h').value=H;
+  document.querySelectorAll('.seg .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  const src='index.html?mode='+effMode();if(src!==lastSrc||reload===true&&!$('#fr').src.includes('index.html')){lastSrc=src;$('#fr').src=src}
+  $('#open').href=src;fit()}
+function fit(){const box=$('#box'),fr=$('#fr'),dev=$('#dev');
+  box.style.setProperty('--ph',Math.max(260,Math.min(innerHeight*.78,H+40))+'px');
+  const bw=box.clientWidth-24,bh=box.clientHeight-24,k=Math.min(1,bw/W,bh/H);
+  fr.style.width=W+'px';fr.style.height=H+'px';fr.style.transform='scale('+k+')';dev.style.width=Math.floor(W*k)+'px';dev.style.height=Math.floor(H*k)+'px';
+  $('#dimt').textContent=W+' × '+H+' · '+Math.round(k*100)+'%';
+  const phone=effMode()==='phone',compact=phone&&W>H&&H<=520;
+  $('#pinfo').textContent='Режим аркады: '+(phone?'телефон':'монитор')+(compact?' · компактная раскладка (ландшафт ≤ 520 px)':'')+' · масштаб предпросмотра '+Math.round(k*100)+'%'}
+const num=()=>{const t=tabs.find(t=>t.id===cur);setSize(+$('#w').value,+$('#h').value,false);if(t&&t.id!=='me'&&String(t.id).startsWith('u')){t.w=W;t.h=H;saveTabs()}renderTabs()};
+$('#w').addEventListener('change',num);$('#h').addEventListener('change',num);
+$('#rot').onclick=()=>{setSize(H,W,false);const t=tabs.find(t=>t.id===cur);if(t&&String(t.id).startsWith('u')){t.w=W;t.h=H;saveTabs()}renderTabs()};
+document.querySelectorAll('.seg .btn').forEach(b=>b.onclick=()=>{mode=b.dataset.m;const t=tabs.find(t=>t.id===cur);if(t&&String(t.id).startsWith('u')){t.m=mode;saveTabs()}setSize(W,H,false)});
+const saveTabs=()=>store.set('tabs',tabs.filter(t=>String(t.id).startsWith('u')));
+$('#save').onclick=()=>{const name=(prompt('Название вкладки',W+'×'+H)||'').trim();if(!name)return;const t={id:'u'+Date.now(),n:name.slice(0,30),w:W,h:H,m:mode};tabs.push(t);saveTabs();pick(t.id);toast('Вкладка добавлена')};
+$('#del').onclick=()=>{tabs=tabs.filter(t=>t.id!==cur);saveTabs();pick('me')};
+
+addEventListener('resize',()=>{clearTimeout(readInfo.t);readInfo.t=setTimeout(readInfo,120)});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(readInfo.t);readInfo.t=setTimeout(readInfo,120)});
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(readInfo,200));
+readInfo();pick(cur);
+</script>
+</body>
+</html>

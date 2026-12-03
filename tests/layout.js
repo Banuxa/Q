@@ -17,4 +17,9 @@ for(const [label,opt,mode] of MODES){const ctx=await b.newContext(opt);await ctx
     if(r.over>tol)pr.push('уходит за низ экрана на '+r.over+' px');if(r.h)pr.push('горизонтальная прокрутка');if(r.small.length)pr.push('мелкие кнопки: '+r.small.join(', '));
     if(pr.length){bad++;errs.push(label+' · '+id+': '+pr.join('; '))}}
   console.log(label+': проверено игр',ids.length,'· с проблемами',bad);await ctx.close()}
+// screen.html: показывает размер окна и открывает аркаду в рамке в нужном режиме
+{const ctx=await b.newContext({viewport:{width:1366,height:768}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('screen.html: '+e.message));
+ await p.goto('file://'+path.resolve(__dirname,'..','screen.html'));await p.waitForTimeout(1200);const vp=(await p.textContent('#vp')).replace(/\s/g,'');
+ await p.click('#tabs .btn:has-text("ландшафт")');await p.waitForTimeout(1200);const fm=await p.frameLocator('#fr').locator('html').getAttribute('data-mode');
+ console.log('screen.html: окно',vp,'| рамка Pixel 7 ландшафт в режиме',fm);if(vp!=='1366×768'||fm!=='phone')errs.push('screen.html: размер или режим предпросмотра неверны');await ctx.close()}
 await b.close();console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Все игры помещаются в экран');process.exitCode=errs.length?1:0})();

@@ -40,7 +40,7 @@ button{font:inherit}
 .ncard p{margin:0;color:var(--dim);font-size:14px}
 .ncard .row{justify-content:flex-start}
 .ncard textarea{width:100%;box-sizing:border-box;min-height:84px;background:#0c0e22;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px var(--mono);resize:vertical;word-break:break-all;user-select:text}
-#nQr{background:#fff;border-radius:8px;max-width:100%;height:auto;justify-self:center}
+#nQr{background:#fff;border-radius:8px;max-width:100%;height:auto;justify-self:center;image-rendering:pixelated}
 #nCam{width:100%;border-radius:8px;background:#000}
 .netst{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);color:var(--dim);font-size:15px}
 .netst i{width:10px;height:10px;border-radius:50%;background:var(--pink)}
@@ -847,14 +847,16 @@ $('#view').addEventListener('contextmenu',e=>e.preventDefault());
 const fsBtn=$('#fs');const fsLabel=()=>setBtn(fsBtn,'fs',document.fullscreenElement?'Обычный экран':'На весь экран');fsLabel();
 fsBtn.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}fsBtn.blur()};
 document.addEventListener('fullscreenchange',fsLabel);
-let devMode=store.get('mode',Math.min(screen.width,screen.height)<700?'phone':'monitor');
+// ?mode=phone|monitor в адресе — режим только для этого открытия (так аркаду показывает screen.html)
+const urlMode=(()=>{try{const m=new URLSearchParams(location.search).get('mode');return m==='phone'||m==='monitor'?m:null}catch(e){return null}})();
+let devMode=urlMode||store.get('mode',Math.min(screen.width,screen.height)<700?'phone':'monitor');
 function applyMode(){document.documentElement.dataset.mode=devMode;fsBtn.hidden=devMode==='monitor'||!document.fullscreenEnabled;
   if(devMode==='monitor'&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
   setBtn($('#mode'),'mode',devMode==='phone'?'Режим: телефон':'Режим: монитор');
   document.querySelectorAll('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===devMode));
   $('#taskbar').hidden=devMode!=='monitor';setBtn($('#back'),'back',devMode==='monitor'?'← Рабочий стол':'← Все игры');setBtn($('#netBack'),'back',devMode==='monitor'?'← Рабочий стол':'← Все игры');if(window.__ready)fitStage();
   if(devMode!=='monitor')$('#desk').hidden=true;else if(window.__ready)phShow(false);if(window.__ready&&!cur&&$('#netv').hidden)goHome()}
-function setMode(m){devMode=m;store.set('mode',m);applyMode();if(cur)openGame(cur)}
+function setMode(m){devMode=m;if(!urlMode)store.set('mode',m);applyMode();if(cur)openGame(cur)}
 document.querySelectorAll('#modes [data-mode]').forEach(b=>{b.onclick=()=>setMode(b.dataset.mode)});
 $('#mode').onclick=()=>setMode(devMode==='phone'?'monitor':'phone');
 applyMode();
@@ -866,11 +868,40 @@ const isNet=g=>!!(g&&g.net&&store.get(g.net.key,null)===g.net.val);
 let netGameOpen=null,netStep='pick',camStream=null,netBusy=false;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3500)}
 /* Код подключения — только цифры: не зависит от раскладки клавиатуры сканера и даёт компактный QR (числовой режим) */
-async function netPack(desc){const raw=new TextEncoder().encode(desc.type[0]+desc.sdp);
+/* Компактный код: из SDP берём только то, что нужно для соединения (ключи ICE, отпечаток DTLS, роль, UDP-адреса),
+   и собираем SDP заново на другой стороне. Код получается в 4–5 раз короче, QR — крупнее и проще для сканеров.
+   Если что-то не укладывается в этот формат, используется полный сжатый SDP (старый формат). */
+const SETUPS=['actpass','active','passive'];
+function sdpCompact(desc){const L=desc.sdp.split(/\r?\n/),get=k=>{const l=L.find(x=>x.startsWith('a='+k+':'));return l?l.slice(k.length+3).trim():null};
+  const uf=get('ice-ufrag'),pw=get('ice-pwd'),fp=get('fingerprint'),st=SETUPS.indexOf(get('setup')),mid=get('mid');
+  if(!uf||!pw||!fp||st<0||mid!=='0'||!/^sha-256 /i.test(fp)||uf.length>255||pw.length>255||/[^\x21-\x7e]/.test(uf+pw))return null;
+  if(L.filter(l=>l.startsWith('m=')).length!==1||!L.some(l=>l.startsWith('m=application')))return null;
+  const fpb=fp.slice(8).split(':').map(x=>parseInt(x,16));if(fpb.length!==32||fpb.some(isNaN))return null;
+  const out=[(desc.type==='answer'?1:0)|(st<<1),uf.length,...[...uf].map(c=>c.charCodeAt(0)),pw.length,...[...pw].map(c=>c.charCodeAt(0)),...fpb],cs=[];
+  for(const l of L.filter(l=>l.startsWith('a=candidate:'))){const f=l.slice(12).split(' ');if(f[2].toLowerCase()!=='udp'||f[6]!=='typ'||f[7]!=='host')continue;
+    const ad=f[4],port=+f[5];let b=null;
+    if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.local$/i.test(ad))b=[0,...ad.slice(0,36).replace(/-/g,'').match(/../g).map(x=>parseInt(x,16))];
+    else if(/^\d{1,3}(\.\d{1,3}){3}$/.test(ad))b=[1,...ad.split('.').map(Number)];
+    else return null;
+    cs.push(...b,port>>8,port&255)}
+  if(!cs.length)return null;const n=cs.length;return new Uint8Array([...out,...cs])}
+function sdpExpand(b){let i=0;const f=b[i++],type=f&1?'answer':'offer',st=SETUPS[(f>>1)&3];const str=()=>{const n=b[i++];const s=String.fromCharCode(...b.slice(i,i+n));i+=n;return s};
+  const uf=str(),pw=str(),fp=[...b.slice(i,i+32)].map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join(':');i+=32;if(!st||i>b.length)throw new Error('код повреждён');
+  const cand=[];let k=0;while(i<b.length){const kind=b[i++];let ad;
+    if(kind===0){const h=[...b.slice(i,i+16)].map(x=>x.toString(16).padStart(2,'0')).join('');i+=16;ad=h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)+'.local'}
+    else if(kind===1){ad=[...b.slice(i,i+4)].join('.');i+=4}else throw new Error('код повреждён');
+    if(i+2>b.length)throw new Error('код повреждён');const port=b[i]<<8|b[i+1];i+=2;
+    cand.push('a=candidate:'+(k+1)+' 1 udp '+(2122260223-k)+' '+ad+' '+port+' typ host generation 0');k++}
+  const sdp=['v=0','o=- '+(Date.now()%1e9)+'00000 2 IN IP4 127.0.0.1','s=-','t=0 0','a=group:BUNDLE 0','a=msid-semantic: WMS','m=application 9 UDP/DTLS/SCTP webrtc-datachannel','c=IN IP4 0.0.0.0',
+    ...cand,'a=ice-ufrag:'+uf,'a=ice-pwd:'+pw,'a=ice-options:trickle','a=fingerprint:sha-256 '+fp,'a=setup:'+st,'a=mid:0','a=sctp-port:5000','a=max-message-size:262144',''].join('\r\n');
+  return{type,sdp}}
+async function netPack(desc){const cb=sdpCompact(desc);if(cb){let hex='2';cb.forEach(x=>{hex+=x.toString(16).padStart(2,'0')});return BigInt('0x'+hex).toString(10)}
+  const raw=new TextEncoder().encode(desc.type[0]+desc.sdp);
   const s=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(s).arrayBuffer());
   let hex='1';buf.forEach(b=>{hex+=b.toString(16).padStart(2,'0')});return BigInt('0x'+hex).toString(10)}
 async function netUnpack(code){let buf;const c=String(code).replace(/[^0-9A-Za-z_\-+/=]/g,'');
-  if(/^\d+$/.test(c)){const hex=BigInt(c).toString(16);if(hex[0]!=='1'||hex.length%2!==1)throw new Error('код повреждён');buf=new Uint8Array((hex.length-1)/2);for(let i=0;i<buf.length;i++)buf[i]=parseInt(hex.substr(1+i*2,2),16)}
+  if(/^\d+$/.test(c)){const hex=BigInt(c).toString(16);if(hex.length%2!==1||(hex[0]!=='1'&&hex[0]!=='2'))throw new Error('код повреждён');
+    if(hex[0]==='2'){const b=new Uint8Array((hex.length-1)/2);for(let i=0;i<b.length;i++)b[i]=parseInt(hex.substr(1+i*2,2),16);return sdpExpand(b)}buf=new Uint8Array((hex.length-1)/2);for(let i=0;i<buf.length;i++)buf[i]=parseInt(hex.substr(1+i*2,2),16)}
   else{const b=c.replace(/-/g,'+').replace(/_/g,'/'),bin=atob(b+'==='.slice((b.length+3)%4));buf=Uint8Array.from(bin,x=>x.charCodeAt(0))}
   const s=new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const txt=await new Response(s).text();
   if(txt[0]!=='o'&&txt[0]!=='a')throw new Error('неизвестный формат');return{type:txt[0]==='o'?'offer':'answer',sdp:txt.slice(1)}}
@@ -928,8 +959,9 @@ async function netApply(code){if(netBusy)return;netErr('');code=String(code||'')
   catch(e){scanMark('bad');netErr('Код не подошёл: '+(e.message||e)+'. Считай его ещё раз.')}
   finally{netBusy=false}}
 async function netShowCode(desc){const code=await netPack(desc);$('#nMy').value=code;
-  const q=qrcode(0,'L');q.addData(code,'Numeric');q.make();const n=q.getModuleCount(),m=4,box=Math.min(devMode==='monitor'?440:340,innerWidth-64),sz=Math.max(3,Math.floor(box/(n+2*m)));
-  const c=$('#nQr');c.width=c.height=(n+2*m)*sz;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';
+  const q=qrcode(0,'L');q.addData(code,'Numeric');q.make();const n=q.getModuleCount(),m=4,dpr=Math.max(1,window.devicePixelRatio||1),box=Math.min(devMode==='monitor'?440:340,innerWidth-64),sz=Math.max(3,Math.floor(box*dpr/(n+2*m)));
+  // модуль — целое число физических пикселей, без сглаживания: края чёткие, сканеру проще
+  const c=$('#nQr');c.width=c.height=(n+2*m)*sz;c.style.width=(c.width/dpr)+'px';const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+m)*sz,(r+m)*sz,sz,sz)}
 function netWait(on,t){$('#nWait').hidden=!on;if(on)$('#nWaitT').textContent=t||'Подожди…'}
 async function netScan(){netErr('');
@@ -946,7 +978,7 @@ function scanMark(s){const b=$('#nScanBox');b.classList.remove('ok','bad','got')
 function scanFlush(){clearTimeout(scanT);const c=scanBuf;scanBuf='';$('#nScanIn').value='';if(c.replace(/\D/g,'').length>=60||c.length>=200)netApply(c);else if(c.length>3){scanMark('bad');netErr('Сканер прочитал не весь код. Поднеси экран ровнее и ближе.')}}
 document.addEventListener('keydown',e=>{if(!scanActive()||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&(tg.id==='nTheir'||tg.id==='nMsg'))return;
   if(e.key==='Enter'||e.key==='Tab'){if(scanBuf){e.preventDefault();scanFlush()}return}
-  if(e.key.length===1){scanBuf+=e.key;e.preventDefault();scanMark('got');$('#nScanCount').textContent='Получено символов: '+scanBuf.length;clearTimeout(scanT);scanT=setTimeout(scanFlush,350)}},true);
+  if(e.key.length===1){scanBuf+=e.key;e.preventDefault();scanMark('got');$('#nScanCount').textContent='Получено символов: '+scanBuf.length;clearTimeout(scanT);scanT=setTimeout(scanFlush,600)}},true);
 function netFocusScan(){if(!scanActive())return;const i=$('#nScanIn');try{i.focus({preventScroll:true})}catch(e){}}
 function netConnected(){NET.connected=true;NET.peerAway=false;NET.weak=false;NET.lastPong=performance.now();stopCam();netWait(false);netStep='ok';netStatus(true,netConnTxt());keepAwake(true);
   clearInterval(NET.timer);NET.timer=setInterval(()=>{NET.send({t:'ping',ts:performance.now()});
