@@ -66,6 +66,33 @@ canvas{display:block;width:100%;aspect-ratio:4/3;height:auto;background:#000;ima
   .wing{order:1;height:auto;min-width:0;flex-basis:44%;padding-block:8px}
   .stick{width:150px;height:150px}.fire{width:110px;height:110px}
 }
+/* Phone, landscape: the game fills the screen height, controls float over it */
+@media (orientation:landscape){
+  [data-mode=phone] body{overflow:hidden}
+  [data-mode=phone] .app{position:relative;height:100%;min-height:0;padding:0}
+  [data-mode=phone] .top{position:absolute;z-index:6;top:0;left:0;right:0;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;pointer-events:none;padding:max(4px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px))}
+  [data-mode=phone] .top::-webkit-scrollbar{display:none}
+  [data-mode=phone] .top>*{pointer-events:auto;flex:0 0 auto}
+  [data-mode=phone] .top .sp{flex:1 1 auto;min-width:4px;pointer-events:none}
+  [data-mode=phone] .top .btn{min-height:30px;padding:3px 9px;font-size:12px;border-radius:8px;background:rgba(28,23,36,.55);border-color:rgba(255,255,255,.14)}
+  [data-mode=phone] .top .btn.on{background:var(--amber);color:#1c1200}
+  [data-mode=phone] .main{position:absolute;inset:0;display:block}
+  [data-mode=phone] .screen{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100vw,calc(100vh * 4 / 3));min-width:0;flex:none}
+  [data-mode=phone] canvas{border-radius:0;box-shadow:none}
+  [data-mode=phone] .wing{position:absolute;z-index:4;bottom:max(8px,env(safe-area-inset-bottom,0px));width:auto;height:auto;min-width:0;max-width:none;flex:none;gap:8px;padding:0}
+  [data-mode=phone] #left{left:max(10px,env(safe-area-inset-left,0px));align-items:flex-start}
+  [data-mode=phone] #right{right:max(10px,env(safe-area-inset-right,0px));align-items:flex-end}
+  [data-mode=phone] .stick{width:128px;height:128px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.24)}
+  [data-mode=phone] .knob{width:54px;height:54px;margin:-27px 0 0 -27px;background:rgba(255,91,58,.35)}
+  [data-mode=phone] .tb{background:rgba(42,34,54,.5);border-color:rgba(255,255,255,.16)}
+  [data-mode=phone] .pair .tb{min-width:58px;height:44px;font-size:16px}
+  [data-mode=phone] .fire{width:92px;height:92px;font-size:15px;opacity:.85}
+  [data-mode=phone] .use{min-width:0;height:42px;font-size:12px;padding:0 12px}
+  [data-mode=phone] .weap{position:fixed;z-index:5;top:calc(42px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));grid-template-columns:repeat(7,30px);gap:4px}
+  [data-mode=phone] .weap .tb{height:30px;font-size:13px;border-radius:8px}
+  [data-mode=phone] .label{display:none}
+  [data-mode=phone] .cover{border-radius:0}
+}
 </style>
 </head>
 <body>
@@ -276,7 +303,7 @@ window.DG={
     if(mode==='monitor'&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}}
   modeB.onclick=()=>{mode=mode==='phone'?'monitor':'phone';try{localStorage.setItem('arc.mode',JSON.stringify(mode))}catch(e){}applyMode();modeB.blur()};
   applyMode();
-  fsB.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}fsB.blur()};
+  fsB.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.then)p.then(()=>{if(document.fullscreenElement&&mode==='phone'&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}catch(e){}fsB.blur()};
   document.addEventListener('fullscreenchange',()=>{fsB.textContent=document.fullscreenElement?'Обычный экран':'Во весь экран'});
   $('back').onclick=()=>{if(history.length>1)history.back();else location.href='index.html'};
 
