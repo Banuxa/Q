@@ -8,7 +8,7 @@ const n=await p.$$eval(".ph-app",c=>c.length);
 const hold=async(sel,ms)=>{await p.dispatchEvent(sel,'pointerdown',{pointerId:1,pointerType:'touch',isPrimary:true});await p.waitForTimeout(ms);await p.dispatchEvent(sel,'pointerup',{pointerId:1,pointerType:'touch'});};
 for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('Freedoom'))continue;await p.tap(`.ph-app >> nth=${i}`);await p.waitForTimeout(100);const name=await p.textContent('#gname');
  const padBtns=await p.$$('.tpad button');
- for(let k=0;k<12;k++){ if(padBtns.length&&await p.isHidden('#ov')){await padBtns[k%padBtns.length].tap()} const t=await p.$('#stage canvas, #stage .tiles button, #stage .c4 button, #stage .mines button, #stage .simon button, #stage .mole button, #stage .sudoku div, #stage .flood button, #stage .g2048, #stage .rvb button.tg');
+ for(let k=0;k<12;k++){ if(padBtns.length&&await p.isHidden('#ov')){await padBtns[k%padBtns.length].tap()} const t=await p.$('#stage canvas, #stage .tiles button, #stage .c4 button, #stage .mines button, #stage .simon button, #stage .mole button, #stage .sudoku div, #stage .flood button, #stage .g2048, #stage .rvb button.tg, #stage .ctab .pcard, #stage .dhand .pcard.ok');
    if(t&&await p.isHidden('#ov')){const bb=await t.boundingBox();if(bb)await p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2)} await p.waitForTimeout(60)}
  if(name==='Сапёр'){await hold('#stage .mines button:nth-child(81)',600);console.log('  long-press flag:',JSON.stringify(await p.textContent('#stage .mines button:nth-child(81)')))}
  if(name==='Метеориты'){await hold('.tpad button:nth-child(3)',400)}
@@ -18,6 +18,23 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
      const o=s.legal[0];const bb=await (await p.$('#stage canvas')).boundingBox();const tp=q=>p.touchscreen.tap(bb.x+q.x*bb.width/s.W,bb.y+q.y*bb.height/s.H);await tp(o.from);await tp(o.to);await p.waitForTimeout(30)}
    const e=await p.evaluate(()=>cur.dbg());console.log('  nardy after play: board',e.p);if(e.p==='15,0,0,0,0,0,0,0,0,0,0,0,-15,0,0,0,0,0,0,0,0,0,0,0')errs.push('nardy: ходы не сделаны')}
  if(name==='Гомоку'){await p.waitForTimeout(500);const n=(await p.evaluate(()=>cur.dbg().b)).replace(/0/g,'').length;console.log('  gomoku stones:',n);if(n<2)errs.push('gomoku: камни не ставятся')}
+ const dragMove=async m=>{await p.mouse.move(m.a.x,m.a.y);await p.mouse.down();await p.mouse.move((m.a.x+m.b.x)/2,(m.a.y+m.b.y)/2,{steps:4});await p.mouse.move(m.b.x,m.b.y+6,{steps:4});await p.mouse.up();await p.waitForTimeout(250)};
+ if(name==='Косынка'||name==='Паук'){if(await p.isVisible('#ov'))await p.tap('#ovr');await p.waitForTimeout(200);let s=await p.evaluate(()=>cur.dbg());
+   for(let k=0;k<30&&!s.legal.length;k++){await p.tap('#stage .ctab .pcard.down >> nth=0').catch(()=>{});await p.evaluate(()=>{const d=cur.dbg();return d});await p.waitForTimeout(150);s=await p.evaluate(()=>cur.dbg())}
+   const m0=s.moves;if(s.legal.length){await dragMove(s.legal[0]);const s2=await p.evaluate(()=>cur.dbg());console.log('  drag move:',m0,'->',s2.moves);if(s2.moves<=m0)errs.push(name+': перетаскивание не сработало');
+     await p.tap('.row .btn:has-text("Отменить")');await p.waitForTimeout(250);const s3=await p.evaluate(()=>cur.dbg());console.log('  undo: history',s2.hist,'->',s3.hist);if(s3.hist>=s2.hist)errs.push(name+': отмена не сработала')}
+   else console.log('  no legal move found')}
+ if(name==='Косынка'){await p.evaluate(()=>cur.dbgNearWin());await p.waitForTimeout(8000);const d=await p.evaluate(()=>cur.dbg());console.log('  klondike auto-collect: home',d.home,'| overlay:',await p.textContent('#ovt'));if(d.home!==52)errs.push('klondike: автосбор не собрал карты')}
+ if(name==='Дурак'){if(await p.isVisible('#ov'))await p.tap('#ovr');let k=0;
+   for(;k<400;k++){const s=await p.evaluate(()=>cur.dbg());if(s.over||await p.isVisible('#ov'))break;if(s.actor!==s.me||!s.legal.length){await p.waitForTimeout(120);continue}
+     const l=s.legal[Math.floor(Math.random()*s.legal.length)];
+     if(l.t==='play'||l.t==='cover'){await p.tap(`.dhand .pcard[data-id="${l.c}"]`,{position:{x:8,y:24}});await p.waitForTimeout(80);const s2=await p.evaluate(()=>cur.dbg());if(l.t==='cover'&&s2.sel===l.c){await p.tap(`.dtable .pcard[data-t="${l.ti}"]`,{position:{x:8,y:10}})}}
+     else await p.tap('.row .btn:has-text("'+({bito:'Бито',take:'Беру',done:'Отдать'})[l.t]+'")').catch(()=>{});
+     await p.waitForTimeout(80)}
+   console.log('  durak vs computer finished after',k,'actions:',await p.textContent('#ovt'));if(!await p.isVisible('#ov'))errs.push('durak: партия не закончилась')}
+ if(name==='Точки и квадраты'){if(await p.isVisible('#ov'))await p.tap('#ovr');const bb=await (await p.$('#stage canvas')).boundingBox();
+   for(let k=0;k<70;k++){const q=await p.evaluate(()=>{const d=cur.dbg();if(d.done||!d.free.length)return null;const e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});if(!q)break;await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height)}
+   const d=await p.evaluate(()=>cur.dbg());console.log('  dots finished:',d.done,'score',d.sc.join(':'),await p.textContent('#ovt'));if(!d.done||d.sc[0]+d.sc[1]!==25)errs.push('dots: игра не доиграна')}
  console.log(i,name,'pad',padBtns.length,'errors',errs.length);
  if(await p.isVisible('#ov'))await p.tap('#ovm');else await p.tap('#back');}
 console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Все игры открываются без ошибок');await b.close();process.exitCode=errs.length?1:0})();

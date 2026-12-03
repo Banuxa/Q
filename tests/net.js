@@ -80,6 +80,23 @@ await A.tap('#back');await A.tap('.ph-app:has-text("Аэрохоккей")');awa
 {const bb=await (await B.$('#stage canvas')).boundingBox();await B.dispatchEvent('#stage canvas','pointerdown',{pointerId:2,pointerType:'touch',isPrimary:true,clientX:bb.x+bb.width*.2,clientY:bb.y+bb.height*.15,buttons:1});await wait(1200);
  const ha=await A.evaluate(()=>cur.dbg()),hb=await B.evaluate(()=>cur.dbg());console.log('Hockey: B gets puck state:',hb.tp,'| B mallet on host moved to top:',ha.R[1]<100,'(y='+Math.round(ha.R[1])+', x='+Math.round(ha.R[0])+')');}
 await wait(6000);console.log('Hockey scores A:',await A.textContent('#score'),'| B:',await B.textContent('#score'));
+/* Durak */
+await A.tap('#back');await A.tap('.ph-app:has-text("Дурак")');await A.tap('.row .btn:has-text("По сети")');await wait(800);
+{const da=await A.evaluate(()=>cur.dbg()),db=await B.evaluate(()=>cur.dbg());console.log('Durak on B:',await gname(B),'| same deal:',da.hands.join('|')===db.hands.join('|')&&da.deck===db.deck&&da.att===db.att,'| deck',da.deck);
+ let k=0;for(;k<600;k++){let acted=false;for(const p of [A,B]){const s=await p.evaluate(()=>cur.dbg());if(s.over||s.actor!==s.me||!s.legal.length)continue;
+   const l=s.legal[Math.floor(Math.random()*s.legal.length)];acted=true;
+   if(l.t==='play'||l.t==='cover'){await p.tap(`.dhand .pcard[data-id="${l.c}"]`,{position:{x:8,y:24}});await wait(60);const s2=await p.evaluate(()=>cur.dbg());if(l.t==='cover'&&s2.sel===l.c)await p.tap(`.dtable .pcard[data-t="${l.ti}"]`,{position:{x:8,y:10}})}
+   else await p.tap('.row .btn:has-text("'+({bito:'Бито',take:'Беру',done:'Отдать'})[l.t]+'")');await wait(120)}
+  if((await A.evaluate(()=>cur.dbg().over))&&(await B.evaluate(()=>cur.dbg().over)))break;if(!acted)await wait(300)}
+ const ta=await A.textContent('#ovt'),tb=await B.textContent('#ovt'),sa=await A.evaluate(()=>cur.dbg()),sb=await B.evaluate(()=>cur.dbg());
+ console.log('Durak finished after',k,'rounds: A',ta,'| B',tb,'| states identical:',sa.hands.join('|')===sb.hands.join('|')&&sa.table===sb.table,'| consistent:',(ta==='Ничья'&&tb==='Ничья')||(ta==='Победа!'&&tb==='Ты остался дураком')||(tb==='Победа!'&&ta==='Ты остался дураком'));}
+/* Dots and boxes */
+await A.tap('#ovm');await A.tap('.ph-app:has-text("Точки и квадраты")');await A.tap('.row .btn:has-text("По сети")');await wait(400);console.log('Dots on B:',await gname(B));
+{const tapE=async p=>{const bb=await (await p.$('#stage canvas')).boundingBox();const q=await p.evaluate(()=>{const d=cur.dbg(),e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await wait(120)};
+ await tapE(B);console.log('Dots: B cannot move first, free edges on A:',(await A.evaluate(()=>cur.dbg().free.length)));
+ for(let k=0;k<200;k++){const da=await A.evaluate(()=>cur.dbg());if(da.done)break;await tapE(da.turn===0?A:B)}
+ await wait(300);const da=await A.evaluate(()=>cur.dbg()),db=await B.evaluate(()=>cur.dbg());
+ console.log('Dots finished: A',await A.textContent('#ovt'),da.sc.join(':'),'| B',await B.textContent('#ovt'),db.sc.join(':'),'| same score:',da.sc.join()===db.sc.join());}
 /* leave */
 await B.tap('#back');await wait(400);console.log('A toast after B left:',await A.textContent('#toast'));
 console.log('errors:',errs.join('\n')||'none');await b.close();process.exitCode=errs.length?1:0})();
