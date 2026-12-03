@@ -17,11 +17,13 @@ button,select,input{font:inherit;color:var(--fg)}
 .btn:hover{border-color:var(--amber)}
 .btn.on{background:var(--amber);border-color:var(--amber);color:#1c1400}
 /* главное число */
-.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.hero .big{font-family:var(--mono);font-size:clamp(34px,11vw,64px);line-height:1;color:var(--fg);font-variant-numeric:tabular-nums}
-.hero .big small{font-size:.45em;color:var(--dim)}
-.hero .cap{color:var(--dim);font-size:14px;flex-basis:100%}
-.hero .tags{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.heros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;min-width:0}
+.hero .lbl{font-size:15px;color:var(--amber)}
+.hero .big{font-family:var(--mono);font-size:clamp(36px,12vw,68px);line-height:1;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero .big small{font-size:.5em;color:var(--dim);margin:0 .08em}
+.hero .cap{color:var(--dim);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .tag{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
 .tag.ok{color:var(--green);border-color:#2f6b45}.tag.warn{color:var(--amber);border-color:#7a5a20}
 /* таблица */
@@ -56,11 +58,11 @@ button,select,input{font:inherit;color:var(--fg)}
 <body>
 <h1>Размер экрана</h1>
 
-<div class="hero">
-  <div class="big" id="vp">—</div>
-  <div class="cap">окно браузера в CSS‑пикселях (ширина × высота) — по этим числам строится раскладка</div>
-  <div class="tags" id="tags"></div>
+<div class="heros">
+  <div class="hero"><div class="lbl">Разрешение дисплея</div><div class="big" id="disp">—</div><div class="cap" id="dispc"></div></div>
+  <div class="hero"><div class="lbl">Активная вкладка</div><div class="big" id="vp">—</div><div class="cap" id="vpc"></div></div>
 </div>
+<div class="tags" id="tags"></div>
 
 <div class="grid" id="info"></div>
 <div class="acts">
@@ -102,7 +104,10 @@ function readInfo(){
   const pr=getComputedStyle($('#probe')),sa=['paddingTop','paddingRight','paddingBottom','paddingLeft'].map(k=>Math.round(parseFloat(pr[k])||0));
   const mq=q=>window.matchMedia&&matchMedia(q).matches;
   const phone=Math.min(sw,sh)<700,compact=phone&&W>H&&H<=520;
-  $('#vp').innerHTML=W+' <small>×</small> '+H;
+  const pw=Math.round(sw*dpr),ph=Math.round(sh*dpr),x=(a,b)=>a+'<small>×</small>'+b;
+  $('#disp').innerHTML=x(pw,ph);$('#dispc').textContent='физические пиксели экрана · для страниц '+sw+'×'+sh+' при масштабе '+Math.round(dpr*100)+' %';
+  $('#vp').innerHTML=x(W,H);$('#vpc').textContent='область страницы в этой вкладке, CSS-пиксели · в физических '+Math.round(W*dpr)+'×'+Math.round(H*dpr);
+  document.title=pw+'×'+ph+' · вкладка '+W+'×'+H;
   const tags=[[ori.startsWith('landscape')?'ландшафт':'портрет',''],[phone?'аркада: режим «Телефон»':'аркада: режим «Монитор»','ok']];
   if(compact)tags.push(['компактная раскладка: поле слева, кнопки справа','warn']);
   if(mq('(pointer:coarse)'))tags.push(['сенсорный экран','ok']);
@@ -124,7 +129,7 @@ function readInfo(){
     ['Глубина цвета',screen.colorDepth+' бит'],
     ['Браузер',navigator.userAgent]];
   $('#info').innerHTML='';items.forEach(([k,v])=>{const d=document.createElement('div');d.className='it';const s=document.createElement('span');s.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(s,b);$('#info').append(d)});
-  lines=['Окно: '+W+'×'+H,...items.slice(1).map(([k,v])=>k+': '+v)];
+  lines=['Разрешение дисплея: '+pw+'×'+ph,'Активная вкладка: '+W+'×'+H,...items.slice(1).map(([k,v])=>k+': '+v)];
   const t=tabs.find(t=>t.id==='me');if(t){t.w=W;t.h=H}
   if(cur==='me')setSize(W,H,false);else renderTabs()}
 $('#copy').onclick=async()=>{const txt=lines.join('\n');try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Не получилось скопировать')}ta.remove()}};
@@ -147,7 +152,7 @@ function renderTabs(){const box=$('#tabs');box.innerHTML='';tabs.forEach(t=>{con
   b.innerHTML='';b.append(t.n);const s=document.createElement('small');s.textContent=t.w+' × '+t.h;b.append(s);b.onclick=()=>pick(t.id);box.append(b)});
   $('#del').hidden=!String(cur).startsWith('u')}
 function pick(id){cur=id;store.set('cur',id);const t=tabs.find(t=>t.id===id);mode=t.m||'auto';setSize(t.w,t.h,true);renderTabs();
-  const on=$('#tabs .btn.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+  const on=$('#tabs .btn.on'),bx=$('#tabs');if(on){const l=on.offsetLeft-bx.offsetLeft;if(l<bx.scrollLeft||l+on.offsetWidth>bx.scrollLeft+bx.clientWidth)bx.scrollLeft=l-12}}
 const effMode=()=>mode!=='auto'?mode:(Math.min(W,H)<700?'phone':'monitor');
 let lastSrc='';
 function setSize(w,h,reload){W=Math.max(200,Math.min(3840,Math.round(w)||0));H=Math.max(200,Math.min(2160,Math.round(h)||0));$('#w').value=W;$('#h').value=H;
