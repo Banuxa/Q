@@ -57,6 +57,29 @@ console.log('sea: loser sees winner fleet revealed:',await (await A.textContent(
 /* Pong */
 await A.tap('#ovm');await A.tap('.ph-app:has-text("Пинг-понг")');await A.tap('.row .btn:has-text("По сети")');await wait(9000);
 console.log('Pong scores A:',await A.textContent('#score'),'| B:',await B.textContent('#score'));
+/* Reversi */
+await A.tap('#back');await A.tap('.ph-app:has-text("Реверси")');await A.tap('.row .btn:has-text("По сети")');await wait(400);console.log('Reversi on B:',await gname(B));
+await B.tap('.rvb .tg >> nth=0').catch(()=>{});await wait(200);console.log('Reversi: B cannot move first, pieces on B:',await B.$$eval('.rvb .rv',x=>x.length));
+for(let k=0;k<10;k++){const p=k%2?B:A;const t=await p.$('.rvb .tg');if(!t)break;await t.tap();await wait(250)}
+const rsig=p=>p.$$eval('.rvb button',x=>x.map(b=>b.firstChild?b.firstChild.className:'-').join('|'));
+console.log('Reversi boards identical after 10 moves:',(await rsig(A))===(await rsig(B)),'| score A',await A.textContent('#score'),'B',await B.textContent('#score'));
+/* Gomoku */
+await A.tap('#back');await A.tap('.ph-app:has-text("Гомоку")');await A.tap('.row .btn:has-text("По сети")');await wait(400);console.log('Gomoku on B:',await gname(B));
+const gm=async(p,i)=>{const bb=await (await p.$('#stage canvas')).boundingBox();const q=await p.evaluate(i=>{const d=cur.dbg();const r=d.pt(i);return{x:r.x/d.W,y:r.y/d.W}},i);for(let k=0;k<2;k++)await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await wait(250)};
+for(const [p,i] of [[A,112],[B,0],[A,113],[B,1],[A,114],[B,2],[A,115],[B,3],[A,116]])await gm(p,i);
+console.log('Gomoku boards identical:',(await A.evaluate(()=>cur.dbg().b))===(await B.evaluate(()=>cur.dbg().b)),'| result A:',await A.textContent('#ovt'),'| B:',await B.textContent('#ovt'));
+/* Nardy */
+await A.tap('#ovm');await A.tap('.ph-app:has-text("Нарды")');await A.tap('.row .btn:has-text("По сети")');await wait(400);console.log('Nardy on B:',await gname(B),'| B status:',await B.textContent('#stage .status'));
+let turns=0,steps=0;for(let it=0;it<200&&turns<12;it++){for(const p of [A,B]){const s=await p.evaluate(()=>cur.dbg());if(!s.mine)continue;
+  if(s.phase==='roll'){await p.tap('#stage .row .btn:has-text("Бросить")');turns++;await wait(150);continue}
+  const o=s.legal[Math.floor(Math.random()*s.legal.length)];const bb=await (await p.$('#stage canvas')).boundingBox();const tp=q=>p.touchscreen.tap(bb.x+q.x*bb.width/s.W,bb.y+q.y*bb.height/s.H);await tp(o.from);await tp(o.to);steps++;await wait(150)}}
+const na=await A.evaluate(()=>cur.dbg()),nb=await B.evaluate(()=>cur.dbg());
+console.log('Nardy after',turns,'rolls,',steps,'steps: boards identical:',na.p===nb.p&&na.turn===nb.turn&&na.phase===nb.phase,'| head A/B:',na.p.split(',')[0],na.p.split(',')[12]);
+/* Air hockey */
+await A.tap('#back');await A.tap('.ph-app:has-text("Аэрохоккей")');await A.tap('.row .btn:has-text("По сети")');await wait(1500);
+{const bb=await (await B.$('#stage canvas')).boundingBox();await B.dispatchEvent('#stage canvas','pointerdown',{pointerId:2,pointerType:'touch',isPrimary:true,clientX:bb.x+bb.width*.2,clientY:bb.y+bb.height*.15,buttons:1});await wait(1200);
+ const ha=await A.evaluate(()=>cur.dbg()),hb=await B.evaluate(()=>cur.dbg());console.log('Hockey: B gets puck state:',hb.tp,'| B mallet on host moved to top:',ha.R[1]<100,'(y='+Math.round(ha.R[1])+', x='+Math.round(ha.R[0])+')');}
+await wait(6000);console.log('Hockey scores A:',await A.textContent('#score'),'| B:',await B.textContent('#score'));
 /* leave */
 await B.tap('#back');await wait(400);console.log('A toast after B left:',await A.textContent('#toast'));
 console.log('errors:',errs.join('\n')||'none');await b.close();process.exitCode=errs.length?1:0})();
