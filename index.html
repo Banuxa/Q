@@ -51,6 +51,8 @@ button{font:inherit}
 #nLog .mine{color:var(--cyan)}
 .nrow input{flex:1;min-width:0;min-height:42px;background:#0c0e22;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
 .ngames{display:flex;flex-wrap:wrap;gap:8px}
+.nplayers{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 12px;color:var(--dim);font-size:14px}
+#nAddStop{margin:0 0 10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--amber);color:var(--fg);padding:10px 18px;border-radius:10px;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .netgate{display:grid;gap:12px;justify-items:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:440px}
 .netgate p{margin:0;color:var(--dim)}
@@ -279,6 +281,14 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .pcard.shake{animation:pcsh .3s}
 @keyframes pcsh{25%{translate:-5px 0}75%{translate:5px 0}}
 .durak{display:grid;gap:10px;width:min(100%,660px);justify-items:center}
+.dlobby{display:grid;gap:12px;justify-items:center;text-align:center;padding:8px 0}
+.dlobby[hidden],.dopp[hidden],.dmid[hidden],.dhand[hidden]{display:none}
+.dpls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.dpl{display:grid;justify-items:center;gap:1px;min-width:58px;padding:4px 7px;border-radius:10px;background:var(--panel2);border:2px solid transparent;font-size:12px;line-height:1.25}
+.dpl b{font-weight:500;font-size:12.5px;white-space:nowrap}.dpl span{font-family:var(--mono);font-size:14px}.dpl small{color:var(--dim);font-size:11px;min-height:1.2em}
+.dpl.att{border-color:var(--amber)}.dpl.def{border-color:var(--cyan)}.dpl.out{opacity:.45}
+.dopp.many{min-height:0;align-items:stretch;flex-wrap:wrap;gap:6px}
+.dlrules{color:var(--dim);font-size:14px;margin:0}
 #stage.land>.durak~.status,#stage.land>.status:has(~.durak){max-width:190px;font-size:14px}
 .durak .pcard{position:relative;flex:0 0 auto;transition:transform .15s,box-shadow .15s}
 .dopp,.dhand{display:flex;align-items:flex-end;justify-content:center;width:100%;min-height:calc(var(--cw)*1.45)}
@@ -665,6 +675,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
     </div>
     <div id="nFlow" hidden>
       <div class="nsteps" id="nSteps"></div>
+      <button class="btn" id="nAddStop" type="button" hidden>← Отмена: не подключать нового игрока</button>
       <div class="nwait" id="nWait" hidden><span class="spin"></span><span id="nWaitT"></span></div>
       <div class="nflow">
         <div class="ncard" id="nShow">
@@ -690,6 +701,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
     <div class="ncard nok" id="nOk" hidden>
       <h3>✓ Устройства соединены</h3>
       <p>Выбери игру: у соперника она откроется сама. «Заново» перезапускает партию у обоих.</p>
+      <div class="nplayers"><span id="nPlayers"></span><button class="btn" id="nAdd" type="button" hidden>＋ Подключить ещё игрока</button></div>
       <div class="ngames" id="nGames"></div>
       <label class="nawake"><input type="checkbox" id="nAwake"><span><b>Не давать устройству засыпать</b><small>Экран не гаснет сам, а при свёрнутом браузере соединение держится дольше. Может появиться значок воспроизведения звука, это нормально: звук неслышимый.</small></span></label>
     </div>
@@ -822,7 +834,7 @@ function makeApi(g){
     over(t,s){ov.hidden=false;$('#ovt').textContent=t;$('#ovs').textContent=s||'';$('#ovr').focus()},
     finish(t,s,v,key){const nb=v!=null&&a.best(v,key);a.over(t,s+(nb?' · новый рекорд!':''));if(nb)beep(880,.25,'triangle',.08)},
     net(fn){NET.handlers.add(fn);subs.push(()=>NET.handlers.delete(fn))},
-    send(o){NET.send(Object.assign({t:'g',game:g.id},o))},
+    send(o,to){NET.send(Object.assign({t:'g',game:g.id},o),to)},
     netGate(){if(NET.connected)return true;const box=a.el('div','netgate');a.el('b','',box,'Нет соединения со вторым устройством');a.el('p','',box,'Сначала соедини два устройства по Wi‑Fi, потом выбери эту игру.');a.btn('Подключить устройства',box,()=>showNet(),'on');return false},
     cleanup(){subs.forEach(f=>f());subs.length=0}
   };
@@ -839,7 +851,7 @@ function openGame(g,remote){
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
   stage.innerHTML='';clearOpts();
   api=makeApi(g);api.showBest();g.start(api);if(devMode==='phone')liftOpts();fitStage();setTimeout(fitSoon,150);
-  if(netNow){netGameOpen=g.id;if(!remote)NET.send({t:'open',game:g.id})}
+  if(netNow){netGameOpen=g.id;if(!remote||(NET.role==='host'&&isMulti(g.id)))NET.send({t:'open',game:g.id},null,remote&&remote.pc?remote:null)}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   window.scrollTo(0,0);
 }
@@ -936,8 +948,15 @@ $('#mode').onclick=()=>setMode(devMode==='phone'?'monitor':'phone');
 applyMode();
 
 /* ===== Игра по сети: WebRTC напрямую между устройствами, без сервера ===== */
-const NET={pc:null,dc:null,role:null,connected:false,handlers:new Set(),timer:0,
-  send(o){try{if(this.dc&&this.dc.readyState==='open')this.dc.send(JSON.stringify(o))}catch(e){}}};
+/* Несколько устройств: первое (хост) держит соединение с каждым подключившимся (peers, до 5), гости — только с хостом.
+   Игры на двоих идут между хостом и первым подключённым; «Дурак» (net.multi) — со всеми. У игрока номер seat: хост 0, гости 1, 2… */
+const NET={peers:[],pend:null,role:null,connected:false,seat:0,seats:[0],n:1,handlers:new Set(),timer:0,peerAway:false,
+  // хост → всем (игры на двоих — только первому), гость → хосту; to — номер игрока, except — кроме этого соединения
+  send(o,to,except){let ps=this.peers.filter(p=>p.on&&p!==except);
+    if(this.role==='host'){if(to!=null)ps=ps.filter(p=>p.seat===to);else if(o.game&&!isMulti(o.game))ps=ps.slice(0,1)}
+    const t=JSON.stringify(o);ps.forEach(p=>{try{if(p.dc&&p.dc.readyState==='open')p.dc.send(t)}catch(e){}})}};
+const isMulti=id=>{const g=games.find(x=>x.id===id);return!!(g&&g.net&&g.net.multi)};
+const peerName=p=>NET.n>2?'Игрок '+(p.seat+1):'Соперник';
 const isNet=g=>!!(g&&g.net&&store.get(g.net.key,null)===g.net.val);
 let netGameOpen=null,netStep='pick',camStream=null,netBusy=false;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3500)}
@@ -983,10 +1002,22 @@ function netStatus(on,txt){$('#netSt').classList.toggle('on',on);$('#netStTxt').
   const b=$('#netBtn');b.textContent=on?'Игра по сети: подключено':'Игра по сети';b.classList.toggle('on',on);if(window.__ready)deskNet()}
 function netErr(t){const e=$('#nErr');e.textContent=t||'';e.hidden=!t}
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=$('#nCam');if(v){v.hidden=true;v.srcObject=null}}
-function netClose(){try{NET.dc&&NET.dc.close()}catch(e){}try{NET.pc&&NET.pc.close()}catch(e){}NET.pc=NET.dc=null;NET.connected=false;NET.peerAway=false;clearInterval(NET.timer);clearTimeout(NET.grace);NET.grace=0;keepAwake(false);stopCam()}
-const netConnTxt=()=>'Подключено · '+(NET.role==='host'?'ты первый игрок':'ты второй игрок');
-function netLost(pc,s){const was=NET.connected;NET.connected=false;NET.peerAway=false;clearTimeout(NET.grace);NET.grace=0;keepAwake(false);
-  netStatus(false,s==='failed'&&!was?'Не удалось соединиться':'Связь потеряна');
+function peerClose(p){clearTimeout(p.grace);p.grace=0;try{p.dc&&p.dc.close()}catch(e){}try{p.pc&&p.pc.close()}catch(e){}}
+function netClose(){NET.peers.forEach(peerClose);if(NET.pend)peerClose(NET.pend);NET.peers=[];NET.pend=null;NET.connected=false;NET.peerAway=false;NET.seat=0;NET.seats=[0];NET.n=1;
+  clearInterval(NET.timer);NET.timer=0;keepAwake(false);stopCam()}
+function netConnTxt(){const k=NET.peers.filter(p=>p.on).length;
+  if(NET.role==='host')return k>1?'Подключено · игроков: '+(k+1)+' · ты игрок 1':'Подключено · ты первый игрок';
+  return NET.n>2?'Подключено · ты игрок '+(NET.seat+1)+' из '+NET.n:'Подключено · ты второй игрок'}
+function netRefresh(){const on=NET.peers.filter(p=>p.on);NET.connected=on.length>0;NET.peerAway=on.some(p=>p.away);if(!NET.connected)return;
+  netStatus(true,on.some(p=>p.grace)?'Связь прерывается… ждём':on.some(p=>p.weak)?'Слабая связь…':netConnTxt())}
+// состав игроков: хост рассылает его всем, игры (net.multi) получают {roster:1}
+function netRoster(){if(NET.role!=='host')return;NET.seats=[0,...NET.peers.filter(p=>p.on).map(p=>p.seat)];NET.n=NET.seats.length;
+  NET.peers.forEach(p=>{if(p.on)NET.send({t:'roster',seats:NET.seats,you:p.seat},p.seat)});rosterChanged()}
+function rosterChanged(){if(cur&&isNet(cur)&&isMulti(cur.id))NET.handlers.forEach(h=>{try{h({roster:1})}catch(e){console.error(e)}});if(!$('#netv').hidden)netView()}
+function peerLost(p,s){if(p.dead)return;p.dead=true;const was=p.on;p.on=false;if(NET.pend===p)NET.pend=null;NET.peers=NET.peers.filter(x=>x!==p);peerClose(p);
+  if(NET.peers.some(x=>x.on)){if(was){toast(peerName(p)+' отключился');netRoster()}else if(s==='failed')netErr('Новое устройство не нашлось в сети. Проверь, что оно в той же Wi‑Fi сети, и подключи заново.');netRefresh();netView();return}
+  NET.connected=false;NET.peerAway=false;clearInterval(NET.timer);NET.timer=0;keepAwake(false);
+  netStatus(false,s==='failed'&&!was?'Не удалось соединиться':was?'Связь потеряна':'Не подключено');
   if(s==='failed'&&!was)netErr('Устройства не нашли друг друга. Проверь, что оба в одной Wi‑Fi сети (не гостевой), и начни заново.');
   if(was)toast('Связь с соперником потеряна');if(netStep==='ok')netStep='pick';netView()}
 /* Не дать телефону уснуть: запрет гашения экрана + неслышимый звук, чтобы вкладку не «замораживали» в фоне */
@@ -1003,31 +1034,33 @@ async function keepAwake(on){const want=on&&store.get('net.awake',true);
   else{try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null;try{keepAudio&&keepAudio.pause()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!NET.connected)return;NET.send({t:document.hidden?'away':'back'});if(!document.hidden)keepAwake(true)});
 addEventListener('pagehide',()=>{if(NET.connected)NET.send({t:'away'})});
-function netNewPC(){netClose();const pc=new RTCPeerConnection({iceServers:[]});NET.pc=pc;
-  pc.onconnectionstatechange=()=>{if(pc!==NET.pc)return;const s=pc.connectionState;
-    if(s==='connected'){if(NET.grace){clearTimeout(NET.grace);NET.grace=0;netStatus(true,netConnTxt());toast('Связь восстановлена')}return}
-    if(s==='disconnected'&&NET.connected){  /* часто временно: ждём до 25 секунд, пока связь вернётся */
-      if(!NET.grace){netStatus(true,'Связь прерывается… ждём');NET.grace=setTimeout(()=>{NET.grace=0;if(pc===NET.pc&&pc.connectionState!=='connected')netLost(pc,'disconnected')},25000)}return}
-    if(s==='failed'||s==='closed'||s==='disconnected')netLost(pc,s)};
-  pc.ondatachannel=e=>netDC(e.channel);return pc}
-function netDC(ch){NET.dc=ch;ch.onopen=netConnected;
-  ch.onclose=()=>{if(NET.dc!==ch)return;if(NET.connected){NET.connected=false;netStatus(false,'Соединение закрыто');toast('Соединение закрыто');netStep='pick';netView()}};
-  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m)}}
+function netNewPeer(){const pc=new RTCPeerConnection({iceServers:[]}),p={pc,dc:null,seat:0,on:false,away:false,lastPong:0,weak:false,grace:0};
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;
+    if(s==='connected'){if(p.grace){clearTimeout(p.grace);p.grace=0;netRefresh();toast('Связь восстановлена')}return}
+    if(s==='disconnected'&&p.on){  /* часто временно: ждём до 25 секунд, пока связь вернётся */
+      if(!p.grace){p.grace=setTimeout(()=>{p.grace=0;if(pc.connectionState!=='connected')peerLost(p,'disconnected')},25000);netRefresh()}return}
+    if(s==='failed'||s==='closed'||s==='disconnected')peerLost(p,s)};
+  pc.ondatachannel=e=>peerDC(p,e.channel);return p}
+function peerDC(p,ch){p.dc=ch;ch.onopen=()=>peerOpen(p);
+  ch.onclose=()=>{if(p.dc===ch&&p.on)peerLost(p,'closed')};
+  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}netMsg(m,p)}}
 function iceDone(pc){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,4000);
   pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
 const netSupported=()=>typeof RTCPeerConnection!=='undefined'&&typeof CompressionStream!=='undefined'&&typeof BigInt!=='undefined';
 const camPossible=()=>('BarcodeDetector' in window)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&/^https?:$/.test(location.protocol);
-async function netHost(){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
-  netErr('');NET.role='host';const pc=netNewPC();netDC(pc.createDataChannel('arcade',{ordered:true}));netStep='host';netView();netWait(true,'Готовлю QR-код…');netStatus(false,'Готовлю код');
-  try{await pc.setLocalDescription(await pc.createOffer());await iceDone(pc);await netShowCode(pc.localDescription);netWait(false);netStatus(false,'Жду ответный код');netFocusScan()}
+// add=true: хост подключает ещё одного игрока, не разрывая остальные соединения
+async function netHost(add){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
+  netErr('');if(add===true&&NET.role==='host'&&NET.connected){if(NET.pend){peerClose(NET.pend);NET.pend=null}}else{netClose();NET.role='host'}
+  const p=netNewPeer();NET.pend=p;peerDC(p,p.pc.createDataChannel('arcade',{ordered:true}));netStep='host';netView();netWait(true,'Готовлю QR-код…');if(!NET.connected)netStatus(false,'Готовлю код');
+  try{await p.pc.setLocalDescription(await p.pc.createOffer());await iceDone(p.pc);if(NET.pend!==p)return;await netShowCode(p.pc.localDescription);netWait(false);if(!NET.connected)netStatus(false,'Жду ответный код');netFocusScan()}
   catch(e){netWait(false);netErr('Не получилось создать игру: '+(e.message||e))}}
 function netJoin(){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
-  netErr('');NET.role='guest';netNewPC();netStep='guest';netView();netStatus(false,'Жду код первого устройства');netFocusScan()}
-async function netApply(code){if(netBusy)return;netErr('');code=String(code||'').trim();if(!code)return netErr('Код пустой. Считай QR или вставь код.');const pc=NET.pc;if(!pc)return;
+  netErr('');netClose();NET.role='guest';NET.pend=netNewPeer();netStep='guest';netView();netStatus(false,'Жду код первого устройства');netFocusScan()}
+async function netApply(code){if(netBusy)return;netErr('');code=String(code||'').trim();if(!code)return netErr('Код пустой. Считай QR или вставь код.');const p=NET.pend,pc=p&&p.pc;if(!pc)return;
   netBusy=true;scanMark('ok');
   try{const d=await netUnpack(code);
-    if(NET.role==='host'){if(d.type!=='answer')throw new Error('это код первого устройства, а нужен ответный со второго');await pc.setRemoteDescription(d);netWait(true,'Соединяюсь…');netStatus(false,'Соединяюсь…');
-      setTimeout(()=>{if(!NET.connected&&NET.pc===pc&&netStep==='host'){netWait(false);netErr('Соединение не установилось за 15 секунд. Проверь, что оба устройства в одной Wi‑Fi сети, и начни заново.')}},15000)}
+    if(NET.role==='host'){if(d.type!=='answer')throw new Error('это код первого устройства, а нужен ответный со второго');await pc.setRemoteDescription(d);netWait(true,'Соединяюсь…');if(!NET.connected)netStatus(false,'Соединяюсь…');
+      setTimeout(()=>{if(!p.on&&NET.pend===p&&netStep==='host'){netWait(false);netErr('Соединение не установилось за 15 секунд. Проверь, что оба устройства в одной Wi‑Fi сети, и начни заново.')}},15000)}
     else{if(d.type!=='offer')throw new Error('это ответный код, а нужен код с первого устройства');await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());
       netStep='guest2';netView();netWait(true,'Готовлю ответный QR…');await iceDone(pc);await netShowCode(pc.localDescription);netWait(false);netStatus(false,'Покажи QR первому устройству')}}
   catch(e){scanMark('bad');netErr('Код не подошёл: '+(e.message||e)+'. Считай его ещё раз.')}
@@ -1047,35 +1080,50 @@ async function netPaste(){netErr('');try{const t=await navigator.clipboard.readT
   catch(e){$('#nManual').open=true;$('#nTheir').focus();netErr('Браузер не дал прочитать буфер обмена. Вставь код в поле ниже долгим нажатием → «Вставить».')}}
 /* сканер-«клавиатура»: печатает цифры и жмёт Enter; ловим и в поле, и без фокуса */
 let scanBuf='',scanT=0;
-const scanActive=()=>!$('#netv').hidden&&!NET.connected&&((netStep==='host'&&!$('#nRead').hidden)||netStep==='guest');
+const scanActive=()=>!$('#netv').hidden&&!!NET.pend&&!NET.pend.on&&((netStep==='host'&&!$('#nRead').hidden)||netStep==='guest');
 function scanMark(s){const b=$('#nScanBox');b.classList.remove('ok','bad','got');if(s)b.classList.add(s)}
 function scanFlush(){clearTimeout(scanT);const c=scanBuf;scanBuf='';$('#nScanIn').value='';if(c.replace(/\D/g,'').length>=60||c.length>=200)netApply(c);else if(c.length>3){scanMark('bad');netErr('Сканер прочитал не весь код. Поднеси экран ровнее и ближе.')}}
 document.addEventListener('keydown',e=>{if(!scanActive()||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&(tg.id==='nTheir'||tg.id==='nMsg'))return;
   if(e.key==='Enter'||e.key==='Tab'){if(scanBuf){e.preventDefault();scanFlush()}return}
   if(e.key.length===1){scanBuf+=e.key;e.preventDefault();scanMark('got');$('#nScanCount').textContent='Получено символов: '+scanBuf.length;clearTimeout(scanT);scanT=setTimeout(scanFlush,600)}},true);
 function netFocusScan(){if(!scanActive())return;const i=$('#nScanIn');try{i.focus({preventScroll:true})}catch(e){}}
-function netConnected(){NET.connected=true;NET.peerAway=false;NET.weak=false;NET.lastPong=performance.now();stopCam();netWait(false);netStep='ok';netStatus(true,netConnTxt());keepAwake(true);
-  clearInterval(NET.timer);NET.timer=setInterval(()=>{NET.send({t:'ping',ts:performance.now()});
-    if(!NET.grace&&!document.hidden&&!NET.peerAway&&performance.now()-NET.lastPong>7000&&!NET.weak){NET.weak=true;netStatus(true,'Слабая связь…')}},2000);netView();toast('Устройства соединены!');beep(880,.15,'triangle',.06)}
-function netLog(t,mine){const d=document.createElement('div');d.textContent=(mine?'Ты: ':'Соперник: ')+t;if(mine)d.className='mine';$('#nLog').append(d);$('#nLog').scrollTop=1e9}
-function netMsg(m){
-  if(m.t==='ping')return NET.send({t:'pong',ts:m.ts});
-  if(m.t==='pong'){NET.lastPong=performance.now();$('#netPing').textContent=Math.round(performance.now()-m.ts)+' мс';if(NET.weak&&!NET.grace){NET.weak=false;netStatus(true,netConnTxt())}return}
-  if(m.t==='away'){if(!NET.peerAway){NET.peerAway=true;toast('Соперник свернул игру. Ждём, пока вернётся')}return}
-  if(m.t==='back'){if(NET.peerAway){NET.peerAway=false;NET.lastPong=performance.now();toast('Соперник вернулся')}return}
-  if(m.t==='chat'){netLog(String(m.text).slice(0,300),false);if($('#netv').hidden)toast('Соперник: '+String(m.text).slice(0,80));return}
-  if(m.t==='open'){const g=games.find(x=>x.id===m.game);if(g&&g.net){store.set(g.net.key,g.net.val);const same=cur&&cur.id===g.id;openGame(g,true);toast(same?'Соперник начал новую партию':'Соперник открыл «'+g.name+'»')}return}
-  if(m.t==='bye'){netClose();netStep='pick';netStatus(false,'Соперник закрыл игру');netView();toast('Соперник закрыл игру, соединение разорвано');return}
-  if(m.t==='leave'){if(cur&&cur.id===m.game&&isNet(cur))toast('Соперник вышел из игры');return}
-  if(m.t==='g'&&cur&&cur.id===m.game&&isNet(cur))NET.handlers.forEach(h=>{try{h(m)}catch(e){console.error(e)}})}
+function peerOpen(p){if(p.on||p.dead)return;if(NET.pend===p)NET.pend=null;p.on=true;p.lastPong=performance.now();
+  p.seat=NET.role==='host'?NET.peers.reduce((m,x)=>Math.max(m,x.seat),0)+1:0;NET.peers.push(p);NET.peers.sort((x,y)=>x.seat-y.seat);
+  stopCam();netWait(false);netStep='ok';keepAwake(true);if(!NET.timer)NET.timer=setInterval(netTick,2000);
+  const more=NET.role==='host'&&NET.peers.length>1;netRoster();netRefresh();netView();toast(more?'Подключён игрок '+(p.seat+1):'Устройства соединены!');beep(880,.15,'triangle',.06);
+  // хост уже в игре на нескольких: новичок сразу открывает её же
+  if(more&&cur&&isNet(cur)&&isMulti(cur.id))NET.send({t:'open',game:cur.id},p.seat)}
+function netTick(){const now=performance.now(),t=JSON.stringify({t:'ping',ts:now});
+  NET.peers.forEach(p=>{if(!p.on)return;try{p.dc.send(t)}catch(e){}
+    if(!p.grace&&!document.hidden&&!p.away&&now-p.lastPong>7000&&!p.weak){p.weak=true;netRefresh()}})}
+function netLog(t,mine,who){const d=document.createElement('div');d.textContent=(mine?'Ты: ':(who||'Соперник')+': ')+t;if(mine)d.className='mine';$('#nLog').append(d);$('#nLog').scrollTop=1e9}
+function netMsg(m,p){const host=NET.role==='host',to1=o=>{try{p.dc.send(JSON.stringify(o))}catch(e){}};
+  if(m.t==='ping')return to1({t:'pong',ts:m.ts});
+  if(m.t==='pong'){p.lastPong=performance.now();if(p===NET.peers[0])$('#netPing').textContent=Math.round(performance.now()-m.ts)+' мс';if(p.weak&&!p.grace){p.weak=false;netRefresh()}return}
+  if(m.t==='away'){if(!p.away){p.away=true;netRefresh();toast(peerName(p)+' свернул игру. Ждём, пока вернётся')}return}
+  if(m.t==='back'){if(p.away){p.away=false;p.lastPong=performance.now();netRefresh();toast(peerName(p)+' вернулся')}return}
+  if(m.t==='roster'){if(host)return;NET.seats=Array.isArray(m.seats)?m.seats.map(Number):[0,1];NET.n=NET.seats.length;NET.seat=+m.you||1;netRefresh();rosterChanged();return}
+  if(m.t==='chat'){const text=String(m.text).slice(0,300),who=host?peerName(p):(m.from!=null&&NET.n>2?'Игрок '+(+m.from+1):'Соперник');
+    if(host&&NET.peers.length>1)NET.send({t:'chat',text,from:p.seat},null,p);netLog(text,false,who);if($('#netv').hidden)toast(who+': '+text.slice(0,80));return}
+  if(m.t==='busy'){toast('Эта игра на двоих: в неё играют первое и второе устройства');return}
+  // игры на двоих: хост слушает только первого подключённого
+  const first=!host||p===NET.peers.find(x=>x.on),ok=id=>first||isMulti(id);
+  if(m.t==='open'){const g=games.find(x=>x.id===m.game);if(g&&g.net){if(!ok(g.id))return to1({t:'busy'});store.set(g.net.key,g.net.val);const same=cur&&cur.id===g.id;openGame(g,p);
+    toast(same?peerName(p)+' начал новую партию':peerName(p)+' открыл «'+g.name+'»')}return}
+  if(m.t==='bye'){if(host&&NET.peers.filter(x=>x.on).length>1){peerLost(p,'closed');return}
+    netClose();netStep='pick';netStatus(false,'Соперник закрыл игру');netView();toast('Соперник закрыл игру, соединение разорвано');return}
+  if(m.t==='leave'){if(cur&&cur.id===m.game&&isNet(cur)&&ok(m.game))toast(peerName(p)+' вышел из игры');return}
+  if(m.t==='g'&&cur&&cur.id===m.game&&isNet(cur)&&ok(m.game)){m.from=host?p.seat:0;NET.handlers.forEach(h=>{try{h(m)}catch(e){console.error(e)}})}}
 const NSTEPS={host:['Покажи QR','Считай ответный QR','Готово'],guest:['Считай QR','Покажи свой QR','Готово']};
-function netView(){const c=NET.connected,s=netStep,host=NET.role==='host';
-  $('#nPick').hidden=c||s!=='pick';$('#nFlow').hidden=c||s==='pick';$('#nOk').hidden=!c;$('#nChat').hidden=!c;$('#nReset').hidden=s==='pick'&&!c;
-  if(!c&&s!=='pick'){const st=host?NSTEPS.host:NSTEPS.guest,at=host?0:(s==='guest'?0:1),bar=$('#nSteps');bar.innerHTML='';
+function netView(){const c=NET.connected,s=netStep,host=NET.role==='host',flow=s==='host'||s==='guest'||s==='guest2',adding=c&&flow;
+  $('#nPick').hidden=c||s!=='pick';$('#nFlow').hidden=!flow;$('#nOk').hidden=!c||flow;$('#nChat').hidden=!c;$('#nReset').hidden=s==='pick'&&!c;$('#nAddStop').hidden=!adding;
+  const k=NET.peers.filter(p=>p.on).length;$('#nPlayers').textContent=host?(k>1?'За столом '+(k+1)+' игрока: ты и ещё '+k+'. «Дурак» — до 6 игроков, остальные игры — на двоих (ты и игрок 2).':'Хочешь сыграть в «Дурака» втроём и больше? Подключи ещё телефоны, до 6 игроков.'):(NET.n>2?'Ты — игрок '+(NET.seat+1)+' из '+NET.n+'.':'');
+  $('#nAdd').hidden=!host||k>=5;
+  if(flow){const st=host?NSTEPS.host:NSTEPS.guest,at=host?0:(s==='guest'?0:1),bar=$('#nSteps');bar.innerHTML='';
     st.forEach((t,i)=>{const d=document.createElement('span');d.className='nstep'+(i<at?' done':i===at?' now':'');d.innerHTML='<i></i><b></b>';d.firstChild.textContent=i+1;d.lastChild.textContent=t;bar.appendChild(d)});
     $('#nShow').hidden=s==='guest';$('#nRead').hidden=s==='guest2';
     $('#nShow').style.order=host?0:1;
-    $('#nShowT').textContent=host?'1. Покажи этот QR второму устройству':'2. Покажи этот QR первому устройству';
+    $('#nShowT').textContent=host?(adding?'1. Покажи этот QR новому игроку':'1. Покажи этот QR второму устройству'):'2. Покажи этот QR первому устройству';
     $('#nShowP').textContent=host?'На втором устройстве нажми «Подключиться» и считай этот код: камерой, сканером или скопируй его.':'Поднеси экран к сканеру или камере первого устройства. Соединение установится само.';
     $('#nReadT').textContent=host?'2. Считай ответный QR со второго устройства':'1. Считай QR с первого устройства';
     $('#nReadP').textContent=host?'Поднеси экран второго устройства к сканеру — код применится сам.':'Сканером, камерой или через «Вставить код»: например, считай QR приложением камеры телефона, скопируй и вставь.';
@@ -1084,7 +1132,7 @@ function netView(){const c=NET.connected,s=netStep,host=NET.role==='host';
 function showNet(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';
   $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;document.documentElement.classList.remove('ingame');$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0);netFocusScan()}
 $('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();toMenu()};
-$('#nHost').onclick=netHost;$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;$('#nPaste').onclick=netPaste;
+$('#nHost').onclick=netHost;$('#nAdd').onclick=()=>netHost(true);$('#nAddStop').onclick=()=>{if(NET.pend){peerClose(NET.pend);NET.pend=null}stopCam();netErr('');netWait(false);netStep='ok';netView()};$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;$('#nPaste').onclick=netPaste;
 $('#nScanBox').onclick=()=>netFocusScan();
 $('#nReset').onclick=()=>{netClose();netStep='pick';netStatus(false,'Не подключено');$('#nTheir').value='';$('#nMy').value='';netErr('');netWait(false);netView()};
 $('#nCopy').onclick=async()=>{const t=$('#nMy');try{await navigator.clipboard.writeText(t.value);toast('Код скопирован')}catch(e){t.focus();t.select();try{document.execCommand('copy');toast('Код скопирован')}catch(_){toast('Выдели код и скопируй вручную')}}};
@@ -2483,97 +2531,168 @@ reg({id:'spider',name:'Паук',tag:'Карты',desc:'Пасьянс из дв
 }});
 
 /* ========== 32. Дурак ========== */
-reg({id:'durak',name:'Дурак',tag:'Карты',net:{key:'dk.mode',val:'net'},desc:'Подкидной дурак на 36 карт. Отбивайся старшей картой той же масти или козырем, подкидывай карты того же достоинства. Кто останется с картами, тот и дурак.',scoreLabel:'В / Н / П',bestLabel:'Побед',hint:'Коснись карты в руке, чтобы сходить или подкинуть · отбиваясь, коснись своей карты, а если надо, потом карты на столе · кнопки «Бито», «Беру» и «Отдать» под рукой',start(a){
-  const mode=store.get('dk.mode','ai'),net=mode==='net';let st=store.get('dk.stats',[0,0,0]),nst=store.get('dk.net',[0,0,0]);
+/* Против компьютера (вдвоём) или по сети на 2–6 телефонах. Правила: подкидной или переводной; подкидывают все или только ходивший.
+   По сети источник истины — первое устройство (хост): гости шлют ходы {act}, хост проверяет, применяет и рассылает каждому его вид {v}
+   (свои карты — только ему, у остальных — число карт). Карта — число s*20+r: r 6…14, s — масть. */
+reg({id:'durak',name:'Дурак',tag:'Карты',net:{key:'dk.mode',val:'net',multi:true},desc:'Подкидной или переводной дурак на 36 карт: против компьютера или по сети до 6 игроков. Отбивайся старшей картой той же масти или козырем, подкидывай карты того же достоинства. Кто останется с картами, тот и дурак.',scoreLabel:'В / Н / П',bestLabel:'Побед',hint:'Коснись карты в руке, чтобы сходить или подкинуть · отбиваясь, коснись своей карты, а если надо, потом карты на столе · в переводном положи карту того же достоинства, чтобы перевести · правила и режим — в меню',start(a){
+  const mode=store.get('dk.mode','ai'),net=mode==='net',host=!net||NET.role==='host';
+  let st=store.get('dk.stats',[0,0,0]),nst=store.get('dk.net',[0,0,0]);
+  const myRules={tr:!!store.get('dk.tr',false),thr:store.get('dk.thr','all')==='att'?'att':'all'};
   const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('dk.mode',m);openGame(cur)},mode===m?'on':''));
+  if(host){const r2=a.el('div','row');[[false,'Подкидной'],[true,'Переводной']].forEach(([v,l])=>a.opt(l,r2,()=>{store.set('dk.tr',v);openGame(cur)},myRules.tr===v?'on':''));
+    if(net){const r3=a.el('div','row');[['all','Подкидывают все'],['att','Только ходивший']].forEach(([v,l])=>a.opt(l,r3,()=>{store.set('dk.thr',v);openGame(cur)},myRules.thr===v?'on':''))}}
   if(net&&!a.netGate())return;
-  const me=net&&NET.role!=='host'?1:0,op=1-me,host=!net||NET.role==='host';
-  const showSt=()=>net?a.score(nst[0]+' : '+nst[2]+' · ничьих '+nst[1],'Вы : Соперник'):a.score(st.join(' / '),'В / Н / П');showSt();
+  const showSt=()=>net?a.score(nst[0]+' / '+nst[2]+' · ничьих '+nst[1],'Не дурак / дурак'):a.score(st.join(' / '),'В / Н / П');showSt();
   const status=a.el('div','status');const box=a.el('div','durak');
-  const oppEl=a.el('div','dopp',box),midEl=a.el('div','dmid',box),deckEl=a.el('div','ddeck',midEl),tableEl=a.el('div','dtable',midEl),handEl=a.el('div','dhand',box);
-  const btns=a.el('div','row');const bitoB=a.btn('Бито',btns,()=>act(me,{t:'bito'}),'on'),takeB=a.btn('Беру',btns,()=>act(me,{t:'take'}),'on'),doneB=a.btn('Отдать',btns,()=>act(me,{t:'done'}),'on');
-  let deck=null,trump=0,trumpCard=null,hands=[[],[]],table=[],att=0,taking=false,first=true,defStart=6,over=false,sel=null,busy=false,ver=0,deal0=null,note='';
-  const id=c=>c.s*20+c.r,byId=new Map();
-  function setup(order){deal0=order;const cs=order.map(([r,s])=>({r,s,up:true}));cs.forEach(c=>byId.set(id(c),c));deck=cs;trumpCard=deck[0];trump=trumpCard.s;
-    for(let k=0;k<6;k++)for(const p of [0,1])hands[p].push(deck.pop());
-    const low=p=>Math.min(...hands[p].filter(c=>c.s===trump).map(c=>c.r),99);att=low(1)<low(0)?1:0;defStart=hands[1-att].length;sortH();
-    note=low(0)===99&&low(1)===99?'':((att===me?'Ты ходишь первым':'Соперник ходит первым')+': у '+(att===me?'тебя':(net?'него':'компьютера'))+' младший козырь');render()}
-  const sortH=()=>hands.forEach(h=>h.sort((x,y)=>(x.s===trump)-(y.s===trump)||x.s-y.s||x.r-y.r));
-  const def=()=>1-att,uncov=()=>table.filter(t=>!t.d).length,ranks=()=>new Set(table.flatMap(t=>t.d?[t.a.r,t.d.r]:[t.a.r]));
-  const beats=(c,x)=>c.s===x.s?c.r>x.r:c.s===trump&&x.s!==trump;
-  const limit=()=>Math.min(first?5:6,defStart);
-  function actor(){if(over||!deck)return -1;if(taking)return att;if(uncov())return def();return att}
-  function canPlay(p,c){if(actor()!==p||p!==att||table.length>=limit())return false;if(!table.length)return true;
-    if(!taking&&uncov()>=hands[def()].length)return false;return ranks().has(c.r)}
-  function legal(p){const L=[];if(actor()!==p)return L;const H=hands[p];
-    if(p===att){H.forEach(c=>{if(canPlay(p,c))L.push({t:'play',c:id(c)})});if(taking)L.push({t:'done'});else if(table.length)L.push({t:'bito'})}
-    else{table.forEach((t,ti)=>{if(!t.d)H.forEach(c=>{if(beats(c,t.a))L.push({t:'cover',c:id(c),ti})})});L.push({t:'take'})}return L}
-  function valid(p,m){return legal(p).some(l=>l.t===m.t&&(l.c==null||l.c===m.c)&&(l.ti==null||l.ti===m.ti))}
-  function act(p,m){if(!valid(p,m))return false;if(net&&p===me)a.send({act:m});apply(p,m);return true}
-  function take(p,c){const h=hands[p],i=h.indexOf(c);if(i>=0)h.splice(i,1)}
-  function apply(p,m){sel=null;note='';ver++;
-    if(m.t==='play'){const c=byId.get(m.c);take(p,c);table.push({a:c,d:null});beep(440,.04,'triangle')}
-    else if(m.t==='cover'){const c=byId.get(m.c);take(p,c);table[m.ti].d=c;beep(520,.04,'triangle')}
-    else if(m.t==='take'){taking=true;note=(p===me?'Ты берёшь':(net?'Соперник берёт':'Компьютер берёт'));beep(300,.06)}
-    else if(m.t==='bito'){const pa=att;table=[];att=def();endBout(pa);note='Бито';beep(600,.05)}
-    else if(m.t==='done'){const d=def();table.forEach(t=>{hands[d].push(t.a);if(t.d)hands[d].push(t.d)});table=[];endBout(att);taking=false;note=(d===me?'Ты взял карты':(net?'Соперник взял карты':'Компьютер взял карты'))}
-    if(!over)checkEnd();render()}
-  function endBout(prevAtt){first=false;const a0=m=>{while(hands[m].length<6&&deck.length)hands[m].push(deck.pop())};
-    a0(prevAtt);a0(1-prevAtt);sortH();defStart=hands[def()].length}
-  function checkEnd(){if(deck.length||table.length)return;const e0=!hands[0].length,e1=!hands[1].length;if(!e0&&!e1)return;
-    over=true;const w=e0&&e1?-1:e0?0:1,res=w<0?0:w===me?1:-1;
-    const t=res===0?'Ничья':res>0?'Победа!':'Ты остался дураком';
-    if(net){nst[res>0?0:res<0?2:1]++;store.set('dk.net',nst)}else{st[res>0?0:res<0?2:1]++;store.set('dk.stats',st);if(res>0){store.set('best.durak',st[0]);a.showBest()}}
-    showSt();render();a.over(t,res>0?'Соперник остался с картами':res<0?'Карты остались у тебя':'Карты закончились у обоих')}
-  // компьютер
-  const cost=c=>c.r+(c.s===trump?20:0);
-  function aiMove(p){const L=legal(p);if(!L.length)return null;const H=hands[p];
-    if(p===att){const plays=L.filter(l=>l.t==='play').map(l=>byId.get(l.c));
-      if(!table.length){const cnt={};H.forEach(c=>{cnt[c.r]=(cnt[c.r]||0)+1});plays.sort((x,y)=>cost(x)-(cnt[x.r]>1?3:0)-(cost(y)-(cnt[y.r]>1?3:0)));return{t:'play',c:id(plays[0])}}
-      const ok=plays.filter(c=>c.s!==trump&&(c.r<=10||deck.length<6||taking)||!deck.length).sort((x,y)=>cost(x)-cost(y));
-      if(ok.length)return{t:'play',c:id(ok[0])};return L.find(l=>l.t!=='play')}
-    const ti=table.findIndex(t=>!t.d),cand=L.filter(l=>l.t==='cover'&&l.ti===ti).map(l=>byId.get(l.c)).sort((x,y)=>cost(x)-cost(y));
-    if(!cand.length)return{t:'take'};const c=cand[0];if(c.s===trump&&c.r>=12&&deck.length>8&&table.length<=2&&uncov()===1)return{t:'take'};return{t:'cover',c:id(c),ti}}
-  function aiCheck(){if(over||!deck)return;const p=actor();if(!net&&p===1&&!busy){busy=true;const v=ver;a.after(650,()=>{busy=false;if(v!==ver||over)return;const m=aiMove(1);if(m)apply(1,m)})}
-    else if(p===me)autoCheck()}
-  function autoCheck(){// если у игрока остаётся только «Бито»/«Отдать», делаем это сами
-    const L=legal(me);if(L.length===1&&(L[0].t==='bito'||L[0].t==='done')){const v=ver;a.after(900,()=>{if(v===ver&&!over)act(me,L[0])})}}
-  // отрисовка
-  function cardDom(c,parent,cls){const e=a.el('div','pcard'+(cls?' '+cls:''),parent);c.el=e;c._f=null;cardFace(c);e.dataset.id=id(c);return e}
-  // размер карт: на телефоне — от всего свободного места (в ландшафте поле слева во всю высоту, кнопки справа)
+  const lobbyEl=a.el('div','dlobby',box),oppEl=a.el('div','dopp',box),midEl=a.el('div','dmid',box),deckEl=a.el('div','ddeck',midEl),tableEl=a.el('div','dtable',midEl),handEl=a.el('div','dhand',box);
+  const btns=a.el('div','row');
+  const transB=a.btn('Перевести',btns,()=>{if(sel!=null)act({t:'trans',c:sel})},'on'),bitoB=a.btn('Бито',btns,()=>act({t:'bito'}),'on'),takeB=a.btn('Беру',btns,()=>act({t:'take'}),'on'),doneB=a.btn('Отдать',btns,()=>act({t:'done'}),'on');
+  const R=c=>c%20,Su=c=>(c/20)|0,N=36;
+  let S=null,V=null,me=0,sel=null,counted=false,lobby=null;
+  // ---- правила (работают и на полном состоянии S у хоста, и на виде V у гостя) ----
+  const nc=(X,p)=>X.cnt?X.cnt[p]:X.hands[p].length;
+  const nextA=(X,p)=>{for(let k=1;k<=X.n;k++){const q=(p+k)%X.n;if(!X.out[q])return q}return p};
+  const uncov=X=>X.table.filter(t=>t[1]==null).length;
+  const ranks=X=>new Set(X.table.flatMap(t=>t[1]==null?[R(t[0])]:[R(t[0]),R(t[1])]));
+  const beats=(X,c,x)=>Su(c)===Su(x)?R(c)>R(x):Su(c)===X.trump&&Su(x)!==X.trump;
+  const limit=X=>Math.min(X.first?5:6,X.defStart);
+  const thrower=(X,p)=>p!==X.def&&!X.out[p]&&(X.rules.thr==='all'||p===X.att);
+  function canThrow(X,p,c){if(X.over||!thrower(X,p)||X.table.length>=limit(X))return false;if(!X.table.length)return p===X.att;
+    if(!X.taking&&uncov(X)>=nc(X,X.def))return false;return ranks(X).has(R(c))}
+  function canTrans(X,c){if(!X.rules.tr||X.taking||!X.table.length||X.table.some(t=>t[1]!=null))return false;const r=R(X.table[0][0]);
+    if(R(c)!==r||X.table.some(t=>R(t[0])!==r))return false;const nd=nextA(X,X.def);return nd!==X.def&&X.table.length+1<=Math.min(6,nc(X,nd))}
+  function legal(X,p){const L=[];if(!X||X.over||X.out[p])return L;const H=X.hands[p]||[];
+    if(p===X.def){if(X.taking)return L;X.table.forEach((t,ti)=>{if(t[1]==null)H.forEach(c=>{if(beats(X,c,t[0]))L.push({t:'cover',c,ti})})});
+      H.forEach(c=>{if(canTrans(X,c))L.push({t:'trans',c})});if(uncov(X))L.push({t:'take'});return L}
+    if(!thrower(X,p))return L;H.forEach(c=>{if(canThrow(X,p,c))L.push({t:'play',c})});
+    if(X.table.length&&!X.passed[p]&&(X.taking||!uncov(X)))L.push({t:X.taking?'done':'bito'});return L}
+  const valid=(X,p,m)=>legal(X,p).some(l=>l.t===m.t&&(l.c==null||l.c===m.c)&&(l.ti==null||l.ti===m.ti));
+  // ---- партия (у хоста или против компьютера) ----
+  function deal(seatPeers,names){const n=seatPeers.length,deck=[];for(let s=0;s<4;s++)for(let r=6;r<=14;r++)deck.push(s*20+r);shuffle(deck);
+    S={n,peerOf:seatPeers,names,hands:Array.from({length:n},()=>[]),deck,tc:deck[0],trump:Su(deck[0]),table:[],att:0,def:1,taking:false,passed:Array(n).fill(false),out:Array(n).fill(false),
+      first:true,defStart:6,over:false,loser:null,abort:'',note:null,ver:1,disc:0,rules:{...myRules}};
+    for(let k=0;k<6;k++)for(let p=0;p<n;p++)S.hands[p].push(S.deck.pop());
+    let lo=99,who=0;S.hands.forEach((h,p)=>h.forEach(c=>{if(Su(c)===S.trump&&R(c)<lo){lo=R(c);who=p}}));
+    S.att=who;S.def=nextA(S,who);S.defStart=S.hands[S.def].length;S.note=lo<99?{k:'first',p:who}:null;sortH();push()}
+  const sortH=()=>S.hands.forEach(h=>h.sort((x,y)=>(Su(x)===S.trump)-(Su(y)===S.trump)||Su(x)-Su(y)||R(x)-R(y)));
+  function apply(p,m){const X=S,H=X.hands[p],rm=c=>{const i=H.indexOf(c);if(i>=0)H.splice(i,1)};X.ver++;X.note=null;
+    if(m.t==='play'){rm(m.c);X.table.push([m.c,null]);X.passed.fill(false)}
+    else if(m.t==='cover'){rm(m.c);X.table[m.ti][1]=m.c;X.passed.fill(false)}
+    else if(m.t==='trans'){rm(m.c);X.table.push([m.c,null]);X.att=p;X.def=nextA(X,p);X.defStart=X.hands[X.def].length;X.passed.fill(false);X.note={k:'trans',p,q:X.def}}
+    else if(m.t==='take'){X.taking=true;X.note={k:'take',p}}
+    else X.passed[p]=true;
+    settle();push()}
+  // бито / забрать: когда все, кто может подкинуть, отказались (или подкинуть нечего); пауза, чтобы все увидели стол
+  function settle(){const X=S;if(X.over)return;const done=[...Array(X.n).keys()].filter(q=>thrower(X,q)).every(q=>X.passed[q]||!X.hands[q].some(c=>canThrow(X,q,c)));
+    if(done&&(X.taking||(X.table.length&&!uncov(X)))){const v=X.ver;a.after(900,()=>{if(S===X&&X.ver===v&&!X.over)endBout(X.taking)})}}
+  function endBout(took){const X=S,d=X.def,a0=X.att;X.ver++;
+    if(took){X.table.forEach(t=>{X.hands[d].push(t[0]);if(t[1]!=null)X.hands[d].push(t[1])});X.note={k:'took',p:d}}else{X.note={k:'bito'};X.disc+=X.table.flat().filter(c=>c!=null).length}
+    X.table=[];X.taking=false;X.first=false;
+    const ord=[a0];for(let q=nextA(X,a0);q!==a0&&!ord.includes(q);q=nextA(X,q))if(q!==d)ord.push(q);ord.push(d);  // добор: ходивший, остальные по кругу, отбивавшийся последним
+    ord.forEach(q=>{while(X.hands[q].length<6&&X.deck.length)X.hands[q].push(X.deck.pop())});
+    if(!X.deck.length)for(let q=0;q<X.n;q++)if(!X.out[q]&&!X.hands[q].length)X.out[q]=true;
+    const left=[...Array(X.n).keys()].filter(q=>!X.out[q]);
+    if(left.length<=1){X.over=true;X.loser=left.length?left[0]:-1}
+    else{const na=took?nextA(X,d):X.out[d]?nextA(X,d):d;X.att=na;X.def=nextA(X,na);X.defStart=X.hands[X.def].length}
+    X.passed.fill(false);sortH();push()}
+  function viewFor(p){const X=S;return{n:X.n,me:p,names:X.names,hands:X.hands.map((h,q)=>q===p?h.slice():[]),cnt:X.hands.map(h=>h.length),deckN:X.deck.length,tc:X.tc,trump:X.trump,
+    table:X.table.map(t=>t.slice()),att:X.att,def:X.def,taking:X.taking,passed:X.passed.slice(),out:X.out.slice(),first:X.first,defStart:X.defStart,over:X.over,loser:X.loser,abort:X.abort,note:X.note,rules:X.rules,ver:X.ver}}
+  function push(){lobby=null;if(net)for(let q=1;q<S.n;q++)a.send({v:viewFor(q)},S.peerOf[q]);V=viewFor(me);render();aiCheck()}
+  // компьютер (место 1)
+  function aiMove(p){const X=S,L=legal(X,p);if(!L.length)return null;const H=X.hands[p],cost=c=>R(c)+(Su(c)===X.trump?20:0);
+    if(p===X.def){if(!uncov(X))return null;const tr=L.find(l=>l.t==='trans'&&Su(l.c)!==X.trump&&R(l.c)<=11);if(tr)return tr;
+      const ti=X.table.findIndex(t=>t[1]==null),cand=L.filter(l=>l.t==='cover'&&l.ti===ti).sort((x,y)=>cost(x.c)-cost(y.c));
+      if(!cand.length)return{t:'take'};const c=cand[0].c;if(Su(c)===X.trump&&R(c)>=12&&X.deck.length>8&&X.table.length<=2&&uncov(X)===1)return{t:'take'};return cand[0]}
+    if(uncov(X)&&!X.taking)return null;const plays=L.filter(l=>l.t==='play').map(l=>l.c);
+    if(!X.table.length){const cn={};H.forEach(c=>{cn[R(c)]=(cn[R(c)]||0)+1});plays.sort((x,y)=>cost(x)-(cn[R(x)]>1?3:0)-(cost(y)-(cn[R(y)]>1?3:0)));return{t:'play',c:plays[0]}}
+    const ok=plays.filter(c=>Su(c)!==X.trump&&(R(c)<=10||X.deck.length<6||X.taking)||!X.deck.length).sort((x,y)=>cost(x)-cost(y));
+    if(ok.length)return{t:'play',c:ok[0]};return L.find(l=>l.t==='bito'||l.t==='done')||null}
+  function aiCheck(){if(net||!S||S.over)return;const v=S.ver;a.after(650,()=>{if(S.ver!==v||S.over)return;const m=aiMove(1);if(m)apply(1,m)})}
+  // ---- ход игрока ----
+  function act(m){if(!V)return;if(!valid(V,me,m)){beep(160,.06);return}sel=null;if(host)apply(me,m);else{a.send({act:m});render()}}
+  // ---- лобби (по сети) ----
+  function seated(){return net?NET.seats.slice(0,6):[0,1]}
+  function lobbyView(){const seats=seated();return{seats,rules:myRules}}
+  function hostLobby(){if(!host||!net)return;if(S&&!S.over&&!S.abort)return;lobby=lobbyView();a.send({lobby});render()}
+  function startNet(){const seats=seated();if(seats.length<2)return toast('Нужно хотя бы два игрока');deal(seats,seats.map(s=>'Игрок '+(s+1)))}
+  // ---- отрисовка ----
+  function cardDom(c,parent,cls){const o={r:R(c),s:Su(c),up:true},e=a.el('div','pcard'+(cls?' '+cls:''),parent);o.el=e;cardFace(o);e.dataset.id=c;return e}
   function cardW(){if(devMode!=='phone'){const W=box.clientWidth||stage.clientWidth,av=innerHeight-box.getBoundingClientRect().top-190;return[W,Math.max(34,Math.min(78,W/7.2,(av-40)/4.4))]}
     const top=$('#stagewrap').getBoundingClientRect().top,land=innerWidth>innerHeight&&innerHeight<=520;
-    const W=land?innerWidth-58-Math.min(190,innerWidth*.3)-30:stage.clientWidth,avH=innerHeight-top-(land?12:status.offsetHeight+btns.offsetHeight+40);
+    const W=land?innerWidth-58-Math.min(190,innerWidth*.3)-30:stage.clientWidth,avH=innerHeight-top-(land?12:status.offsetHeight+btns.offsetHeight+40)-(V&&V.n>2?20:0);
     return[W,Math.max(34,Math.min(96,W/(land?5.5:4.8),(avH-38)/4.35))]}
-  function render(){const [W,cw]=cardW();box.style.setProperty('--cw',cw+'px');box.style.width=devMode==='phone'?Math.round(Math.min(W,cw*9))+'px':'';
-    oppEl.innerHTML='';const on=hands[op].length,ostep=on>1?Math.min(cw*.55,(W*.7-cw)/(on-1)):0;
-    for(let k=0;k<on;k++){const e=a.el('div','pcard down sm',oppEl);if(k)e.style.marginLeft=(ostep-cw*.7)+'px'}
-    a.el('span','dcount',oppEl,on?String(on):'');
-    deckEl.innerHTML='';if(deck){if(deck.length>1)a.el('div','pcard down',deckEl);if(deck.length&&trumpCard){const t=cardDom(trumpCard,deckEl,'trump');t.style.zIndex=0}
-      a.el('div','dinfo',deckEl,(deck.length?'Колода: '+deck.length:'Колода пуста')+'\nкозырь '+SU[trump]);}
-    tableEl.innerHTML='';const myL=legal(me),coverT=new Set(sel?myL.filter(l=>l.t==='cover'&&l.c===id(sel)).map(l=>l.ti):[]);
-    table.forEach((t,ti)=>{const pr=a.el('div','dpair',tableEl);const ae=cardDom(t.a,pr);ae.dataset.t=ti;if(coverT.has(ti))ae.classList.add('tgt');if(t.d)cardDom(t.d,pr,'cov')});
-    if(!table.length)a.el('div','dempty',tableEl,deck?'Стол пуст':'Ждём раздачу…');
-    handEl.innerHTML='';const H=hands[me],n=H.length,step=n>1?Math.min(cw+6,(W-cw-8)/(n-1)):0,can=new Set(myL.filter(l=>l.c!=null).map(l=>l.c));
-    H.forEach((c,k)=>{const e=cardDom(c,handEl,can.has(id(c))?'ok':'');if(k)e.style.marginLeft=(step-cw)+'px';if(sel===c)e.classList.add('sel')});
-    const ac=actor();bitoB.hidden=!myL.some(l=>l.t==='bito');takeB.hidden=!myL.some(l=>l.t==='take');doneB.hidden=!myL.some(l=>l.t==='done');
-    if(!over){let s;if(!deck)s='Ждём раздачу от соперника…';else if(ac===me)s=me===att?(taking?'Подкинь ещё или нажми «Отдать»':table.length?'Подкинь карту или нажми «Бито»':'Твой ход: выбери карту'):(sel?'Коснись карты на столе, которую бьёшь':'Отбивайся или нажми «Беру»');
-      else s=net?'Ход соперника':'Компьютер думает…';status.textContent=(note?note+' · ':'')+s}
-    aiCheck()}
-  a.on(box,'click',e=>{if(over||actor()!==me)return;const ce=e.target.closest('.pcard');if(!ce)return;
-    if(ce.parentNode===handEl){const c=byId.get(+ce.dataset.id);if(!c)return;
-      if(me===att){if(!act(me,{t:'play',c:id(c)}))shake(ce);return}
-      const opts=legal(me).filter(l=>l.t==='cover'&&l.c===id(c));if(!opts.length){shake(ce);return}
-      if(opts.length===1&&uncov()===1){act(me,opts[0]);return}if(opts.length===1&&sel===c){act(me,opts[0]);return}sel=sel===c?null:c;beep(600,.02);render();return}
-    if(ce.dataset.t!=null&&sel){const ti=+ce.dataset.t;if(!act(me,{t:'cover',c:id(sel),ti}))shake(ce)}});
-  a.net(m=>{if(m.deal&&!host&&!deck&&Array.isArray(m.deal)&&m.deal.length===36){setup(m.deal);return}
-    if(m.need&&host&&deal0&&ver===0){a.send({deal:deal0});return}
-    if(m.act&&deck&&!over&&typeof m.act==='object'){const x={t:String(m.act.t)};if(m.act.c!=null)x.c=+m.act.c;if(m.act.ti!=null)x.ti=+m.act.ti;if(valid(op,x))apply(op,x)}});
-  cur.dbg=()=>({me,att,actor:actor(),over,deck:deck?deck.length:-1,hands:hands.map(h=>h.map(id).join()),table:table.map(t=>id(t.a)+(t.d?'/'+id(t.d):'')).join(),sel:sel?id(sel):null,legal:legal(me)});
+  const nm=q=>q===me?'Ты':V.names[q];
+  function noteTxt(n){if(!n||!V)return'';const my=n.p===me;
+    if(n.k==='first')return my?'Ты ходишь первым: у тебя младший козырь':nm(n.p)+' ходит первым: младший козырь';
+    if(n.k==='take')return my?'Ты берёшь':nm(n.p)+' берёт';if(n.k==='took')return my?'Ты взял карты':nm(n.p)+' взял карты';
+    if(n.k==='trans')return(my?'Ты переводишь на ':nm(n.p)+' переводит на ')+(n.q===me?'тебя':nm(n.q));return n.k==='bito'?'Бито':''}
+  function render(){const inLobby=!V||(!!lobby&&(!V||V.over||V.abort));
+    lobbyEl.hidden=!inLobby;oppEl.hidden=midEl.hidden=handEl.hidden=inLobby;
+    if(inLobby){bitoB.hidden=takeB.hidden=doneB.hidden=transB.hidden=true;renderLobby();return}
+    const [W,cw]=cardW();box.style.setProperty('--cw',cw+'px');box.style.width=devMode==='phone'?Math.round(Math.min(W,cw*9))+'px':'';
+    const X=V;oppEl.innerHTML='';oppEl.classList.toggle('many',X.n>2);
+    if(X.n===2){const op=1-me,on=X.cnt[op],ostep=on>1?Math.min(cw*.55,(W*.7-cw)/(on-1)):0;
+      for(let k=0;k<on;k++){const e=a.el('div','pcard down sm',oppEl);if(k)e.style.marginLeft=(ostep-cw*.7)+'px'}a.el('span','dcount',oppEl,on?String(on):'')}
+    else for(let k=1;k<X.n;k++){const q=(me+k)%X.n,d=a.el('div','dpl'+(q===X.att?' att':'')+(q===X.def?' def':'')+(X.out[q]?' out':''),oppEl);
+      a.el('b','',d,X.names[q]);a.el('span','',d,X.out[q]?'вышел':'🂠 '+X.cnt[q]);
+      a.el('small','',d,X.out[q]?'':q===X.def?(X.taking?'берёт':'отбивается'):q===X.att&&!X.table.length?'ходит':X.passed[q]&&X.table.length?'пас':'')}
+    deckEl.innerHTML='';if(X.deckN>1)a.el('div','pcard down',deckEl);if(X.deckN){const t=cardDom(X.tc,deckEl,'trump');t.style.zIndex=0}
+    a.el('div','dinfo',deckEl,(X.deckN?'Колода: '+X.deckN:'Колода пуста')+'\nкозырь '+SU[X.trump]);
+    tableEl.innerHTML='';const myL=legal(X,me),coverT=new Set(sel!=null?myL.filter(l=>l.t==='cover'&&l.c===sel).map(l=>l.ti):[]);
+    X.table.forEach((t,ti)=>{const pr=a.el('div','dpair',tableEl);const ae=cardDom(t[0],pr);ae.dataset.t=ti;if(coverT.has(ti))ae.classList.add('tgt');if(t[1]!=null)cardDom(t[1],pr,'cov')});
+    if(!X.table.length)a.el('div','dempty',tableEl,'Стол пуст');
+    handEl.innerHTML='';const H=X.hands[me],n=H.length,step=n>1?Math.min(cw+6,(W-cw-8)/(n-1)):0,can=new Set(myL.filter(l=>l.c!=null).map(l=>l.c));
+    H.forEach((c,k)=>{const e=cardDom(c,handEl,can.has(c)?'ok':'');if(k)e.style.marginLeft=(step-cw)+'px';if(sel===c)e.classList.add('sel')});
+    bitoB.hidden=!myL.some(l=>l.t==='bito');takeB.hidden=!myL.some(l=>l.t==='take');doneB.hidden=!myL.some(l=>l.t==='done');transB.hidden=!(sel!=null&&myL.some(l=>l.t==='trans'&&l.c===sel));
+    if(X.abort){status.textContent=X.abort;return}
+    if(X.over){status.textContent=X.loser===-1?'Ничья: карты закончились у всех':X.loser===me?'Ты остался дураком':nm(X.loser)+' остаётся дураком';finish();return}
+    const nt=noteTxt(X.note);let s;
+    if(X.out[me])s='Ты вышел из игры — ждём конца партии';
+    else if(X.def===me)s=X.taking?'Ты берёшь — ждём, пока подкинут':uncov(X)?(sel!=null?'Коснись карты на столе, которую бьёшь':'Отбивайся'+(myL.some(l=>l.t==='trans')?', переводи':'')+' или нажми «Беру»'):'Ты отбился — ждём «Бито»';
+    else if(myL.some(l=>l.t==='play'))s=!X.table.length?'Твой ход: выбери карту':X.taking?'Подкинь ещё или нажми «Отдать»':'Подкинь карту или нажми «Бито»';
+    else if(myL.length)s=X.taking?'Нажми «Отдать»':'Нажми «Бито»';
+    else s=!net?'Компьютер думает…':X.n===2?'Ход соперника':X.att===me?'Ждём, пока отобьётся '+nm(X.def):'Ходит '+nm(X.att)+', отбивается '+nm(X.def);
+    status.textContent=(nt?nt+' · ':'')+s}
+  function renderLobby(){lobbyEl.innerHTML='';box.style.width='';const L=lobby;
+    if(!L){a.el('p','',lobbyEl,net?'Ждём первое устройство…':'Раздаю…');status.textContent='';return}
+    const me0=net?NET.seat:0,list=a.el('div','dpls',lobbyEl);L.seats.forEach(s=>{const d=a.el('div','dpl'+(s===me0?' att':''),list);a.el('b','',d,s===me0?'Ты':'Игрок '+(s+1));a.el('small','',d,s===0?'раздаёт':'игрок '+(s+1))});
+    a.el('p','dlrules',lobbyEl,(L.rules.tr?'Переводной':'Подкидной')+' · '+(L.rules.thr==='all'?'подкидывают все':'подкидывает только ходивший'));
+    if(host){const b=a.btn('Раздать карты',a.el('div','row',lobbyEl),startNet,'on');b.disabled=L.seats.length<2;
+      status.textContent=L.seats.length<2?'Подключи ещё телефоны: «Игра по сети» → «＋ Подключить ещё игрока»':'За столом '+L.seats.length+' · правила — в меню ⋯ · раздай, когда все готовы';
+      if(NET.seats.length>6)a.el('p','dlrules',lobbyEl,'Играют первые 6 подключённых')}
+    else status.textContent=L.seats.includes(NET.seat)?'Ждём, пока игрок 1 раздаст карты':'Идёт партия — ты сыграешь в следующей'}
+  function finish(){if(counted)return;counted=true;if(net&&host)durakAuto=NET.seats.join();const res=V.loser===-1?0:V.loser===me?-1:1;
+    if(net){nst[res>0?0:res<0?2:1]++;store.set('dk.net',nst)}else{st[res>0?0:res<0?2:1]++;store.set('dk.stats',st);if(res>0){store.set('best.durak',st[0]);a.showBest()}}
+    showSt();a.over(res===0?'Ничья':res>0?'Победа!':'Ты остался дураком',V.loser===-1?'Карты закончились у всех':res<0?'Карты остались у тебя':V.n===2?'Соперник остался с картами':nm(V.loser)+' остался дураком')}
+  a.on(box,'click',e=>{if(!V||V.over||V.abort||lobby)return;const ce=e.target.closest('.pcard');if(!ce||ce.dataset.id==null)return;const c=+ce.dataset.id;
+    if(ce.parentNode===handEl){if(V.def!==me){if(V.hands[me].includes(c)&&valid(V,me,{t:'play',c}))act({t:'play',c});else shake(ce);return}
+      const L=legal(V,me).filter(l=>l.c===c),cov=L.filter(l=>l.t==='cover'),tr=L.find(l=>l.t==='trans');
+      if(!L.length){shake(ce);return}if(tr&&!cov.length){act(tr);return}
+      if(cov.length===1&&!tr&&(uncov(V)===1||sel===c)){act(cov[0]);return}sel=sel===c?null:c;beep(600,.02);render();return}
+    if(ce.dataset.t!=null&&sel!=null){const ti=+ce.dataset.t;if(valid(V,me,{t:'cover',c:sel,ti}))act({t:'cover',c:sel,ti});else shake(ce)}});
+  // ---- сеть ----
+  a.net(m=>{
+    if(host){
+      if(m.roster){if(S&&!S.over&&!S.abort){const gone=S.peerOf.findIndex(s=>s&&!NET.seats.includes(s));
+          if(gone>0){S.abort=S.names[gone]+' отключился — партия прервана';S.over=true;S.ver++;push();a.over('Партия прервана',S.names[gone]+' отключился');return}
+          NET.seats.filter(s=>!S.peerOf.includes(s)).forEach(s=>a.send({wait:1},s))}else hostLobby();return}
+      if(m.need){if(S&&S.peerOf.includes(m.from)&&!S.abort)a.send({v:viewFor(S.peerOf.indexOf(m.from))},m.from);else a.send({lobby:lobby||lobbyView()},m.from);return}
+      if(m.act&&S&&!S.over&&typeof m.act==='object'){const p=S.peerOf.indexOf(m.from);if(p<1)return;const x={t:String(m.act.t)};if(m.act.c!=null)x.c=+m.act.c;if(m.act.ti!=null)x.ti=+m.act.ti;
+        if(valid(S,p,x))apply(p,x);else a.send({v:viewFor(p)},m.from)}return}
+    if(m.v&&typeof m.v==='object'){const nv=m.v;if(V&&V.ver>nv.ver&&!nv.over)return;const newGame=!V||V.over||V.abort||nv.ver<V.ver;V=nv;me=nv.me;lobby=null;if(newGame)counted=false;
+      if(sel!=null&&!V.hands[me].includes(sel))sel=null;render();if(V.abort&&!counted){counted=true;a.over('Партия прервана',V.abort)}return}
+    if(m.lobby){lobby={seats:(m.lobby.seats||[]).map(Number),rules:{tr:!!(m.lobby.rules&&m.lobby.rules.tr),thr:m.lobby.rules&&m.lobby.rules.thr==='att'?'att':'all'}};render();return}
+    if(m.wait){lobby={seats:NET.seats.filter(s=>s!==NET.seat),rules:{tr:false,thr:'all'}};V=null;render()}});
+  cur.dbg=()=>({me,actor:V&&legal(V,me).length?me:-1,n:V?V.n:0,lobby:!V||!!lobby,over:!!(V&&(V.over||V.abort)),loser:V?V.loser:null,att:V?V.att:-1,def:V?V.def:-1,
+    hand:V?V.hands[me].join():'',cnt:V?V.cnt.join():'',table:V?V.table.map(t=>t.join('/')).join():'',deck:V?V.deckN:-1,sel,legal:V?legal(V,me):[],
+    total:S?S.hands.flat().length+S.deck.length+S.table.flat().filter(c=>c!=null).length+S.disc:null,rules:V?V.rules:null});
   a.on(window,'resize',()=>render());
-  const order=[];for(let s=0;s<4;s++)for(let r=6;r<=14;r++)order.push([r,s]);
-  if(host){shuffle(order);setup(order);if(net)a.after(120,()=>a.send({deal:deal0}))}else{render();a.after(400,()=>{if(!deck)a.send({need:1})})}
+  if(!net)deal([0,1],['Ты','Компьютер']);
+  else if(host){lobby=lobbyView();render();a.send({lobby});
+    if(durakAuto===NET.seats.join()&&NET.seats.length>1)a.after(300,()=>{if(lobby)startNet()})}  // «Ещё раз» с теми же игроками — раздаём сразу
+  else{render();a.after(300,()=>{if(!V)a.send({need:1})})}
 }});
+let durakAuto='';
 
 /* ========== 33. Точки и квадраты ========== */
 reg({id:'dots',name:'Точки и квадраты',tag:'Настольные',net:{key:'db.mode',val:'net'},desc:'По очереди соединяйте соседние точки. Кто замкнул квадрат, забирает его и ходит ещё раз. Больше квадратов — победа. Вдвоём на одном экране или по сети.',scoreLabel:'Голубые : Розовые',bestLabel:'Побед',hint:'Коснись между двумя соседними точками, чтобы провести линию · замкнул квадрат — ходи ещё раз · по сети создатель игры играет голубыми и ходит первым',start(a){

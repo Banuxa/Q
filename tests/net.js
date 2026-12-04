@@ -92,14 +92,17 @@ await A.tap('#back');await A.tap('.ph-app:has-text("Аэрохоккей")');awa
 await wait(6000);console.log('Hockey scores A:',await A.textContent('#score'),'| B:',await B.textContent('#score'));
 /* Durak */
 await A.tap('#back');await A.tap('.ph-app:has-text("Дурак")');await A.tap('#more');await A.tap('#mopts .btn:has-text("По сети")');await wait(800);
-{const da=await A.evaluate(()=>cur.dbg()),db=await B.evaluate(()=>cur.dbg());console.log('Durak on B:',await gname(B),'| same deal:',da.hands.join('|')===db.hands.join('|')&&da.deck===db.deck&&da.att===db.att,'| deck',da.deck);
- let k=0;for(;k<600;k++){let acted=false;for(const p of [A,B]){const s=await p.evaluate(()=>cur.dbg());if(s.over||s.actor!==s.me||!s.legal.length)continue;
+await A.tap('.dlobby .btn:has-text("Раздать")');await wait(800);
+{const da=await A.evaluate(()=>cur.dbg()),db=await B.evaluate(()=>cur.dbg());console.log('Durak on B:',await gname(B),'| dealt to both:',!da.lobby&&!db.lobby&&da.n===2&&db.n===2&&da.me!==db.me,'| same table:',da.deck===db.deck&&da.att===db.att&&JSON.stringify(da.cnt)===JSON.stringify(db.cnt),'| deck',da.deck);
+ let k=0;for(;k<600;k++){let acted=false;for(const p of [A,B]){const s=await p.evaluate(()=>cur.dbg());if(s.over||!s.legal.length)continue;
    const l=s.legal[Math.floor(Math.random()*s.legal.length)];acted=true;
-   if(l.t==='play'||l.t==='cover'){await p.tap(`.dhand .pcard[data-id="${l.c}"]`,{position:{x:8,y:24}});await wait(60);const s2=await p.evaluate(()=>cur.dbg());if(l.t==='cover'&&s2.sel===l.c)await p.tap(`.dtable .pcard[data-t="${l.ti}"]`,{position:{x:8,y:10}})}
-   else await p.tap('.row .btn:has-text("'+({bito:'Бито',take:'Беру',done:'Отдать'})[l.t]+'")');await wait(120)}
+   if(l.c!=null){await p.tap(`.dhand .pcard[data-id="${l.c}"]`,{position:{x:6,y:20}}).catch(()=>{});await wait(60);const s2=await p.evaluate(()=>cur.dbg());
+     if(l.t==='cover'&&s2.sel===l.c)await p.tap(`.dtable .pcard[data-t="${l.ti}"]`,{position:{x:6,y:8}}).catch(()=>{});
+     if(l.t==='trans'&&s2.sel===l.c)await p.tap('.row .btn:has-text("Перевести")').catch(()=>{})}
+   else await p.tap('.row .btn:has-text("'+({bito:'Бито',take:'Беру',done:'Отдать'})[l.t]+'")').catch(()=>{});await wait(120)}
   if((await A.evaluate(()=>cur.dbg().over))&&(await B.evaluate(()=>cur.dbg().over)))break;if(!acted)await wait(300)}
  const ta=await A.textContent('#ovt'),tb=await B.textContent('#ovt'),sa=await A.evaluate(()=>cur.dbg()),sb=await B.evaluate(()=>cur.dbg());
- console.log('Durak finished after',k,'rounds: A',ta,'| B',tb,'| states identical:',sa.hands.join('|')===sb.hands.join('|')&&sa.table===sb.table,'| consistent:',(ta==='Ничья'&&tb==='Ничья')||(ta==='Победа!'&&tb==='Ты остался дураком')||(tb==='Победа!'&&ta==='Ты остался дураком'));}
+ console.log('Durak finished after',k,'rounds: A',ta,'| B',tb,'| same loser:',sa.loser===sb.loser,'| cards:',sa.total,'| consistent:',(ta==='Ничья'&&tb==='Ничья')||(ta==='Победа!'&&tb==='Ты остался дураком')||(tb==='Победа!'&&ta==='Ты остался дураком'));}
 /* Dots and boxes */
 await A.tap('#ovm');await A.tap('.ph-app:has-text("Точки и квадраты")');await A.tap('#more');await A.tap('#mopts .btn:has-text("По сети")');await wait(400);console.log('Dots on B:',await gname(B));
 {const tapE=async p=>{const bb=await (await p.$('#stage canvas')).boundingBox();const q=await p.evaluate(()=>{const d=cur.dbg(),e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await wait(120)};
