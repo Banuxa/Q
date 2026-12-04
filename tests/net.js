@@ -117,8 +117,10 @@ await A.tap('#ovm');await A.tap('.ph-app:has-text("Танчики")');await A.ta
  if(!moved||a1.shots[1]<1||a1.shots[0]<1||!sync||b1.map!==a1.map)errs.push('tanks: сетевая игра не работает')}
 /* Bomber */
 await A.tap('#back');await A.tap('.ph-app:has-text("Бомбер")');await A.tap('#more');await A.tap('#mopts .btn:has-text("По сети")');await wait(1200);console.log('Bomber on B:',await gname(B));
-{const a0=await A.evaluate(()=>cur.dbg()),b0=await B.evaluate(()=>cur.dbg());await B.keyboard.down('Space');await wait(100);await B.keyboard.up('Space');await wait(300);
+{const a0=await A.evaluate(()=>cur.dbg()),b0=await B.evaluate(()=>cur.dbg());// гость ставит бомбу касанием кнопки справа (по сети: джойстик слева, кнопка справа)
+ {const r=await B.evaluate(()=>{const q=document.querySelector('#stage canvas').getBoundingClientRect();return{x:q.right-q.width*.05,y:q.top+q.height*.64}});await B.touchscreen.tap(r.x,r.y)}await wait(300);
  const a1=await A.evaluate(()=>cur.dbg()),b1=await B.evaluate(()=>cur.dbg());
+ if(process.env.SHOT)await B.screenshot({path:process.env.SHOT});
  console.log('Bomber: same map at start:',a0.map===b0.map,'| bombs on host',a1.BM,'on guest',b1.BM);await wait(2600);
  const a2=await A.evaluate(()=>cur.dbg()),b2=await B.evaluate(()=>cur.dbg());
  console.log('Bomber after blast: host map',a2.map===a0.map?'same':'changed','| maps synced:',a2.map===b2.map,'| players alive A/B:',a2.P.map(q=>q[2]).join(),b2.P.map(q=>q[2]).join());

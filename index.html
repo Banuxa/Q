@@ -279,6 +279,7 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .pcard.shake{animation:pcsh .3s}
 @keyframes pcsh{25%{translate:-5px 0}75%{translate:5px 0}}
 .durak{display:grid;gap:10px;width:min(100%,660px);justify-items:center}
+#stage.land>.durak~.status,#stage.land>.status:has(~.durak){max-width:190px;font-size:14px}
 .durak .pcard{position:relative;flex:0 0 auto;transition:transform .15s,box-shadow .15s}
 .dopp,.dhand{display:flex;align-items:flex-end;justify-content:center;width:100%;min-height:calc(var(--cw)*1.45)}
 .dopp{min-height:calc(var(--cw)*1)}
@@ -1468,8 +1469,8 @@ reg({id:'c4',name:'Четыре в ряд',tag:'Против компьютер�
   const showSt=()=>net?a.score(ns[0]+' : '+ns[2]+' · ничьих '+ns[1],'Вы : Соперник'):a.score(st.join(' / '),'В / Н / П');showSt();
   const status=a.el('div','status',null,net?(me===1?'Твой ход (розовые)':'Ход соперника · ты играешь жёлтыми'):'Твой ход (розовые)');const g=a.el('div','c4');
   const b=Array.from({length:RW},()=>Array(CL).fill(0));let busy=false,done=false;const cells=[];
-  for(let r=0;r<RW;r++){cells.push([]);for(let c=0;c<CL;c++){const e=a.el('button','',g);e.type='button';e.dataset.c=c;e.setAttribute('aria-label','Столбец '+(c+1));e.onclick=()=>human(c);e.onmouseenter=()=>{g.className='c4 hov-'+c};cells[r].push(e)}}
-  g.onmouseleave=()=>{g.className='c4'};
+  for(let r=0;r<RW;r++){cells.push([]);for(let c=0;c<CL;c++){const e=a.el('button','',g);e.type='button';e.dataset.c=c;e.setAttribute('aria-label','Столбец '+(c+1));e.onclick=()=>human(c);e.onmouseenter=()=>{hov(c)};cells[r].push(e)}}
+  const hov=c=>{for(let i=0;i<7;i++)g.classList.toggle('hov-'+i,i===c)};g.onmouseleave=()=>hov(-1);
   const drop=(bd,c,p)=>{for(let r=RW-1;r>=0;r--)if(!bd[r][c]){bd[r][c]=p;return r}return -1};
   const lineAt=(bd,p)=>{const D=[[0,1],[1,0],[1,1],[1,-1]];for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(bd[r][c]===p)for(const [dr,dc] of D){const L=[];for(let k=0;k<4;k++){const R=r+dr*k,K=c+dc*k;if(R<0||R>=RW||K<0||K>=CL||bd[R][K]!==p)break;L.push([R,K])}if(L.length===4)return L}return null};
   const valid=bd=>[...Array(CL).keys()].filter(c=>!bd[0][c]);
@@ -2539,7 +2540,12 @@ reg({id:'durak',name:'Дурак',tag:'Карты',net:{key:'dk.mode',val:'net'}
     const L=legal(me);if(L.length===1&&(L[0].t==='bito'||L[0].t==='done')){const v=ver;a.after(900,()=>{if(v===ver&&!over)act(me,L[0])})}}
   // отрисовка
   function cardDom(c,parent,cls){const e=a.el('div','pcard'+(cls?' '+cls:''),parent);c.el=e;c._f=null;cardFace(c);e.dataset.id=id(c);return e}
-  function render(){const W=box.clientWidth||stage.clientWidth,av=innerHeight-box.getBoundingClientRect().top-(devMode==='monitor'?190:70),cw=Math.max(34,Math.min(78,W/7.2,(av-40)/4.4));box.style.setProperty('--cw',cw+'px');
+  // размер карт: на телефоне — от всего свободного места (в ландшафте поле слева во всю высоту, кнопки справа)
+  function cardW(){if(devMode!=='phone'){const W=box.clientWidth||stage.clientWidth,av=innerHeight-box.getBoundingClientRect().top-190;return[W,Math.max(34,Math.min(78,W/7.2,(av-40)/4.4))]}
+    const top=$('#stagewrap').getBoundingClientRect().top,land=innerWidth>innerHeight&&innerHeight<=520;
+    const W=land?innerWidth-58-Math.min(190,innerWidth*.3)-30:stage.clientWidth,avH=innerHeight-top-(land?12:status.offsetHeight+btns.offsetHeight+40);
+    return[W,Math.max(34,Math.min(96,W/(land?5.5:4.8),(avH-38)/4.35))]}
+  function render(){const [W,cw]=cardW();box.style.setProperty('--cw',cw+'px');box.style.width=devMode==='phone'?Math.round(Math.min(W,cw*9))+'px':'';
     oppEl.innerHTML='';const on=hands[op].length,ostep=on>1?Math.min(cw*.55,(W*.7-cw)/(on-1)):0;
     for(let k=0;k<on;k++){const e=a.el('div','pcard down sm',oppEl);if(k)e.style.marginLeft=(ostep-cw*.7)+'px'}
     a.el('span','dcount',oppEl,on?String(on):'');
@@ -2611,10 +2617,13 @@ reg({id:'dots',name:'Точки и квадраты',tag:'Настольные',
 /* ========== Двое на одном экране: джойстики по краям поля ========== */
 function twinPads(a,c,W,H,PW,label){
   const S={L:{dx:0,dy:0,fire:false,tap:0,knob:null},R:{dx:0,dy:0,fire:false,tap:0,knob:null}},ptr=new Map();
-  const SR=Math.min(PW*.4,50),BR=Math.min(PW*.36,40),cx=s=>s==='L'?PW/2:W-PW/2,cen=s=>({x:cx(s),y:H*.3}),btn=s=>({x:cx(s),y:H*.76});
+  const SR=Math.min(PW*.4,50),BR=Math.min(PW*.36,40),cx=s=>s==='L'?PW/2:W-PW/2,
+    // по сети (S.only) у игрока джойстик слева, кнопка справа — удобно двумя руками
+    cen=s=>S.only?{x:PW/2,y:H*.55}:{x:cx(s),y:H*.3},btn=s=>S.only?{x:W-PW/2,y:H*.64}:{x:cx(s),y:H*.76};
   function upd(id,q){const p=ptr.get(id);if(!p||p.k!=='stick')return;const st=S[p.s],o=cen(p.s);let dx=q.x-o.x,dy=q.y-o.y;const d=Math.hypot(dx,dy);
     if(d<6){st.dx=st.dy=0}else{const m=Math.min(1,d/SR);st.dx=dx/d*m;st.dy=dy/d*m}st.knob={x:o.x+st.dx*SR,y:o.y+st.dy*SR}}
-  a.on(c,'pointerdown',e=>{const q=a.pos(e,c,W,H),s=q.x<PW?'L':q.x>W-PW?'R':null;if(!s||(S.only&&S.only!==s))return;const k=q.y<H*.54?'stick':'btn';
+  a.on(c,'pointerdown',e=>{const q=a.pos(e,c,W,H),side=q.x<PW?'L':q.x>W-PW?'R':null;if(!side)return;
+    const s=S.only||side,k=S.only?(side==='L'?'stick':'btn'):q.y<H*.54?'stick':'btn';
     ptr.set(e.pointerId,{s,k});try{c.setPointerCapture(e.pointerId)}catch(_){}if(k==='btn'){S[s].fire=true;S[s].tap++}else upd(e.pointerId,q)});
   a.on(c,'pointermove',e=>{if(ptr.has(e.pointerId))upd(e.pointerId,a.pos(e,c,W,H))});
   const up=e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);const st=S[p.s];
@@ -2682,7 +2691,7 @@ reg({id:'tanks',name:'Танчики',tag:'Вдвоём',net:{key:'tk.mode',val:
     x.fillStyle=C.amber;B.forEach(b=>{x.beginPath();x.arc(b.x,b.y,2.6,0,7);x.fill()});x.restore();
     pads.draw(x,net?['L']:['L','R'],{L:net?COL[me]:COL[0],R:COL[1]});
     x.fillStyle=C.fg;x.font='22px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='top';
-    if(net){x.fillText(sc[me]+' : '+sc[1-me],W-PW/2,H*.4);x.font='12px Rubik,Ubuntu,sans-serif';x.fillStyle=COL[me];x.fillText('ты — '+(me?'розовый':'голубой'),W-PW/2,H*.4+30)}
+    if(net){x.fillText(sc[me]+' : '+sc[1-me],W-PW/2,H*.12);x.font='12px Rubik,Ubuntu,sans-serif';x.fillStyle=COL[me];x.fillText('ты — '+(me?'розовый':'голубой'),W-PW/2,H*.12+26)}
     else{x.fillStyle=COL[0];x.fillText(sc[0],PW/2,H*.5);x.fillStyle=COL[1];x.fillText(sc[1],W-PW/2,H*.5)}
     if(!map)banner(x,W,H,'Подключение…','Ждём поле от соперника');
     if(hold&&!dead)banner(x,W,H,'Пауза','Соперник свернул игру, ждём его')});
@@ -2756,7 +2765,7 @@ reg({id:'bomber',name:'Бомбер',tag:'Вдвоём',net:{key:'bm.mode',val:'
     P.forEach((p,i)=>{if(!p.alive)return;const X=p.x*TS,Y=p.y*TS;x.fillStyle=COL[i];x.beginPath();x.arc(X,Y,TS*.36,0,7);x.fill();x.fillStyle='#0c0e22';const ex=[[4,0],[0,4],[-4,0],[0,-4]][p.dir];x.beginPath();x.arc(X+ex[0]-3,Y+ex[1]-2,2.2,0,7);x.arc(X+ex[0]+3,Y+ex[1]-2,2.2,0,7);x.fill()});
     x.restore();pads.draw(x,net?['L']:['L','R'],{L:net?COL[me]:COL[0],R:COL[1]});
     x.font='22px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='top';
-    if(net){x.fillStyle=C.fg;x.fillText(sc[me]+' : '+sc[1-me],W-PW/2,H*.4);x.font='12px Rubik,Ubuntu,sans-serif';x.fillStyle=COL[me];x.fillText('ты — '+(me?'розовый':'голубой'),W-PW/2,H*.4+30)}
+    if(net){x.fillStyle=C.fg;x.fillText(sc[me]+' : '+sc[1-me],W-PW/2,H*.12);x.font='12px Rubik,Ubuntu,sans-serif';x.fillStyle=COL[me];x.fillText('ты — '+(me?'розовый':'голубой'),W-PW/2,H*.12+26)}
     else{x.fillStyle=COL[0];x.fillText(sc[0],PW/2,H*.5);x.fillStyle=COL[1];x.fillText(sc[1],W-PW/2,H*.5)}
     if(!map)banner(x,W,H,'Подключение…','Ждём поле от соперника');else if(msg&&!dead)banner(x,W,H,msg,'Счёт '+lbl());
     if(hold&&!dead)banner(x,W,H,'Пауза','Соперник свернул игру, ждём его')});
