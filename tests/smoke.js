@@ -43,8 +43,8 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
  if(name==='Бомбер'){if(await p.isVisible('#ov'))await p.tap('#ovr');await holdKey('Space',60);await p.waitForTimeout(100);const d1=await dbg();await p.waitForTimeout(2600);const d2=await dbg();
    console.log('  bomber: bombs',d1.BM,'-> after 2.7s',d2.BM,'| P1 alive',d2.P[0][2],'| map changed',d1.map!==d2.map);if(d1.BM!==1||d2.BM!==0)errs.push('bomber: бомба не взорвалась')}
  if(name==='Пинбол'){if(await p.isVisible('#ov'))await p.tap('#ovr');await p.waitForTimeout(200);await hold('#stage canvas',700);await p.waitForTimeout(120);const d=await dbg();console.log('  pinball after launch: ball',JSON.stringify(d.ball));if(d.ball.lane&&d.ball.y>450)errs.push('pinball: шарик не запустился')}
- if(name==='Тир'){if(await p.isVisible('#ov'))await p.tap('#ovr');const bb=await cbb();let s0=await dbg();
-   for(let k=0;k<8;k++){const d=await dbg();const t=d.T.find(t=>t.x>30&&t.x<d.W-30&&t.kind!=='bad');if(!t){await p.waitForTimeout(200);continue}await p.touchscreen.tap(bb.x+(t.x+t.vx*.03)*bb.width/d.W,bb.y+t.y*bb.height/d.H);await p.waitForTimeout(60)}
+ if(name==='Тир'){if(await p.isVisible('#ov'))await p.tap('#ovr');await p.waitForTimeout(300);let s0=await dbg();
+   for(let k=0;k<8;k++){const d=await dbg();const t=d.T.find(t=>t.x>30&&t.x<d.W-30&&t.kind!=='bad');if(!t){await p.waitForTimeout(200);continue}const bb=await cbb();await p.touchscreen.tap(bb.x+(t.x+t.vx*.03)*bb.width/d.W,bb.y+t.y*bb.height/d.H);await p.waitForTimeout(60)}
    const d=await dbg();console.log('  shoot: score',d.score,'ammo',d.ammo);if(!d.score)errs.push('shoot: ни одного попадания')}
  if(name==='Три полосы'){if(await p.isVisible('#ov'))await p.tap('#ovr');await p.tap('.tpad button >> nth=0');await p.waitForTimeout(300);const d1=await dbg();await p.waitForTimeout(1500);const d2=await dbg();
    console.log('  lanes: lane',d1.lane,'dist',d1.dist,'->',d2.dist,'over',d2.over);if(d1.lane!==0||d2.dist<=d1.dist&&!d2.over)errs.push('lanes: управление не работает')}

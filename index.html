@@ -118,19 +118,48 @@ button{touch-action:manipulation}
 [data-mode=phone] #view .bar .ic,[data-mode=phone] #netv .bar .ic{display:block}
 [data-mode=phone] #view .bar .tx,[data-mode=phone] #netv .bar .tx{display:none}
 [data-mode=phone] #view .bar .btn,[data-mode=phone] #netv .bar .btn{min-width:46px;min-height:46px;padding:0 11px;display:grid;place-items:center}
-[data-mode=phone] #view .bar{gap:6px;margin-bottom:10px;flex-wrap:wrap}
-[data-mode=phone] #view .bar h2{flex:1 1 calc(100% - 60px);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-[data-mode=phone] #view .stats{flex:1 1 150px;min-width:0;margin-left:0;justify-content:flex-start;align-items:center;min-height:46px}
+/* меню «⋯»: на мониторе кнопки стоят в ряд, на телефоне свёрнуты в выпадающее меню */
+.bmenu{display:contents}.bmenu .mhead,.bmenu .mhint,#more,#afs{display:none}
+[data-mode=phone] #more{display:grid}
+[data-mode=phone] #view .bar{gap:6px;margin-bottom:6px;flex-wrap:nowrap;position:relative;z-index:20}
+[data-mode=phone] #view .bar h2{display:none}
+[data-mode=phone] #view .stats{flex:1 1 auto;min-width:0;margin-left:0;justify-content:center;align-items:center;min-height:46px;gap:2px 14px;font-size:15px}
+[data-mode=phone] #view .bmenu{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:40;flex-direction:column;align-items:stretch;gap:6px;
+ width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 70px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+[data-mode=phone] #view .bar.open .bmenu{display:flex}
+[data-mode=phone] #view .bar.open #more{background:var(--panel2);border-color:var(--amber)}
+[data-mode=phone] #view .bmenu .btn{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:0 14px}
+[data-mode=phone] #view .bmenu .btn .tx{display:inline}
+[data-mode=phone] #view .bmenu .btn[hidden]{display:none}
+[data-mode=phone] #view .bmenu #afs .tx::before{content:'☐ '}[data-mode=phone] #view .bmenu #afs.on .tx::before{content:'☑ '}
+[data-mode=phone] #view .bmenu .mhead{display:flex;flex-direction:column;gap:2px;padding:2px 4px 6px}
+[data-mode=phone] #view .bmenu .mhead b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--amber)}
+[data-mode=phone] #view .bmenu .mhead span{font-family:var(--mono);font-size:14px;color:var(--dim)}
+[data-mode=phone] #view .bmenu .mhint{display:block;margin:6px 4px 0;color:var(--dim);font-size:14px;line-height:1.4}
+[data-mode=phone] #view .bmenu .mhint:empty{display:none}
+[data-mode=phone] #view .stats .bst{display:none}
+@media (min-width:400px){[data-mode=phone] #view .stats .bst{display:inline}}
 [data-mode=phone] #view .bar .js-exit,[data-mode=phone] #netv .bar .js-exit{display:none}
+[data-mode=phone] #netv .bar{gap:6px;margin-bottom:10px;flex-wrap:wrap}
+html.ingame[data-mode=phone] .ctab{width:calc(100vw - 14px)}
+html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}
 @media (orientation:landscape) and (max-height:520px){
  [data-mode=phone] .wrap{padding-block:6px 8px}
- [data-mode=phone] #view .bar{flex-wrap:nowrap;margin-bottom:6px}
- [data-mode=phone] #view .bar h2{flex:0 1 auto}
- [data-mode=phone] #view .stats{flex:1 1 auto;justify-content:flex-end;margin-right:6px}
- [data-mode=phone] .board{--cs:calc((100vh - 76px)/8)}
- [data-mode=phone] .sea{--bs:calc((100vh - 120px)/10)}
- [data-mode=phone] .g2048{width:calc(100vh - 90px)}
- [data-mode=phone] .mines{--mres:80px}
+ html.ingame[data-mode=phone] .wrap{padding-block:4px}
+ /* ландшафт: панель — узкая колонка слева, поле занимает остальное */
+ [data-mode=phone] #view:not([hidden]){display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:8px;align-items:start}
+ [data-mode=phone] #view .bar{flex-direction:column;align-items:stretch;margin:0;grid-row:1 / span 2;position:sticky;top:4px}
+ [data-mode=phone] #view .stats{flex-direction:column;font-size:12px;min-height:0;gap:6px;text-align:center;padding:4px 0}
+ [data-mode=phone] #view .stats>span{display:flex!important;flex-direction:column;overflow:hidden}
+ [data-mode=phone] #view .stats>span{max-width:50px}
+ [data-mode=phone] #view .stats>span>span,[data-mode=phone] #view .stats b{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ [data-mode=phone] #view .stats b{font-size:14px}
+ [data-mode=phone] #view .bmenu{left:calc(100% + 6px);right:auto;top:0;max-height:calc(100vh - 16px)}
+ [data-mode=phone] .board{--cs:calc((100vh - 40px)/8)}
+ [data-mode=phone] .sea{--bs:calc((100vh - 84px)/10)}
+ [data-mode=phone] .g2048{width:calc(100vh - 50px)}
+ [data-mode=phone] .mines{--mres:44px}
+ html.ingame[data-mode=phone] .ctab{width:calc(100vw - 80px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
 }
 #stage.land{display:grid;grid-template-columns:auto auto;grid-auto-flow:row dense;align-content:start;justify-content:center;justify-items:center;align-items:center;column-gap:18px;row-gap:8px}
 #stage.land>*{grid-column:2;max-width:40vw}
@@ -205,9 +234,10 @@ button{touch-action:manipulation}
 .sudoku div.bad{color:var(--pink)}
 .pad{display:grid;grid-template-columns:repeat(5,64px);gap:8px}
 .pad button{height:56px;padding:0;font-size:22px}
+#stage.land>.pad{grid-template-columns:repeat(5,minmax(44px,1fr));width:100%}
 /* flood */
-.flood{display:flex;gap:8px}
-.flood button{width:58px;height:58px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.flood{display:flex;gap:8px;max-width:100%}
+.flood button{width:58px;height:58px;flex:0 1 58px;min-width:44px;border-radius:8px;border:2px solid transparent;cursor:pointer}
 .flood button:hover{border-color:#fff}
 /* boards: checkers, chess */
 .board{--cs:min(68px,calc((100vw - 48px)/8),calc((100vh - 290px)/8));display:grid;grid-template-columns:repeat(8,var(--cs));border:4px solid #3a3f86;border-radius:6px;overflow:hidden}
@@ -577,11 +607,17 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
         <span class="bst"><span id="blabel">Рекорд</span> <b id="best">—</b></span>
       </div>
       <button class="btn" id="netInd" type="button" hidden>● По сети</button>
-      <button class="btn" id="mode" type="button">Режим</button>
-      <button class="btn" id="fs" type="button">На весь экран</button>
-      <button class="btn" id="snd" type="button">Звук: вкл</button>
-      <button class="btn" id="again" type="button">Заново</button>
-      <button class="btn exitbtn js-exit" type="button">✕ Закрыть</button>
+      <button class="btn" id="more" type="button" aria-expanded="false">Меню</button>
+      <div class="bmenu" id="bmenu">
+        <div class="mhead"><b id="mname"></b><span id="mbest"></span></div>
+        <button class="btn" id="again" type="button">Заново</button>
+        <button class="btn" id="mode" type="button">Режим</button>
+        <button class="btn" id="fs" type="button">На весь экран</button>
+        <button class="btn" id="snd" type="button">Звук: вкл</button>
+        <button class="btn" id="afs" type="button">Весь экран при запуске</button>
+        <button class="btn exitbtn js-exit" type="button">✕ Закрыть</button>
+        <p class="mhint" id="mhint"></p>
+      </div>
     </div>
     <div id="stagewrap">
       <div id="stage"></div>
@@ -765,7 +801,7 @@ function makeApi(g){
     pos(e,c,w,h){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height}},
     swipe(el,fn){let sx=0,sy=0,on=false;a.on(el,'pointerdown',e=>{sx=e.clientX;sy=e.clientY;on=true});a.on(el,'pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;fn(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'))})},
     score(v,label){$('#score').textContent=v;if(label!=null)$('#slabel').textContent=label},
-    showBest(key){$('#best').textContent=fmtBest(g,store.get('best.'+(key||g.id),null))},
+    showBest(key){$('#best').textContent=fmtBest(g,store.get('best.'+(key||g.id),null));$('#mbest').textContent=$('#blabel').textContent+': '+$('#best').textContent},
     best(v,key){const k='best.'+(key||g.id),b=store.get(k,null);const better=b==null||(g.lower?v<b:v>b);if(better)store.set(k,v);a.showBest(key);return better},
     over(t,s){ov.hidden=false;$('#ovt').textContent=t;$('#ovs').textContent=s||'';$('#ovr').focus()},
     finish(t,s,v,key){const nb=v!=null&&a.best(v,key);a.over(t,s+(nb?' · новый рекорд!':''));if(nb)beep(880,.25,'triangle',.08)},
@@ -782,7 +818,8 @@ function openGame(g,remote){
   const netNow=isNet(g)&&NET.connected;if(netGameOpen&&!(netNow&&netGameOpen===g.id))NET.send({t:'leave',game:netGameOpen});netGameOpen=null;
   closeGame();cur=g;
   $('#menu').hidden=true;$('#desk').hidden=true;$('#netv').hidden=true;$('#view').hidden=false;ov.hidden=true;pushRecent(g.id);if(window.__ready){closeStart();renderTaskApps();phShow(false)}
-  $('#gname').textContent=g.name;$('#hint').textContent=g.hint;
+  $('#gname').textContent=$('#mname').textContent=g.name;$('#hint').textContent=$('#mhint').textContent=g.hint||'';menuOpen(false);document.documentElement.classList.add('ingame');
+  if(devMode==='phone'&&autoFs&&(!navigator.userActivation||navigator.userActivation.isActive))goFull();
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
   stage.innerHTML='';
   api=makeApi(g);api.showBest();g.start(api);fitStage();setTimeout(fitSoon,150);
@@ -796,7 +833,9 @@ function fitStage(){
   stage.classList.remove('land');const kids=[...stage.children];kids.forEach(k=>{k.classList.remove('main');k.style.zoom='';k.style.gridRow=''});
   stage.querySelectorAll('canvas.cv').forEach(c=>{if(c.dataset.w0!==undefined){c.style.width=c.dataset.w0;c.style.minWidth=c.dataset.m0;delete c.dataset.w0}});
   if(!cur||$('#view').hidden||!kids.length)return;
-  let main=null,ba=0;kids.forEach(k=>{const r=k.getBoundingClientRect(),s=r.width*r.height;if(s>ba){ba=s;main=k}});
+  // поле — самый крупный элемент, но не ряд кнопок, строка статуса или экранные кнопки
+  const ctl=k=>k.matches('.row,.status,.tpad'),cand=kids.some(k=>!ctl(k))?kids.filter(k=>!ctl(k)):kids;
+  let main=null,ba=0;cand.forEach(k=>{const r=k.getBoundingClientRect(),s=r.width*r.height;if(s>ba){ba=s;main=k}});
   if(!main||main.classList.contains('ctab')||main.classList.contains('nofit'))return;
   const isCv=main.tagName==='CANVAS',setW=w=>{main.dataset.w0=main.style.width;main.dataset.m0=main.style.minWidth;main.style.minWidth='0';main.style.width=Math.floor(w)+'px'};
   const land=devMode==='phone'&&innerWidth>innerHeight&&innerHeight<=520;
@@ -808,14 +847,17 @@ function fitStage(){
     const r=main.getBoundingClientRect(),z=Math.min(1,H/r.height,Wd/r.width);if(z<.98)main.style.zoom=z.toFixed(3);return}
   // монитор и портрет: если окно не помещается по высоте, уменьшаем поле
   const lim=devMode==='monitor'?innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||60)-24:innerHeight-8;
-  const over=(devMode==='monitor'?$('#view'):stage).getBoundingClientRect().bottom-lim;if(over<=2)return;
+  const over=(devMode==='monitor'?$('#view'):stage).getBoundingClientRect().bottom-lim;
+  // телефон, портрет: если под полем осталось место, растягиваем canvas на свободную высоту
+  if(over<-12&&isCv&&devMode==='phone'){const r=main.getBoundingClientRect(),cw=stage.clientWidth,t=Math.min(cw,r.width*(r.height-over-4)/r.height);if(t>r.width+4)setW(t);return}
+  if(over<=2)return;
   const r=main.getBoundingClientRect(),k=Math.max(.6,(r.height-over)/r.height);
   if(isCv)setW(r.width*k);else if(!main.querySelector('canvas'))main.style.zoom=k.toFixed(3)}
 let fitQ=0;const fitSoon=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitStage()})};
 new MutationObserver(fitSoon).observe(stage,{childList:true});
 addEventListener('resize',fitSoon);
 function closeGame(){if(api)api.cleanup();api=null}
-function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';$('#view').hidden=true;$('#netv').hidden=true;goHome()}
+function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';$('#view').hidden=true;document.documentElement.classList.remove('ingame');menuOpen(false);$('#netv').hidden=true;goHome()}
 function goHome(){if(!window.__ready)return;if(devMode==='monitor'){phShow(false);$('#menu').hidden=true;$('#desk').hidden=false;renderDesk();drawWall()}else{$('#desk').hidden=true;$('#menu').hidden=true;phShow(true);renderPhone();drawWall()}}
 function renderMenu(){
   const tags=['Все',...new Set(games.map(g=>g.tag))];
@@ -835,10 +877,20 @@ function renderMenu(){
 
 const ICB={back:'<path d="M15 5l-7 7 7 7"/>',mode:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',fs:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  snd1:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',snd0:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
- again:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',exit:'<path d="M6 6l12 12M18 6L6 18"/>'};
+ again:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',exit:'<path d="M6 6l12 12M18 6L6 18"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',auto:'<path d="M4 9V4h5M20 15v5h-5"/><path d="M14 4h6v6M10 20H4v-6"/>'};
 function setBtn(b,ic,txt){b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICB[ic]+'</svg><span class="tx"></span>';b.querySelector('.tx').textContent=txt;b.title=txt.replace(/^[←✕] /,'');b.setAttribute('aria-label',b.title)}
 setBtn($('#again'),'again','Заново');document.querySelectorAll('#view .js-exit,#netv .js-exit').forEach(b=>setBtn(b,'exit','✕ Закрыть'));
 $('#back').onclick=toMenu;$('#ovm').onclick=toMenu;
+// меню «⋯» на телефоне: всё, кроме «назад» и счёта, свёрнуто, чтобы поле было крупнее
+const barEl=$('#view .bar'),moreBtn=$('#more');setBtn(moreBtn,'more','Меню');
+const menuOpen=o=>{barEl.classList.toggle('open',o);moreBtn.setAttribute('aria-expanded',o?'true':'false')};
+moreBtn.onclick=e=>{e.stopPropagation();menuOpen(!barEl.classList.contains('open'));moreBtn.blur()};
+$('#bmenu').addEventListener('click',e=>{if(e.target.closest('.btn'))setTimeout(()=>menuOpen(false),120)});
+document.addEventListener('pointerdown',e=>{if(barEl.classList.contains('open')&&!e.target.closest('#view .bar'))menuOpen(false)},true);
+let autoFs=store.get('autofs',true);const afsBtn=$('#afs');const afsLabel=()=>{setBtn(afsBtn,'auto','Весь экран при запуске');afsBtn.classList.toggle('on',autoFs)};afsLabel();
+afsBtn.onclick=()=>{autoFs=!autoFs;store.set('autofs',autoFs);afsLabel();if(autoFs&&!document.fullscreenElement)goFull()};
+function goFull(){try{const el=document.documentElement;if(document.fullscreenElement||!document.fullscreenEnabled||!el.requestFullscreen)return;const p=el.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 $('#again').onclick=()=>cur&&openGame(cur);$('#ovr').onclick=()=>cur&&openGame(cur);
 const sndBtn=$('#snd');const sndLabel=()=>setBtn(sndBtn,sound?'snd1':'snd0','Звук: '+(sound?'вкл':'выкл'));sndLabel();
 sndBtn.onclick=()=>{sound=!sound;store.set('sound',sound);sndLabel();sndBtn.blur()};
@@ -850,7 +902,7 @@ document.addEventListener('fullscreenchange',fsLabel);
 // ?mode=phone|monitor в адресе — режим только для этого открытия (так аркаду показывает screen.html)
 const urlMode=(()=>{try{const m=new URLSearchParams(location.search).get('mode');return m==='phone'||m==='monitor'?m:null}catch(e){return null}})();
 let devMode=urlMode||store.get('mode',Math.min(screen.width,screen.height)<700?'phone':'monitor');
-function applyMode(){document.documentElement.dataset.mode=devMode;fsBtn.hidden=devMode==='monitor'||!document.fullscreenEnabled;
+function applyMode(){document.documentElement.dataset.mode=devMode;fsBtn.hidden=afsBtn.hidden=devMode==='monitor'||!document.fullscreenEnabled;
   if(devMode==='monitor'&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
   setBtn($('#mode'),'mode',devMode==='phone'?'Режим: телефон':'Режим: монитор');
   document.querySelectorAll('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===devMode));
@@ -1008,7 +1060,7 @@ function netView(){const c=NET.connected,s=netStep,host=NET.role==='host';
     $('#nScan').hidden=!camPossible();scanMark('');$('#nScanCount').textContent=''}
   const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ngame';b.innerHTML=icoSvg(g.id,'sm')+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)})}
 function showNet(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';
-  $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0);netFocusScan()}
+  $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;document.documentElement.classList.remove('ingame');$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0);netFocusScan()}
 $('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();toMenu()};
 $('#nHost').onclick=netHost;$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;$('#nPaste').onclick=netPaste;
 $('#nScanBox').onclick=()=>netFocusScan();
@@ -2691,56 +2743,129 @@ reg({id:'bomber',name:'Бомбер',tag:'Вдвоём',net:{key:'bm.mode',val:'
 }});
 
 /* ========== 36. Пинбол ========== */
-reg({id:'pinball',name:'Пинбол',tag:'Аркада',desc:'Стол с бамперами и флипперами. Не дай шарику упасть между флипперами, зажги три верхние дорожки ради множителя. Три шарика на игру.',hint:'Касайся левой или правой половины экрана — сработает флиппер с той же стороны (можно обоими сразу) · запуск: держи палец и отпусти · клавиатура: ← → или Z /, пробел — запуск',start(a){
-  const W=300,H=520,BR=7,{c,x}=a.canvas(W,H,170);
-  const segs=[],add=(x1,y1,x2,y2,k)=>segs.push({x1,y1,x2,y2,k:k||0});
-  add(12,540,12,110);const N=16;let px=12,py=110;for(let i=1;i<=N;i++){const t=Math.PI+Math.PI*i/N,nx=150+138*Math.cos(t),ny=110+100*Math.sin(t);add(px,py,nx,ny);px=nx;py=ny}
-  add(288,110,288,520);add(266,520,266,150);add(266,508,288,508);
-  add(12,400,92,452);add(266,400,188,452);
-  add(42,330,70,392,330);add(238,330,210,392,330);add(42,330,42,390);add(238,330,238,390);
-  add(110,60,110,86);add(150,60,150,86);add(190,60,190,86);
-  const bumpers=[{x:100,y:185,r:18,h:0},{x:200,y:185,r:18,h:0},{x:150,y:255,r:18,h:0}];
-  const lanes=[90,130,170,210].map(x=>({x,on:false}));
-  const FL=[{px:92,py:452,s:1,th:.5,w:0,up:false},{px:188,py:452,s:-1,th:.5,w:0,up:false}],FLEN=44,FR=6,REST=.5,UP=-.45;
-  let ball,balls=3,score=0,mult=1,charge=0,charging=false,over=false;
-  const newBall=()=>{ball={x:277,y:500,vx:0,vy:0,lane:true}};newBall();
-  const dirOf=f=>f.s>0?[Math.cos(f.th),Math.sin(f.th)]:[-Math.cos(f.th),Math.sin(f.th)];
-  const ptr=new Map();
-  const press=()=>{FL[0].up=[...ptr.values()].includes('L')||a.down.has('ArrowLeft')||a.down.has('KeyZ');FL[1].up=[...ptr.values()].includes('R')||a.down.has('ArrowRight')||a.down.has('Slash')||a.down.has('KeyM')};
-  a.on(c,'pointerdown',e=>{if(over)return;const q=a.pos(e,c,W,H);ptr.set(e.pointerId,q.x<W/2?'L':'R');try{c.setPointerCapture(e.pointerId)}catch(_){}if(ball.lane)charging=true});
-  const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(charging&&!ptr.size)launch()};
-  a.on(c,'pointerup',up);a.on(c,'pointercancel',up);
-  a.key(code=>{if((code==='Space'||code==='ArrowDown')&&ball.lane)charging=true});
-  a.on(window,'keyup',e=>{if((e.code==='Space'||e.code==='ArrowDown')&&charging)launch()});
-  function launch(){if(!ball.lane||!charging){charging=false;return}charging=false;ball.vy=-(680+charge*480);ball.lane=false;charge=0;beep(500,.08,'triangle')}
+reg({id:'pinball',name:'Пинбол',tag:'Аркада',desc:'Стол с бамперами, рогатками, мишенями, вертушкой и ловушкой. Сбей мишени слева — ловушка запустит мультибол; зажги три верхние дорожки — растёт множитель. Три шарика на игру.',
+ hint:'Касание слева от середины — левый флиппер, справа — правый (можно обоими) · запуск: держи палец и отпусти · флипперы переключают огни верхних дорожек · сбей 3 мишени слева и попади в ловушку — мультибол · зажги 3 мишени справа — лишний шарик · клавиатура: ← → или Z /, пробел — запуск',start(a){
+  const W=320,H=560,BR=6,{c,x}=a.canvas(W,H,120);
+  const segs=[],add=(x1,y1,x2,y2,o)=>{const s=Object.assign({x1,y1,x2,y2,k:0,h:0},o);segs.push(s);return s};
+  // стены: левая, верхняя дуга, правая, дорожка запуска
+  add(14,600,14,130);{let px=14,py=130;for(let i=1;i<=22;i++){const t=Math.PI+Math.PI*i/22,nx=160+146*Math.cos(t),ny=130+112*Math.sin(t);add(px,py,nx,ny);px=nx;py=ny}}
+  add(306,130,306,600);add(284,600,284,172);add(284,548,306,548);
+  // направляющие к флипперам и рогатки
+  add(14,420,98,488);add(284,420,200,488);
+  [[38,1],[260,-1]].forEach(([sx,s])=>{const bx=sx+38*s;add(sx,360,bx,446,{k:300,sling:1});add(sx,360,sx,420);add(sx,420,bx,446)});
+  // верхние дорожки
+  [104,140,176,212].forEach(v=>add(v,58,v,94));
+  const lanes=[122,158,194].map(v=>({x:v,on:false}));
+  const bumpers=[{x:112,y:170,r:17,h:0},{x:190,y:170,r:17,h:0},{x:151,y:226,r:17,h:0}];
+  const SA={x:46,y:200};
+  const drops=[252,276,300].map(y=>{const d={y,down:false};d.s=add(22,y,22,y+18,{onHit:v=>{if(d.down||v<60)return;d.down=true;d.s.off=true;addScore(200);beep(700,.06,'square');checkDrops()}});return d});
+  const stands=[244,270,296].map(y=>{const d={y,on:false};d.s=add(276,y,276,y+18,{onHit:v=>{if(v<60)return;d.s.h=.2;addScore(150);beep(840,.05,'triangle');if(!d.on){d.on=true;checkStands()}}});return d});
+  const SPY=122,SP1=236,SP2=278;let spinA=0,spinV=0;
+  const FL=[{px:98,py:488,s:1,th:.5,w:0,up:false},{px:200,py:488,s:-1,th:.5,w:0,up:false}],FLEN=42,FR=6,REST=.5,UP=-.5;
+  let act=[],left=3,score=0,mult=1,charge=0,charging=false,over=false,saveT=0,mbLit=false,extraGiven=false,msg=null,still=0;
+  const say=(t,s)=>{msg={t,s:s||'',time:2.2}};
+  const laneBall=auto=>({x:295,y:542,vx:0,vy:0,lane:true,auto:auto||0,fresh:!auto,hold:0,cool:0});
+  const newBall=()=>{act=[laneBall()];mult=1;charge=0;charging=false};newBall();
   function addScore(v){score+=v*mult;a.score(score)}
-  function collideSeg(s){const dx=s.x2-s.x1,dy=s.y2-s.y1,L2=dx*dx+dy*dy;let t=((ball.x-s.x1)*dx+(ball.y-s.y1)*dy)/L2;t=clamp(t,0,1);
-    const cx=s.x1+dx*t,cy=s.y1+dy*t;let nx=ball.x-cx,ny=ball.y-cy;const d=Math.hypot(nx,ny);if(d>=BR||d===0)return;nx/=d;ny/=d;ball.x=cx+nx*BR;ball.y=cy+ny*BR;
-    const vn=ball.vx*nx+ball.vy*ny;if(vn<0){ball.vx-=1.45*vn*nx;ball.vy-=1.45*vn*ny;if(s.k){ball.vx+=nx*s.k;ball.vy+=ny*s.k;addScore(10);beep(520,.04)}}}
-  function collideFlip(f){const [ux,uy]=dirOf(f),ex=f.px+ux*FLEN,ey=f.py+uy*FLEN,dx=ex-f.px,dy=ey-f.py;let t=((ball.x-f.px)*dx+(ball.y-f.py)*dy)/(FLEN*FLEN);t=clamp(t,0,1);
-    const cx=f.px+dx*t,cy=f.py+dy*t,rad=FR-t*2.5;let nx=ball.x-cx,ny=ball.y-cy;const d=Math.hypot(nx,ny);if(d>=BR+rad||d===0)return;nx/=d;ny/=d;ball.x=cx+nx*(BR+rad);ball.y=cy+ny*(BR+rad);
+  function checkDrops(){if(!drops.every(d=>d.down))return;addScore(1000);mbLit=true;say('Ловушка открыта!','попади в неё — мультибол');beep(990,.2,'triangle');
+    a.after(1200,()=>drops.forEach(d=>{d.down=false;d.s.off=false}))}
+  function checkStands(){if(!stands.every(d=>d.on))return;stands.forEach(d=>{d.on=false});if(!extraGiven){extraGiven=true;left++;say('Лишний шарик!')}else{addScore(2500);say('Бонус 2500')}beep(1040,.25,'triangle')}
+  const dirOf=f=>f.s>0?[Math.cos(f.th),Math.sin(f.th)]:[-Math.cos(f.th),Math.sin(f.th)];
+  // управление: касание левее или правее середины стола (по всей ширине окна игры)
+  const ptr=new Map(),wrap=$('#stagewrap');
+  const press=()=>{const v=[...ptr.values()];const l=v.includes('L')||a.down.has('ArrowLeft')||a.down.has('KeyZ'),r=v.includes('R')||a.down.has('ArrowRight')||a.down.has('Slash')||a.down.has('KeyM');
+    // флипперы переключают горящие дорожки наверху
+    if(l&&!FL[0].up&&lanes.some(o=>o.on)){const f=lanes[0].on;lanes.forEach((o,i)=>{o.on=i<2?lanes[i+1].on:f})}
+    if(r&&!FL[1].up&&lanes.some(o=>o.on)){const f=lanes[2].on;for(let i=2;i>0;i--)lanes[i].on=lanes[i-1].on;lanes[0].on=f}
+    FL[0].up=l;FL[1].up=r};
+  const inLane=()=>act.find(b=>b.lane&&!b.auto);
+  a.on(wrap,'pointerdown',e=>{if(over||e.target.closest('#ov'))return;const r=c.getBoundingClientRect();ptr.set(e.pointerId,e.clientX<r.left+r.width*(W/2-11)/W?'L':'R');if(inLane())charging=true});
+  const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(charging&&!ptr.size)launch()};
+  a.on(window,'pointerup',up);a.on(window,'pointercancel',up);
+  a.key(code=>{if((code==='Space'||code==='ArrowDown'||code==='Enter')&&inLane())charging=true});
+  a.on(window,'keyup',e=>{if((e.code==='Space'||e.code==='ArrowDown'||e.code==='Enter')&&charging)launch()});
+  function shoot(b,k){b.vy=-(860+k*440);b.vx=0;b.lane=false;b.auto=0;if(b.fresh){saveT=8;b.fresh=false}beep(500,.08,'triangle')}
+  function launch(){const b=inLane();charging=false;if(b)shoot(b,charge);charge=0}
+  function hitSeg(b,s){if(s.off)return;const dx=s.x2-s.x1,dy=s.y2-s.y1,L2=dx*dx+dy*dy,t=clamp(((b.x-s.x1)*dx+(b.y-s.y1)*dy)/L2,0,1);
+    const cx=s.x1+dx*t,cy=s.y1+dy*t;let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny);if(d>=BR||d===0)return;nx/=d;ny/=d;b.x=cx+nx*BR;b.y=cy+ny*BR;
+    const vn=b.vx*nx+b.vy*ny;if(vn>=0)return;b.vx-=1.5*vn*nx;b.vy-=1.5*vn*ny;
+    if(s.k&&vn<-50){b.vx+=nx*s.k;b.vy+=ny*s.k;s.h=.12;addScore(10);beep(520,.04)}
+    if(s.onHit)s.onHit(-vn)}
+  function hitFlip(b,f){const [ux,uy]=dirOf(f),dx=ux*FLEN,dy=uy*FLEN,t=clamp(((b.x-f.px)*dx+(b.y-f.py)*dy)/(FLEN*FLEN),0,1);
+    const cx=f.px+dx*t,cy=f.py+dy*t,rad=FR-t*2.5;let nx=b.x-cx,ny=b.y-cy;const d=Math.hypot(nx,ny);if(d>=BR+rad||d===0)return;nx/=d;ny/=d;b.x=cx+nx*(BR+rad);b.y=cy+ny*(BR+rad);
     const u=t*FLEN,dvx=f.s>0?-Math.sin(f.th):Math.sin(f.th),dvy=Math.cos(f.th),vcx=u*f.w*dvx,vcy=u*f.w*dvy;
-    const rvx=ball.vx-vcx,rvy=ball.vy-vcy,vn=rvx*nx+rvy*ny;if(vn<0){ball.vx=vcx+rvx-1.3*vn*nx;ball.vy=vcy+rvy-1.3*vn*ny}}
-  function physics(h){FL.forEach(f=>{const tg=f.up?UP:REST,o=f.th,sp=f.up?20:12;f.th+=clamp(tg-f.th,-sp*h,sp*h);f.w=(f.th-o)/h});
-    if(ball.lane&&ball.y>=500&&!ball.vy){ball.y=500;return}
-    ball.vy+=640*h;ball.x+=ball.vx*h;ball.y+=ball.vy*h;segs.forEach(collideSeg);FL.forEach(collideFlip);
-    bumpers.forEach(b=>{const dx=ball.x-b.x,dy=ball.y-b.y,d=Math.hypot(dx,dy);if(d<b.r+BR&&d>0){const nx=dx/d,ny=dy/d;ball.x=b.x+nx*(b.r+BR);ball.y=b.y+ny*(b.r+BR);const vn=ball.vx*nx+ball.vy*ny;ball.vx+=nx*(380-vn);ball.vy+=ny*(380-vn);b.h=.15;addScore(100);beep(660,.05,'square')}});
-    const sp=Math.hypot(ball.vx,ball.vy);if(sp>1100){ball.vx*=1100/sp;ball.vy*=1100/sp}
-    if(ball.lane&&ball.x<264)ball.lane=false;if(!ball.lane&&ball.x>268&&ball.y>480&&Math.abs(ball.vy)<5){ball.lane=true;ball.vx=0;ball.vy=0;ball.y=500;ball.x=277}
-    lanes.forEach(l=>{if(!l.on&&Math.abs(ball.x-l.x)<12&&ball.y<86&&ball.y>56){l.on=true;addScore(50);beep(780,.06,'triangle');if(lanes.every(o=>o.on)){mult=Math.min(5,mult+1);addScore(500);lanes.forEach(o=>{o.on=false});beep(990,.2,'triangle')}}});
-    if(ball.y>H+20){balls--;beep(160,.4,'sawtooth');if(balls<=0){over=true;a.finish('Игра окончена','Очки: '+score+(mult>1?' · множитель ×'+mult:''),score)}else{newBall();mult=1}}}
-  a.loop(dt=>{press();if(!over){if(charging)charge=Math.min(1,charge+dt*1.2);const n=10;for(let i=0;i<n;i++)physics(dt/n);bumpers.forEach(b=>{b.h=Math.max(0,b.h-dt)})}
-    x.fillStyle='#120f2e';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c1850');g.addColorStop(1,'#0b0a20');x.fillStyle=g;x.fillRect(12,0,254,H);
-    x.strokeStyle='#5a5fa6';x.lineWidth=3;x.lineCap='round';segs.forEach(s=>{x.strokeStyle=s.k?C.pink:'#5a5fa6';x.beginPath();x.moveTo(s.x1,s.y1);x.lineTo(s.x2,s.y2);x.stroke()});
-    lanes.forEach(l=>{x.fillStyle=l.on?C.amber:'#2a2f66';x.beginPath();x.arc(l.x,74,6,0,7);x.fill()});
-    bumpers.forEach(b=>{x.fillStyle=b.h>0?'#fff':C.violet;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.fillStyle='#1b1f48';x.beginPath();x.arc(b.x,b.y,b.r*.55,0,7);x.fill();x.fillStyle=C.amber;x.beginPath();x.arc(b.x,b.y,b.r*.25,0,7);x.fill()});
-    FL.forEach(f=>{const [ux,uy]=dirOf(f);x.strokeStyle=C.cyan;x.lineWidth=FR*2;x.beginPath();x.moveTo(f.px,f.py);x.lineTo(f.px+ux*FLEN,f.py+uy*FLEN);x.stroke();x.fillStyle='#eeedf7';x.beginPath();x.arc(f.px,f.py,3,0,7);x.fill()});
-    if(ball.lane){x.fillStyle=C.amber;x.fillRect(291,516-charge*110,5,charge*110)}
-    x.fillStyle='#eeedf7';x.beginPath();x.arc(ball.x,ball.y,BR,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ball.x-2,ball.y-2,2.2,0,7);x.fill();
-    x.fillStyle=C.fg;x.font='16px "Russo One",Ubuntu,sans-serif';x.textAlign='left';x.textBaseline='top';x.fillText(String(score),20,6);x.textAlign='right';x.fillStyle=C.dim;x.font='12px Rubik,Ubuntu,sans-serif';x.fillText('шарики: '+'●'.repeat(Math.max(0,balls))+(mult>1?'  ×'+mult:''),262,8);
-    if(ball.lane&&!over){x.fillStyle=C.amber;x.textAlign='center';x.font='13px Rubik,Ubuntu,sans-serif';x.fillText(charging?'Отпусти для запуска':'Держи палец, чтобы запустить',140,480)}});
+    const rvx=b.vx-vcx,rvy=b.vy-vcy,vn=rvx*nx+rvy*ny;if(vn<0){b.vx=vcx+rvx-1.35*vn*nx;b.vy=vcy+rvy-1.35*vn*ny}}
+  function step(h){FL.forEach(f=>{const tg=f.up?UP:REST,o=f.th,sp=f.up?24:14;f.th+=clamp(tg-f.th,-sp*h,sp*h);f.w=(f.th-o)/h});
+    for(const b of act){
+      if(b.lane&&b.vy===0)continue;
+      if(b.hold>0){b.hold-=h;if(b.hold<=0){b.vx=230;b.vy=150;b.cool=.6;beep(400,.08,'triangle')}continue}
+      const py=b.y;b.vy+=700*h;b.x+=b.vx*h;b.y+=b.vy*h;b.cool=Math.max(0,b.cool-h);
+      for(const s of segs)hitSeg(b,s);FL.forEach(f=>hitFlip(b,f));
+      for(const o of bumpers){const dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy);if(d<o.r+BR&&d>0){const nx=dx/d,ny=dy/d;b.x=o.x+nx*(o.r+BR);b.y=o.y+ny*(o.r+BR);const vn=b.vx*nx+b.vy*ny;b.vx+=nx*(360-vn);b.vy+=ny*(360-vn);o.h=.15;addScore(act.length>1?200:100);beep(660,.05,'square')}}
+      const sp=Math.hypot(b.vx,b.vy);if(sp>1200){b.vx*=1200/sp;b.vy*=1200/sp}
+      // вертушка
+      if((py-SPY)*(b.y-SPY)<0&&b.x>SP1&&b.x<SP2){const n=Math.max(1,Math.round(Math.abs(b.vy)/120));spinV=Math.min(60,spinV+Math.abs(b.vy)/18);addScore(25*n);beep(1200,.03,'square')}
+      // верхние дорожки
+      lanes.forEach(l=>{if(!l.on&&Math.abs(b.x-l.x)<12&&b.y<90&&b.y>60){l.on=true;addScore(50);beep(780,.06,'triangle');if(lanes.every(o=>o.on)){mult=Math.min(5,mult+1);addScore(500);lanes.forEach(o=>{o.on=false});say('Множитель ×'+mult);beep(990,.2,'triangle')}}});
+      // ловушка
+      if(!b.cool&&Math.hypot(b.x-SA.x,b.y-SA.y)<11&&sp<1000){b.x=SA.x;b.y=SA.y;b.vx=b.vy=0;b.hold=1;
+        if(mbLit&&act.length===1){mbLit=false;addScore(1500);act.push(laneBall(.6));say('Мультибол!','все очки бамперов ×2');beep(1180,.3,'triangle')}
+        else{addScore(act.length>1?3000:500);if(act.length>1)say('Джекпот 3000')}beep(300,.12,'sine')}
+      if(b.lane===false&&b.x>286&&b.y>520&&Math.abs(b.vy)<40){b.lane=true;b.x=295;b.y=542;b.vx=b.vy=0}
+    }
+    // столкновения шариков друг с другом (мультибол)
+    for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const p=act[i],q=act[j];if(p.hold>0||q.hold>0)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>0&&d<BR*2){const nx=dx/d,ny=dy/d,o=(BR*2-d)/2;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;const vn=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny;if(vn<0){p.vx+=vn*nx;p.vy+=vn*ny;q.vx-=vn*nx;q.vy-=vn*ny}}}
+    // потеря шарика
+    for(let i=act.length-1;i>=0;i--){const b=act[i];if(b.y<=H+20)continue;act.splice(i,1);
+      if(act.length)continue;
+      if(saveT>0){saveT=0;act=[laneBall(.8)];say('Шарик спасён!');beep(880,.15,'triangle');continue}
+      left--;beep(160,.4,'sawtooth');if(left<=0){over=true;a.finish('Игра окончена','Очки: '+score+(mult>1?' · множитель ×'+mult:''),score)}else{newBall();say('Осталось шариков: '+left)}}}
+  a.loop(dt=>{press();if(!over){if(charging)charge=Math.min(1,charge+dt*1.3);
+      act.forEach(b=>{if(b.lane&&b.auto){b.auto-=dt;if(b.auto<=0)shoot(b,.75)}});
+      const n=12;for(let i=0;i<n;i++)step(dt/n);
+      saveT=Math.max(0,saveT-dt);spinA+=spinV*dt;spinV=Math.max(0,spinV-dt*25);
+      // шарик застрял (не на флиппере) — подталкиваем
+      const b=act[0];if(b&&!b.lane&&!b.hold&&Math.hypot(b.vx,b.vy)<15&&!FL.some(f=>f.up)){still+=dt;if(still>2.5){b.vy=-320;b.vx=(Math.random()-.5)*200;still=0}}else still=0}
+    bumpers.forEach(o=>{o.h=Math.max(0,o.h-dt)});segs.forEach(s=>{if(s.h)s.h=Math.max(0,s.h-dt)});if(msg){msg.time-=dt;if(msg.time<=0)msg=null}
+    draw()});
+  function draw(){
+    x.fillStyle='#120f2e';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#211b5c');g.addColorStop(.6,'#151240');g.addColorStop(1,'#0b0a20');x.fillStyle=g;x.fillRect(14,0,270,H);
+    x.fillStyle='#0f0d2a';x.fillRect(284,170,22,H);
+    // огни-вставки на столе
+    const lamp=(px,py,on,col,r)=>{x.fillStyle=on?col:'#2a2f66';x.globalAlpha=on?1:.8;x.beginPath();x.arc(px,py,r||5,0,7);x.fill();if(on){x.globalAlpha=.25;x.beginPath();x.arc(px,py,(r||5)*2.2,0,7);x.fill()}x.globalAlpha=1};
+    x.strokeStyle='rgba(169,155,255,.18)';x.lineWidth=2;x.beginPath();x.arc(151,200,74,0,7);x.stroke();
+    for(let i=0;i<3;i++)lamp(149,300+i*22,i<mult-1,C.amber,4);
+    x.font='9px Rubik,Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=mbLit?C.pink:'#4a4f86';x.fillText('МУЛЬТИБОЛ',66,232);
+    lamp(149,380,saveT>0,C.green,5);x.fillStyle=saveT>0?C.green:'#4a4f86';x.fillText('СПАСЕНИЕ',149,396);
+    // стены
+    x.lineCap='round';segs.forEach(s=>{if(s.off||s.onHit)return;x.strokeStyle=s.sling?(s.h>0?'#fff':C.pink):'#6267b2';x.lineWidth=s.sling?4:3;x.beginPath();x.moveTo(s.x1,s.y1);x.lineTo(s.x2,s.y2);x.stroke()});
+    // рогатки: заливка треугольников
+    [[38,1],[260,-1]].forEach(([sx,s])=>{x.fillStyle='rgba(255,111,145,.18)';x.beginPath();x.moveTo(sx,360);x.lineTo(sx+38*s,446);x.lineTo(sx,420);x.fill()});
+    // мишени
+    drops.forEach(d=>{if(d.down){x.fillStyle='#2a2f66';x.fillRect(14,d.y+7,4,4);return}x.fillStyle=C.orange;x.fillRect(14,d.y,9,18);x.fillStyle='#fff';x.fillRect(20,d.y+3,2,12)});
+    stands.forEach(d=>{x.fillStyle=d.s.h>0?'#fff':d.on?C.green:'#3a7a52';x.fillRect(276,d.y,8,18);lamp(262,d.y+9,d.on,C.green,3)});
+    // верхние дорожки
+    lanes.forEach(l=>lamp(l.x,76,l.on,C.amber,6));
+    // вертушка
+    x.strokeStyle='#8a8fd0';x.lineWidth=2;x.beginPath();x.moveTo(SP1,SPY);x.lineTo(SP1+4,SPY);x.moveTo(SP2-4,SPY);x.lineTo(SP2,SPY);x.stroke();
+    const sh=Math.abs(Math.cos(spinA))*7+1;x.fillStyle=spinV>1?C.cyan:'#7f83b5';x.fillRect(SP1+5,SPY-sh/2,SP2-SP1-10,sh);
+    // ловушка
+    x.fillStyle='#05040f';x.beginPath();x.arc(SA.x,SA.y,10,0,7);x.fill();x.strokeStyle=mbLit?C.pink:'#6267b2';x.lineWidth=3;x.beginPath();x.arc(SA.x,SA.y,12,0,7);x.stroke();
+    // бамперы
+    bumpers.forEach(o=>{x.fillStyle=o.h>0?'#fff':C.violet;x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();x.fillStyle='#1b1f48';x.beginPath();x.arc(o.x,o.y,o.r*.6,0,7);x.fill();x.fillStyle=act.length>1?C.pink:C.amber;x.beginPath();x.arc(o.x,o.y,o.r*.28,0,7);x.fill()});
+    // флипперы
+    FL.forEach(f=>{const [ux,uy]=dirOf(f);x.strokeStyle=C.cyan;x.lineCap='round';x.lineWidth=FR*2;x.beginPath();x.moveTo(f.px,f.py);x.lineTo(f.px+ux*FLEN*.55,f.py+uy*FLEN*.55);x.stroke();x.lineWidth=FR*1.3;x.beginPath();x.moveTo(f.px,f.py);x.lineTo(f.px+ux*FLEN,f.py+uy*FLEN);x.stroke();x.fillStyle='#eeedf7';x.beginPath();x.arc(f.px,f.py,3,0,7);x.fill()});
+    // пружина
+    const lb=inLane();if(lb){x.fillStyle=C.amber;x.fillRect(289,546-charge*90,12,4);x.fillStyle='rgba(255,181,71,.35)';x.fillRect(293,550-charge*90,4,charge*90)}
+    // шарики
+    act.forEach(b=>{x.fillStyle='#d9dbef';x.beginPath();x.arc(b.x,b.y,BR,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(b.x-2,b.y-2,2,0,7);x.fill()});
+    x.textBaseline='top';x.fillStyle=C.fg;x.font='16px "Russo One",Ubuntu,sans-serif';x.textAlign='left';x.fillText(String(score),22,8);
+    x.textAlign='right';x.fillStyle=C.dim;x.font='12px Rubik,Ubuntu,sans-serif';x.fillText('шарики '+'●'.repeat(Math.max(0,left))+(mult>1?'  ×'+mult:''),300,10);
+    if(msg){x.globalAlpha=Math.min(1,msg.time*2);x.fillStyle='rgba(10,8,30,.75)';rr(x,40,262,220,msg.s?50:34,10);x.fill();x.textAlign='center';x.fillStyle=C.amber;x.font='18px "Russo One",Ubuntu,sans-serif';x.fillText(msg.t,150,270);if(msg.s){x.fillStyle=C.fg;x.font='12px Rubik,Ubuntu,sans-serif';x.fillText(msg.s,150,294)}x.globalAlpha=1}
+    if(lb&&!lb.auto&&!over){x.fillStyle=C.amber;x.textAlign='center';x.textBaseline='middle';x.font='13px Rubik,Ubuntu,sans-serif';x.fillText(charging?'Отпусти — запуск!':'Держи палец, чтобы запустить',149,530)}}
   a.score(0);
-  cur.dbg=()=>({ball:{x:Math.round(ball.x),y:Math.round(ball.y),lane:ball.lane},balls,score,fl:FL.map(f=>+f.th.toFixed(2)),W,H});
+  cur.dbg=()=>{const b=act[0]||{x:0,y:0,lane:false};return{ball:{x:Math.round(b.x),y:Math.round(b.y),lane:b.lane},balls:left,inPlay:act.length,score,fl:FL.map(f=>+f.th.toFixed(2)),W,H,mult,mbLit,drops:drops.filter(d=>d.down).length}};
+  cur.dbgSet=o=>{const b=act[0];if(b)Object.assign(b,o)};
 }});
 
 /* ========== 37. Тир ========== */

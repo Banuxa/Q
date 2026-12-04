@@ -1,8 +1,10 @@
-// Запуск: node tests/layout.js — каждая игра помещается в экран монитора (1366×768) и телефона (Pixel 7, портрет и ландшафт):
+// Запуск: node tests/layout.js — каждая игра помещается в экран монитора (1366×768) и телефона (Pixel 7 и 360×720, портрет и ландшафт):
 // поле и кнопки не уходят за нижний край и под панель задач, нет горизонтальной прокрутки, кнопки панели телефона не меньше 44 px.
 const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','index.html');
 const {chromium,devices}=require('playwright');
-const MODES=[['монитор',{viewport:{width:1366,height:768},hasTouch:true},'monitor'],['телефон',{...devices['Pixel 7'],deviceScaleFactor:1},'phone'],['телефон, ландшафт',{...devices['Pixel 7 landscape'],deviceScaleFactor:1},'phone']];
+const MODES=[['монитор',{viewport:{width:1366,height:768},hasTouch:true},'monitor'],['телефон',{...devices['Pixel 7'],deviceScaleFactor:1},'phone'],['телефон, ландшафт',{...devices['Pixel 7 landscape'],deviceScaleFactor:1},'phone'],
+  // реальный телефон пользователя: вкладка 360×720, в ландшафте ≈ 720×290
+  ['телефон 360×720',{viewport:{width:360,height:720},isMobile:true,hasTouch:true},'phone'],['телефон 720×290',{viewport:{width:720,height:290},isMobile:true,hasTouch:true},'phone']];
 (async()=>{const b=await chromium.launch();const errs=[];
 for(const [label,opt,mode] of MODES){const ctx=await b.newContext(opt);await ctx.addInitScript(m=>{try{localStorage.setItem('arc.mode',JSON.stringify(m))}catch(e){}},mode);const p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(label+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
