@@ -137,17 +137,26 @@ button{touch-action:manipulation}
 [data-mode=phone] #view .bmenu .mhead span{font-family:var(--mono);font-size:14px;color:var(--dim)}
 [data-mode=phone] #view .bmenu .mhint{display:block;margin:6px 4px 0;color:var(--dim);font-size:14px;line-height:1.4}
 [data-mode=phone] #view .bmenu .mhint:empty{display:none}
+.bmenu .mopts{display:none}
+[data-mode=phone] #view .bmenu .mopts:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:0 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+[data-mode=phone] #view .bmenu .mcap{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:0 4px}
+[data-mode=phone] #view .bmenu .orow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+[data-mode=phone] #view .bmenu .orow .btn{justify-content:center;padding:0 8px;font-size:14px;line-height:1.15;text-align:center;min-height:46px}
 [data-mode=phone] #view .stats .bst{display:none}
 @media (min-width:400px){[data-mode=phone] #view .stats .bst{display:inline}}
 [data-mode=phone] #view .bar .js-exit,[data-mode=phone] #netv .bar .js-exit{display:none}
 [data-mode=phone] #netv .bar{gap:6px;margin-bottom:10px;flex-wrap:wrap}
 html.ingame[data-mode=phone] .ctab{width:calc(100vw - 14px)}
+/* телефон: поле по центру свободного места под панелью */
+html.ingame[data-mode=phone] #view:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 10px)}
+html.ingame[data-mode=phone] #stagewrap{flex:1 1 auto;align-items:center}
 html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}
 @media (orientation:landscape) and (max-height:520px){
  [data-mode=phone] .wrap{padding-block:6px 8px}
  html.ingame[data-mode=phone] .wrap{padding-block:4px}
  /* ландшафт: панель — узкая колонка слева, поле занимает остальное */
- [data-mode=phone] #view:not([hidden]){display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:8px;align-items:start}
+ html[data-mode=phone].ingame #view:not([hidden]),[data-mode=phone] #view:not([hidden]){display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:8px;align-items:start;min-height:calc(100vh - 8px)}
+ html.ingame[data-mode=phone] #stagewrap{align-self:stretch}
  [data-mode=phone] #view .bar{flex-direction:column;align-items:stretch;margin:0;grid-row:1 / span 2;position:sticky;top:4px}
  [data-mode=phone] #view .stats{flex-direction:column;font-size:12px;min-height:0;gap:6px;text-align:center;padding:4px 0}
  [data-mode=phone] #view .stats>span{display:flex!important;flex-direction:column;overflow:hidden}
@@ -614,6 +623,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
       <button class="btn" id="more" type="button" aria-expanded="false">Меню</button>
       <div class="bmenu" id="bmenu">
         <div class="mhead"><b id="mname"></b><span id="mbest"></span></div>
+        <div class="mopts" id="mopts" hidden></div>
         <button class="btn" id="again" type="button">Заново</button>
         <button class="btn" id="mode" type="button">Режим</button>
         <button class="btn" id="fs" type="button">На весь экран</button>
@@ -800,6 +810,7 @@ function makeApi(g){
     after(ms,fn){const id=setTimeout(fn,ms);subs.push(()=>clearTimeout(id))},
     every(ms,fn){const id=setInterval(fn,ms);subs.push(()=>clearInterval(id))},
     el(tag,cls,parent,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;(parent||stage).appendChild(e);return e},
+    opt(text,parent,fn,cls){return a.btn(text,parent,fn,'opt'+(cls?' '+cls:''))},
     btn(text,parent,fn,cls){const b=a.el('button','btn'+(cls?' '+cls:''),parent,text);b.type='button';b.addEventListener('click',fn);return b},
     canvas(w,h,reserve=230){reserve+=devMode==='monitor'?80:0;const c=a.el('canvas','cv');const d=Math.max(window.devicePixelRatio||1,1.5);c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width='min(100%, '+Math.round(w*1.8)+'px, calc((100vh - '+reserve+'px) * '+(w/h).toFixed(4)+'))';c.style.minWidth=Math.min(w,280)+'px';const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{c,x}},
     pos(e,c,w,h){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height}},
@@ -825,8 +836,8 @@ function openGame(g,remote){
   $('#gname').textContent=$('#mname').textContent=g.name;$('#hint').textContent=$('#mhint').textContent=g.hint||'';menuOpen(false);document.documentElement.classList.add('ingame');
   if(devMode==='phone'&&autoFs&&(!navigator.userActivation||navigator.userActivation.isActive))goFull();
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
-  stage.innerHTML='';
-  api=makeApi(g);api.showBest();g.start(api);fitStage();setTimeout(fitSoon,150);
+  stage.innerHTML='';clearOpts();
+  api=makeApi(g);api.showBest();g.start(api);if(devMode==='phone')liftOpts();fitStage();setTimeout(fitSoon,150);
   if(netNow){netGameOpen=g.id;if(!remote)NET.send({t:'open',game:g.id})}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   window.scrollTo(0,0);
@@ -845,13 +856,13 @@ function fitStage(){
   const land=devMode==='phone'&&innerWidth>innerHeight&&innerHeight<=520;
   if(land){if(kids.length>1){stage.classList.add('land');main.style.gridRow='1 / span '+(kids.length-1)}main.classList.add('main');
     const sw=kids.length>1?Math.max(...kids.filter(k=>k!==main).map(k=>k.getBoundingClientRect().width)):0;
-    const H=innerHeight-stage.getBoundingClientRect().top-12,Wd=stage.parentElement.clientWidth-sw-24;
+    const H=innerHeight-$('#stagewrap').getBoundingClientRect().top-12,Wd=stage.parentElement.clientWidth-sw-24;
     if(isCv){setW(Math.max(120,Math.min(Wd,H*main.width/main.height)));return}
     if(main.querySelector('canvas'))return;
     const r=main.getBoundingClientRect(),z=Math.min(1,H/r.height,Wd/r.width);if(z<.98)main.style.zoom=z.toFixed(3);return}
   // монитор и портрет: если окно не помещается по высоте, уменьшаем поле
   const lim=devMode==='monitor'?innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||60)-24:innerHeight-8;
-  const over=(devMode==='monitor'?$('#view'):stage).getBoundingClientRect().bottom-lim;
+  const over=devMode==='monitor'?$('#view').getBoundingClientRect().bottom-lim:stage.getBoundingClientRect().height+$('#stagewrap').getBoundingClientRect().top-lim;
   // телефон, портрет: если под полем осталось место, растягиваем canvas на свободную высоту
   if(over<-12&&isCv&&devMode==='phone'){const r=main.getBoundingClientRect(),cw=stage.clientWidth,t=Math.min(cw,r.width*(r.height-over-4)/r.height);if(t>r.width+4)setW(t);return}
   if(over<=2)return;
@@ -860,8 +871,14 @@ function fitStage(){
 let fitQ=0;const fitSoon=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitStage()})};
 new MutationObserver(fitSoon).observe(stage,{childList:true});
 addEventListener('resize',fitSoon);
+/* телефон: выбор режима и сложности (кнопки .opt) — в меню ⋯, чтобы поле было крупнее */
+function clearOpts(){const mo=$('#mopts');mo.innerHTML='';mo.hidden=true}
+function liftOpts(){const mo=$('#mopts'),rows=new Map();
+  stage.querySelectorAll('.opt').forEach(b=>{const r=b.parentElement;if(!rows.has(r))rows.set(r,[]);rows.get(r).push(b)});
+  if(!rows.size)return;const h=document.createElement('span');h.className='mcap';h.textContent='Режим игры';mo.appendChild(h);
+  rows.forEach((bs,r)=>{const o=document.createElement('div');o.className='orow';bs.forEach(b=>{b.addEventListener('click',()=>menuOpen(false));o.appendChild(b)});mo.appendChild(o);if(r!==stage&&!r.children.length)r.remove()});mo.hidden=false}
 function closeGame(){if(api)api.cleanup();api=null}
-function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';$('#view').hidden=true;document.documentElement.classList.remove('ingame');menuOpen(false);$('#netv').hidden=true;goHome()}
+function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';clearOpts();$('#view').hidden=true;document.documentElement.classList.remove('ingame');menuOpen(false);$('#netv').hidden=true;goHome()}
 function goHome(){if(!window.__ready)return;if(devMode==='monitor'){phShow(false);$('#menu').hidden=true;$('#desk').hidden=false;renderDesk();drawWall()}else{$('#desk').hidden=true;$('#menu').hidden=true;phShow(true);renderPhone();drawWall()}}
 function renderMenu(){
   const tags=['Все',...new Set(games.map(g=>g.tag))];
@@ -1253,7 +1270,7 @@ reg({id:'2048',name:'2048',tag:'Головоломки',desc:'Сдвигай п�
 reg({id:'mines',name:'Сапёр',tag:'Головоломки',desc:'Открой все клетки без мин. Цифра показывает, сколько мин вокруг.',lower:true,fmt:v=>v+' с',bestLabel:'Лучшее время',scoreLabel:'Мин осталось',hint:'Коснись клетки, чтобы открыть · флажок: долгое нажатие или режим «⚑ Флажок» · касание цифры открывает соседей',start(a){
   const LV=[{n:'Новичок',w:9,h:9,m:10},{n:'Любитель',w:16,h:16,m:40},{n:'Профи',w:24,h:16,m:80}];
   let L=store.get('mines.lv',0);const key=L?'mines'+L:'mines';a.showBest(key);
-  const lvRow=a.el('div','row');LV.forEach((l,i)=>a.btn(l.n,lvRow,()=>{store.set('mines.lv',i);openGame(cur)},i===L?'on':''));
+  const lvRow=a.el('div','row');LV.forEach((l,i)=>a.opt(l.n,lvRow,()=>{store.set('mines.lv',i);openGame(cur)},i===L?'on':''));
   const {w,h,m}=LV[L],n=w*h;
   let flagMode=false;const modeRow=a.el('div','row');
   const mOpen=a.btn('⛏ Открывать',modeRow,()=>setMode(false),'on'),mFlag=a.btn('⚑ Флажок',modeRow,()=>setMode(true));
@@ -1358,7 +1375,7 @@ reg({id:'breakout',name:'Кирпичи',tag:'Аркада',desc:'Отбивай
 /* ========== 6. Пинг-понг ========== */
 reg({id:'pong',name:'Пинг-понг',tag:'Против компьютера',net:{key:'pong.mode',val:'net'},desc:'Теннис до 7 очков против компьютера или по сети. Удар краем ракетки даёт острый угол.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем вверх-вниз по полю, твоя ракетка поедет следом · по сети создатель игры слева (голубая)',start(a){
   const mode=store.get('pong.mode','ai'),net=mode==='net';
-  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('pong.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('pong.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const host=!net||NET.role==='host';
   const W=480,H=320,PH=64,R=6,{c,x}=a.canvas(W,H);
@@ -1417,7 +1434,7 @@ reg({id:'memory',name:'Пары',tag:'Головоломки',desc:'Перево
 reg({id:'ttt',name:'Крестики-нолики',tag:'Против компьютера',net:{key:'ttt.mode',val:'net'},desc:'Классика 3×3: против компьютера, вдвоём на одном экране или по сети с другого устройства.',scoreLabel:'В / Н / П',bestLabel:'Побед',hint:'Против компьютера ты играешь крестиками · вдвоём ходите по очереди · по сети создатель игры ставит ✕',start(a){
   const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   let mode=store.get('ttt.mode',store.get('ttt.hard',false)?'hard':'easy'),st=store.get('ttt.stats',[0,0,0]),two=store.get('ttt.two',[0,0,0]),ns=store.get('ttt.net',[0,0,0]);
-  const row=a.el('div','row');[['easy','Обычный'],['hard','Непобедимый'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('ttt.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['easy','Обычный'],['hard','Непобедимый'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('ttt.mode',m);openGame(cur)},mode===m?'on':''));
   const net=mode==='net',vs=mode==='easy'||mode==='hard',hard=mode==='hard';
   if(net&&!a.netGate())return;
   const me=net?(NET.role==='host'?'X':'O'):'X',sym=p=>p==='X'?'✕':'○';let turn='X';
@@ -1445,7 +1462,7 @@ reg({id:'ttt',name:'Крестики-нолики',tag:'Против компь�
 /* ========== 9. Четыре в ряд ========== */
 reg({id:'c4',name:'Четыре в ряд',tag:'Против компьютера',net:{key:'c4.mode',val:'net'},desc:'Бросай фишки в столбцы. Первым выстрой четыре в ряд по горизонтали, вертикали или диагонали. Против компьютера или по сети.',bestLabel:'Побед',scoreLabel:'В / Н / П',hint:'Коснись любой клетки столбца, чтобы бросить туда фишку · по сети создатель игры играет розовыми',start(a){
   const RW=6,CL=7,mode=store.get('c4.mode','ai'),net=mode==='net';let st=store.get('c4.stats',[0,0,0]),ns=store.get('c4.net',[0,0,0]);
-  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('c4.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('c4.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?2:1,col=p=>p===1?'розовые':'жёлтые';let turn=1;
   const showSt=()=>net?a.score(ns[0]+' : '+ns[2]+' · ничьих '+ns[1],'Вы : Соперник'):a.score(st.join(' / '),'В / Н / П');showSt();
@@ -1631,7 +1648,7 @@ reg({id:'meteors',name:'Метеориты',tag:'Аркада',desc:'Кораб�
 /* ========== 18. Судоку ========== */
 reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:'В каждой строке, столбце и квадрате 3×3 должны стоять цифры от 1 до 9 без повторов.',lower:true,fmt:v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),scoreLabel:'Время',bestLabel:'Лучшее время',hint:'Коснись пустой клетки, потом цифры внизу · ✕ стирает',start(a){
   const LV=[['Лёгкая',38],['Средняя',48],['Сложная',54]];let L=store.get('sudoku.lv',1);const key=L===1?'sudoku':'sudoku'+L;a.showBest(key);
-  const row=a.el('div','row');LV.forEach((l,i)=>a.btn(l[0],row,()=>{store.set('sudoku.lv',i);openGame(cur)},i===L?'on':''));
+  const row=a.el('div','row');LV.forEach((l,i)=>a.opt(l[0],row,()=>{store.set('sudoku.lv',i);openGame(cur)},i===L?'on':''));
   const pc=n=>{let c=0;while(n){n&=n-1;c++}return c};
   const cand=(g,i)=>{const r=(i/9)|0,c=i%9,br=r-r%3,bc=c-c%3;let m=0;for(let k=0;k<9;k++){m|=1<<g[r*9+k];m|=1<<g[k*9+c];m|=1<<g[(br+((k/3)|0))*9+bc+k%3]}return(~m)&0x3FE};
   function solve(g,limit,rand){let bi=-1,bm=0,bn=10;for(let i=0;i<81;i++)if(!g[i]){const m=cand(g,i),n=pc(m);if(n<bn){bn=n;bi=i;bm=m;if(!n)return 0}}
@@ -1659,9 +1676,9 @@ reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:'В ка�
 reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mode',val:'net'},desc:'Русские шашки: бить обязательно, дамка ходит на любое расстояние. Против компьютера или вдвоём на одном экране.',bestLabel:'Побед',scoreLabel:'Белые : Чёрные',hint:'Коснись своей шашки (они подсвечены), затем клетки, куда идти · если бьёшь несколько, касайся клеток по очереди',start(a){
   let mode=store.get('ck.mode','ai');
   const row=a.el('div','row');
-  a.btn('Против компьютера',row,()=>{store.set('ck.mode','ai');openGame(cur)},mode==='ai'?'on':'');
-  a.btn('Вдвоём',row,()=>{store.set('ck.mode','two');openGame(cur)},mode==='two'?'on':'');
-  a.btn('По сети',row,()=>{store.set('ck.mode','net');openGame(cur)},mode==='net'?'on':'');
+  a.opt('Против компьютера',row,()=>{store.set('ck.mode','ai');openGame(cur)},mode==='ai'?'on':'');
+  a.opt('Вдвоём',row,()=>{store.set('ck.mode','two');openGame(cur)},mode==='two'?'on':'');
+  a.opt('По сети',row,()=>{store.set('ck.mode','net');openGame(cur)},mode==='net'?'on':'');
   const net=mode==='net',undoB=a.btn('↶ Отменить ход',row,()=>undo());undoB.hidden=net;
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?-1:1;
@@ -1730,7 +1747,7 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mod
 reg({id:'chess',name:'Шахматы',tag:'Настольные',net:{key:'ch.mode',val:'net'},desc:'Все правила: рокировка, взятие на проходе, превращение пешки, мат и пат. Компьютер двух уровней или игра вдвоём.',bestLabel:'Побед',scoreLabel:'Ход',hint:'Коснись своей фигуры, затем подсвеченной клетки · пешка на последней горизонтали становится ферзём',start(a){
   let mode=store.get('ch.mode','easy');
   const row=a.el('div','row');
-  [['easy','Лёгкий компьютер'],['hard','Сильный компьютер'],['two','Вдвоём'],['net','По сети']].forEach(([m,t])=>a.btn(t,row,()=>{store.set('ch.mode',m);openGame(cur)},mode===m?'on':''));
+  [['easy','Лёгкий компьютер'],['hard','Сильный компьютер'],['two','Вдвоём'],['net','По сети']].forEach(([m,t])=>a.opt(t,row,()=>{store.set('ch.mode',m);openGame(cur)},mode===m?'on':''));
   const net=mode==='net',undoB=a.btn('↶ Отменить ход',row,()=>undo());undoB.hidden=net;
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?-1:1;
@@ -1833,7 +1850,7 @@ reg({id:'sea',name:'Морской бой',tag:'Настольные',net:{key:'
     if(ok)return{g,ships}}}
   let me=place(),foe=place(),sM=Array(100).fill(0),sF=Array(100).fill(0),phase='place',turn='me',shots=0,manual=false,left=[],sel=0,horiz=true;
   const smode=store.get('sea.mode','ai'),net=smode==='net';
-  const mrow=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,mrow,()=>{store.set('sea.mode',m);openGame(cur)},smode===m?'on':''));
+  const mrow=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,mrow,()=>{store.set('sea.mode',m);openGame(cur)},smode===m?'on':''));
   if(net&&!a.netGate())return;
   let foeAlive=10,meReady=false,foeReady=false;if(net)foe={g:Array(100).fill(0),ships:[]};
   const startNet=()=>{phase='play';turn=NET.role==='host'?'me':'foe';render()};
@@ -2063,7 +2080,7 @@ function platformer(a,cfg){
 /* ========== 26. Нарды (длинные) ========== */
 reg({id:'nardy',name:'Нарды',tag:'Настольные',net:{key:'nd.mode',val:'net'},desc:'Длинные нарды: проведи все 15 шашек по кругу в свой дом и сбрось их с доски раньше соперника. Бить нельзя, зато можно запирать. Против компьютера, вдвоём или по сети.',bestLabel:'Побед',scoreLabel:'Сброшено: белые : чёрные',hint:'Брось кубики, коснись своей шашки (подсвечена), затем подсвеченного пункта · шашки идут против часовой стрелки, твой дом справа внизу · с головы за ход снимается одна шашка · по сети создатель игры играет белыми',start(a){
   const mode=store.get('nd.mode','ai'),net=mode==='net';
-  const row=a.el('div','row');[['ai','Против компьютера'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('nd.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['ai','Против компьютера'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('nd.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?-1:1,view=net?me:1;   // 1 белые (ходят первыми), -1 чёрные
   const status=a.el('div','status');
@@ -2174,7 +2191,7 @@ reg({id:'nardy',name:'Нарды',tag:'Настольные',net:{key:'nd.mode',
 /* ========== 27. Реверси ========== */
 reg({id:'reversi',name:'Реверси',tag:'Настольные',net:{key:'rv.mode',val:'net'},desc:'Зажимай ряды фишек соперника между своими, и они перевернутся в твой цвет. В конце побеждает тот, чьих фишек больше. Против компьютера, вдвоём или по сети.',bestLabel:'Побед',scoreLabel:'Чёрные : Белые',hint:'Касайся подсвеченных клеток: туда можно поставить фишку · если ходов нет, ход переходит сопернику · по сети создатель игры играет чёрными',start(a){
   const mode=store.get('rv.mode','ai'),net=mode==='net';
-  const row=a.el('div','row');[['ai','Против компьютера'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('rv.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['ai','Против компьютера'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('rv.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?-1:1;   // 1 чёрные (ходят первыми), -1 белые
   const status=a.el('div','status'),bd=a.el('div','board rvb');
@@ -2219,7 +2236,7 @@ reg({id:'reversi',name:'Реверси',tag:'Настольные',net:{key:'rv.
 /* ========== 28. Гомоку ========== */
 reg({id:'gomoku',name:'Гомоку',tag:'Настольные',net:{key:'gm.mode',val:'net'},desc:'Пять в ряд на доске 15×15. Ставь камни на пересечения линий и первым выстрой пять своих подряд по горизонтали, вертикали или диагонали. Против компьютера, вдвоём или по сети.',bestLabel:'Побед',scoreLabel:'В / Н / П',hint:'Коснись пересечения: появится прозрачный камень, коснись его ещё раз, чтобы поставить (на большой доске и мышью ставится сразу) · по сети создатель игры играет чёрными',start(a){
   const mode=store.get('gm.mode','ai'),net=mode==='net';let st=store.get('gm.stats',[0,0,0]),ns=store.get('gm.net',[0,0,0]),two=store.get('gm.two',[0,0,0]);
-  const row=a.el('div','row');[['ai','Против компьютера'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('gm.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['ai','Против компьютера'],['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('gm.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const N=15,S=32,W=N*S,me=net&&NET.role!=='host'?2:1;
   const status=a.el('div','status');const {c,x}=a.canvas(W,W,250);
@@ -2271,7 +2288,7 @@ reg({id:'gomoku',name:'Гомоку',tag:'Настольные',net:{key:'gm.mod
 /* ========== 29. Аэрохоккей ========== */
 reg({id:'hockey',name:'Аэрохоккей',tag:'Против компьютера',net:{key:'ah.mode',val:'net'},desc:'Отбивай шайбу битой и забей в ворота соперника. Игра до 7 голов против компьютера или по сети.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем по своей половине поля, бита поедет следом и ударит по шайбе · на клавиатуре: стрелки · по сети у каждого своя бита слева',start(a){
   const mode=store.get('ah.mode','ai'),net=mode==='net';
-  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('ah.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('ah.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const host=!net||NET.role==='host';
   const W=480,H=300,GH=110,PR=12,MR=20,MAXS=820,{c,x}=a.canvas(W,H);
@@ -2382,7 +2399,7 @@ function cardTable(a,o){
 reg({id:'klondike',name:'Косынка',tag:'Карты',desc:'Классический пасьянс: собери все карты по мастям от туза до короля. В раскладке кладут карты по убыванию, чередуя красные и чёрные.',lower:true,fmt:v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),scoreLabel:'Время',bestLabel:'Лучшее время',hint:'Перетаскивай карты пальцем или просто коснись карты, и она сама переедет на подходящее место · касание колоды открывает карты · ↶ отменяет ход · «В дом» собирает всё, что можно',start(a){
   const d3=store.get('kl.draw',1)===3,key='klondike'+(d3?3:1);a.showBest(key);
   const row=a.el('div','row');
-  a.btn('По одной',row,()=>{store.set('kl.draw',1);openGame(cur)},d3?'':'on');a.btn('По три',row,()=>{store.set('kl.draw',3);openGame(cur)},d3?'on':'');
+  a.opt('По одной',row,()=>{store.set('kl.draw',1);openGame(cur)},d3?'':'on');a.opt('По три',row,()=>{store.set('kl.draw',3);openGame(cur)},d3?'on':'');
   const undoB=a.btn('↶ Отменить',row,()=>undo()),autoB=a.btn('⇈ В дом',row,()=>collect());
   const status=a.el('div','status');
   const stock={row:0,col:0,label:'↻'},waste={row:0,col:1,fan:d3?'right':null,show:3},F=[0,1,2,3].map(i=>({row:0,col:3+i,label:'Т'})),Tb=[0,1,2,3,4,5,6].map(i=>({row:1,col:i,fan:'down',label:'К'}));
@@ -2432,7 +2449,7 @@ reg({id:'klondike',name:'Косынка',tag:'Карты',desc:'Классиче
 /* ========== 31. Паук ========== */
 reg({id:'spider',name:'Паук',tag:'Карты',desc:'Пасьянс из двух колод: собери восемь полных рядов от короля до туза одной масти, и они уйдут со стола. Одна, две или четыре масти.',scoreLabel:'Счёт',bestLabel:'Рекорд',hint:'Перетаскивай карты или коснись карты: она переедет на карту старше на единицу · двигать можно ряд одной масти · колода справа сверху сдаёт по карте в каждый столбец · ↶ отменяет ход',start(a){
   const ns=[1,2,4].includes(store.get('sp.suits',1))?store.get('sp.suits',1):1,key='spider'+ns;a.showBest(key);
-  const row=a.el('div','row');[[1,'1 масть'],[2,'2 масти'],[4,'4 масти']].forEach(([n,l])=>a.btn(l,row,()=>{store.set('sp.suits',n);openGame(cur)},ns===n?'on':''));
+  const row=a.el('div','row');[[1,'1 масть'],[2,'2 масти'],[4,'4 масти']].forEach(([n,l])=>a.opt(l,row,()=>{store.set('sp.suits',n);openGame(cur)},ns===n?'on':''));
   const undoB=a.btn('↶ Отменить',row,()=>undo());
   const status=a.el('div','status');
   const done={row:0,col:0,label:''},stock={row:0,col:9,label:''},Tb=[...Array(10).keys()].map(i=>({row:1,col:i,fan:'down',label:''}));
@@ -2467,7 +2484,7 @@ reg({id:'spider',name:'Паук',tag:'Карты',desc:'Пасьянс из дв
 /* ========== 32. Дурак ========== */
 reg({id:'durak',name:'Дурак',tag:'Карты',net:{key:'dk.mode',val:'net'},desc:'Подкидной дурак на 36 карт. Отбивайся старшей картой той же масти или козырем, подкидывай карты того же достоинства. Кто останется с картами, тот и дурак.',scoreLabel:'В / Н / П',bestLabel:'Побед',hint:'Коснись карты в руке, чтобы сходить или подкинуть · отбиваясь, коснись своей карты, а если надо, потом карты на столе · кнопки «Бито», «Беру» и «Отдать» под рукой',start(a){
   const mode=store.get('dk.mode','ai'),net=mode==='net';let st=store.get('dk.stats',[0,0,0]),nst=store.get('dk.net',[0,0,0]);
-  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('dk.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('dk.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?1:0,op=1-me,host=!net||NET.role==='host';
   const showSt=()=>net?a.score(nst[0]+' : '+nst[2]+' · ничьих '+nst[1],'Вы : Соперник'):a.score(st.join(' / '),'В / Н / П');showSt();
@@ -2555,7 +2572,7 @@ reg({id:'durak',name:'Дурак',tag:'Карты',net:{key:'dk.mode',val:'net'}
 /* ========== 33. Точки и квадраты ========== */
 reg({id:'dots',name:'Точки и квадраты',tag:'Настольные',net:{key:'db.mode',val:'net'},desc:'По очереди соединяйте соседние точки. Кто замкнул квадрат, забирает его и ходит ещё раз. Больше квадратов — победа. Вдвоём на одном экране или по сети.',scoreLabel:'Голубые : Розовые',bestLabel:'Побед',hint:'Коснись между двумя соседними точками, чтобы провести линию · замкнул квадрат — ходи ещё раз · по сети создатель игры играет голубыми и ходит первым',start(a){
   const mode=store.get('db.mode','two'),net=mode==='net';let two=store.get('db.two',[0,0,0]),nst=store.get('db.net',[0,0,0]);
-  const row=a.el('div','row');[['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('db.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['two','Вдвоём'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('db.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?1:0,N=5,M=30,S=60,W=M*2+S*N,HE=(N+1)*N,E=HE*2;
   const status=a.el('div','status');const {c,x}=a.canvas(W,W,250);
@@ -2614,7 +2631,7 @@ const keyVec=(down,K)=>{const h=k=>K[k].some(c=>down.has(c));return{dx:(h('r')?1
 /* ========== 34. Танчики ========== */
 reg({id:'tanks',name:'Танчики',tag:'Вдвоём',net:{key:'tk.mode',val:'net'},desc:'Два танка на арене с ящиками и бронёй. Снаряд отскакивает от брони один раз, ящики разбиваются. Кто первым подобьёт соперника 5 раз, тот победил.',scoreLabel:'Голубой : Розовый',bestLabel:'Побед',hint:'У каждого игрока свой край экрана: вверху джойстик (веди пальцем), внизу «Огонь» · клавиатура: WASD и пробел, стрелки и Enter · по сети твой танк управляется с левого края',start(a){
   const mode=store.get('tk.mode','two'),net=mode==='net';
-  const row=a.el('div','row');[['two','Вдвоём на одном экране'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('tk.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['two','Вдвоём на одном экране'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('tk.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const host=!net||NET.role==='host',me=host?0:1;
   const W=640,H=360,PW=120,TS=20,GW=20,GH=18,R=8,WIN=5,COL=[C.cyan,C.pink];
@@ -2675,7 +2692,7 @@ reg({id:'tanks',name:'Танчики',tag:'Вдвоём',net:{key:'tk.mode',val:
 /* ========== 35. Бомбер ========== */
 reg({id:'bomber',name:'Бомбер',tag:'Вдвоём',net:{key:'bm.mode',val:'net'},desc:'Лабиринт из колонн и ящиков. Ставь бомбы, взрывай ящики, собирай усилители и поймай соперника в огонь. Раунды до трёх побед.',scoreLabel:'Голубой : Розовый',bestLabel:'Побед',hint:'У каждого игрока свой край экрана: вверху джойстик, внизу «Бомба» · усилители: ● ещё бомба, ✦ дальше огонь, » быстрее · клавиатура: WASD и пробел, стрелки и Enter',start(a){
   const mode=store.get('bm.mode','two'),net=mode==='net';
-  const row=a.el('div','row');[['two','Вдвоём на одном экране'],['net','По сети']].forEach(([m,l])=>a.btn(l,row,()=>{store.set('bm.mode',m);openGame(cur)},mode===m?'on':''));
+  const row=a.el('div','row');[['two','Вдвоём на одном экране'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('bm.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const host=!net||NET.role==='host',me=host?0:1;
   const GW=13,GH=11,TS=30,PW=120,W=GW*TS+PW*2,H=GH*TS,WIN=3,COL=[C.cyan,C.pink];
