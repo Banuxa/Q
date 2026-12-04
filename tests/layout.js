@@ -18,6 +18,8 @@ for(const [label,opt,mode] of MODES){const ctx=await b.newContext(opt);await ctx
     const tol=['klondike','spider'].includes(id)?8:2;const pr=[];
     if(r.over>tol)pr.push('уходит за низ экрана на '+r.over+' px');if(r.h)pr.push('горизонтальная прокрутка');if(r.small.length)pr.push('мелкие кнопки: '+r.small.join(', '));
     if(pr.length){bad++;errs.push(label+' · '+id+': '+pr.join('; '))}}
+  // домашний экран / рабочий стол после всех игр: длинный список «Продолжить» не должен расширять страницу
+  {const w=await p.evaluate(()=>{toMenu();return document.documentElement.scrollWidth-innerWidth});if(w>1)errs.push(label+' · домашний экран шире окна на '+w+' px')}
   console.log(label+': проверено игр',ids.length,'· с проблемами',bad);await ctx.close()}
 // screen.html: показывает размер окна и открывает аркаду в рамке в нужном режиме
 {const ctx=await b.newContext({viewport:{width:1366,height:768}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('screen.html: '+e.message));
