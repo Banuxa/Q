@@ -4,7 +4,10 @@ const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','ind
 const {chromium,devices}=require('playwright');
 const MODES=[['монитор',{viewport:{width:1366,height:768},hasTouch:true},'monitor'],['телефон',{...devices['Pixel 7'],deviceScaleFactor:1},'phone'],['телефон, ландшафт',{...devices['Pixel 7 landscape'],deviceScaleFactor:1},'phone'],
   // реальный телефон пользователя: вкладка 360×720, в ландшафте ≈ 720×290
-  ['телефон 360×720',{viewport:{width:360,height:720},isMobile:true,hasTouch:true},'phone'],['телефон 720×290',{viewport:{width:720,height:290},isMobile:true,hasTouch:true},'phone']];
+  ['телефон 360×720',{viewport:{width:360,height:720},isMobile:true,hasTouch:true},'phone'],['телефон 720×290',{viewport:{width:720,height:290},isMobile:true,hasTouch:true},'phone'],
+  // телефон 1080×1920 (DPR 3 → 360×640): на весь экран и во вкладке Chrome с адресной строкой
+  ['телефон 360×640',{viewport:{width:360,height:640},isMobile:true,hasTouch:true},'phone'],['телефон 360×560',{viewport:{width:360,height:560},isMobile:true,hasTouch:true},'phone'],
+  ['телефон 640×360',{viewport:{width:640,height:360},isMobile:true,hasTouch:true},'phone'],['телефон 640×290',{viewport:{width:640,height:290},isMobile:true,hasTouch:true},'phone']].filter(m=>!process.env.ONLY||m[0].includes(process.env.ONLY));
 (async()=>{const b=await chromium.launch();const errs=[];
 for(const [label,opt,mode] of MODES){const ctx=await b.newContext(opt);await ctx.addInitScript(m=>{try{localStorage.setItem('arc.mode',JSON.stringify(m))}catch(e){}},mode);const p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(label+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
