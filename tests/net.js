@@ -12,6 +12,7 @@ const A=await mk('A'),B=await mk('B');
 await A.tap('.ph-app:has-text("Крестики-нолики")');await A.tap('#more');await A.tap('#mopts .btn:has-text("По сети")');console.log('gate shown without connection:',await A.isVisible('.netgate'));
 await A.tap('.netgate .btn');console.log('gate button opens net screen:',await A.isVisible('#netv'));
 /* connect */
+await A.fill('#nName','Аня');await A.press('#nName','Enter');
 await A.tap('#nHost');await A.waitForFunction(()=>document.getElementById('nMy').value.length>50,null,{timeout:15000});
 const offer=await A.inputValue('#nMy');console.log('offer code length:',offer.length,'| QR drawn:',await A.evaluate(()=>document.getElementById('nQr').width>100));
 // короткий код = крупный QR; старый полный формат кода по-прежнему читается; IPv4-адреса переносятся без потерь
@@ -24,7 +25,7 @@ if(offer.length>400)errs.push('код слишком длинный для ск�
    const back=await netUnpack(await netPack(src));
    return{old:old.type==='answer'&&old.sdp===sdp,ip:back.type==='answer'&&back.sdp.includes(' 192.168.1.23 50123 typ host')&&!back.sdp.includes('TCP')&&back.sdp.includes('a=fingerprint:sha-256 '+fp)&&back.sdp.includes('a=setup:active')&&back.sdp.includes('a=ice-ufrag:ab+/')}});
  console.log('legacy code still decodes:',r.old,'| compact code keeps IPv4 candidate, keys and role:',r.ip);if(!r.old||!r.ip)errs.push('формат кода соединения сломан')}
-await B.tap('#phNet');await B.tap('#nJoin');await B.keyboard.type(offer,{delay:0});await B.keyboard.press('Enter');
+await B.tap('#phNet');await B.fill('#nName','Боря');await B.press('#nName','Enter');await B.tap('#nJoin');await B.keyboard.type(offer,{delay:0});await B.keyboard.press('Enter');
 await B.waitForFunction(()=>document.getElementById('nMy').value.length>50,null,{timeout:15000});const answer=await B.inputValue('#nMy');console.log('answer code length:',answer.length);
 await A.keyboard.type(answer,{delay:0});await A.keyboard.press('Enter');
 await A.waitForFunction(()=>NET.connected,null,{timeout:15000});await B.waitForFunction(()=>NET.connected,null,{timeout:15000});
@@ -33,6 +34,12 @@ console.log('connected: A',await A.textContent('#netStTxt'),'| B',await B.textCo
 {const nv=async p=>p.evaluate(()=>({n:document.querySelectorAll('#nViz .nv-dev').length,me:(document.querySelector('#nViz .nv-me .num')||{}).textContent,flow:document.querySelectorAll('#nViz .nv-fl').length}));
  const va=await nv(A),vb=await nv(B);console.log('viz A',JSON.stringify(va),'| B',JSON.stringify(vb));
  if(va.n!==2||vb.n!==2||va.me!=='1'||vb.me!=='2'||!va.flow||!vb.flow)errs.push('схема подключения показывает не то: '+JSON.stringify([va,vb]))}
+// имена: каждый видит имя другого, смена имени во время соединения доходит до хоста
+{const lbl=p=>p.$$eval('#nViz .lb',x=>x.map(e=>e.textContent).join(', '));await wait(500);
+ let la=await lbl(A),lb=await lbl(B);console.log('names A:',la,'| B:',lb);
+ if(!la.includes('Боря')||!la.includes('Аня · ты')||!lb.includes('Аня')||!lb.includes('Боря · ты'))errs.push('имена игроков не передались: '+la+' / '+lb);
+ await B.fill('#nName','Вова');await B.press('#nName','Enter');await wait(600);la=await lbl(A);console.log('after rename A:',la);
+ if(!la.includes('Вова'))errs.push('новое имя не дошло до хоста: '+la)}
 await wait(2500);console.log('ping shown:',await A.textContent('#netPing'));
 await B.evaluate(()=>{document.getElementById('nChat').open=true});await B.fill('#nMsg','привет');await B.tap('#nSend');await wait(300);console.log('chat on A:',await A.textContent('#nLog'));
 const gname=p=>p.textContent('#gname');
