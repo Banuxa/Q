@@ -623,7 +623,6 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
   .simon{grid-template-columns:repeat(2,110px)}.simon button{height:110px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.nsnd{margin:.6em 0 0;font-size:14px;line-height:1.4;color:var(--amber)}
 /* ===== Заставка при запуске: логотип → «Created by BenClod» → напоминание про обновления → меню ===== */
 #splash{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;transition:opacity .6s ease}
 #splash.sp-out{opacity:0;pointer-events:none}
@@ -756,8 +755,6 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
           <h3 id="nShowT"></h3>
           <p id="nShowP"></p>
           <canvas id="nQr" width="10" height="10"></canvas>
-          <div class="row"><button class="btn" id="nSndTx" type="button">🔊 Передать звуком</button></div>
-          <p class="nsnd" id="nSndTxSt" hidden></p>
           <details><summary>Нет сканера и камеры? Передать кодом</summary><p>Скопируй цифры и отправь их на другое устройство, например через мессенджер.</p><textarea id="nMy" readonly aria-label="Код подключения"></textarea><button class="btn" id="nCopy" type="button">Копировать код</button></details>
         </div>
         <div class="ncard" id="nRead">
@@ -768,8 +765,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
             <span><b>Жду код со сканера…</b><small id="nScanCount"></small></span>
             <input id="nScanIn" inputmode="none" autocomplete="off" tabindex="-1" aria-label="Поле для сканера">
           </div>
-          <div class="row"><button class="btn on" id="nScan" type="button">Считать камерой</button><button class="btn" id="nPaste" type="button">Вставить код</button><button class="btn" id="nSndRx" type="button">🎤 Принять звуком</button></div>
-          <p class="nsnd" id="nSndSt" hidden></p>
+          <div class="row"><button class="btn on" id="nScan" type="button">Считать камерой</button><button class="btn" id="nPaste" type="button">Вставить код</button></div>
           <video id="nCam" playsinline muted hidden></video>
           <details id="nManual"><summary>Ввести код вручную</summary><textarea id="nTheir" placeholder="Вставь сюда цифры кода" aria-label="Код с другого устройства"></textarea><button class="btn" id="nApply" type="button">Применить код</button></details>
         </div>
@@ -1094,7 +1090,7 @@ function netErr(t){const e=$('#nErr');e.textContent=t||'';e.hidden=!t}
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=$('#nCam');if(v){v.hidden=true;v.srcObject=null}}
 function peerClose(p){clearTimeout(p.grace);p.grace=0;try{p.dc&&p.dc.close()}catch(e){}try{p.pc&&p.pc.close()}catch(e){}}
 function netClose(){NET.peers.forEach(peerClose);if(NET.pend)peerClose(NET.pend);NET.peers=[];NET.pend=null;NET.connected=false;NET.peerAway=false;NET.seat=0;NET.seats=[0];NET.n=1;
-  clearInterval(NET.timer);NET.timer=0;keepAwake(false);stopCam();if(typeof sndStopAll==='function')sndStopAll()}
+  clearInterval(NET.timer);NET.timer=0;keepAwake(false);stopCam()}
 function netConnTxt(){const k=NET.peers.filter(p=>p.on).length;
   if(NET.role==='host')return k>1?'Подключено · игроков: '+(k+1)+' · ты игрок 1':'Подключено · ты первый игрок';
   return NET.n>2?'Подключено · ты игрок '+(NET.seat+1)+' из '+NET.n:'Подключено · ты второй игрок'}
@@ -1146,15 +1142,13 @@ async function netHost(add){if(!netSupported())return netErr('Этот брау�
   catch(e){netWait(false);netErr('Не получилось создать игру: '+(e.message||e))}}
 function netJoin(){if(!netSupported())return netErr('Этот браузер не умеет соединять устройства напрямую. Обнови Firefox или Chrome.');
   netErr('');netClose();NET.role='guest';NET.pend=netNewPeer();netStep='guest';netView();netStatus(false,'Жду код первого устройства');netFocusScan()}
-async function netApply(code,via){if(netBusy)return;netErr('');code=String(code||'').trim();if(!code)return netErr('Код пустой. Считай QR или вставь код.');const p=NET.pend,pc=p&&p.pc;if(!pc)return;
+async function netApply(code){if(netBusy)return;netErr('');code=String(code||'').trim();if(!code)return netErr('Код пустой. Считай QR или вставь код.');const p=NET.pend,pc=p&&p.pc;if(!pc)return;
   netBusy=true;scanMark('ok');
   try{const d=await netUnpack(code);
     if(NET.role==='host'){if(d.type!=='answer')throw new Error('это код первого устройства, а нужен ответный со второго');await pc.setRemoteDescription(d);netWait(true,'Соединяюсь…');if(!NET.connected)netStatus(false,'Соединяюсь…');
       setTimeout(()=>{if(!p.on&&NET.pend===p&&netStep==='host'){netWait(false);netErr('Соединение не установилось за 15 секунд. Проверь, что оба устройства в одной Wi‑Fi сети, и начни заново.')}},15000)}
     else{if(d.type!=='offer')throw new Error('это ответный код, а нужен код с первого устройства');await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());
-      netStep='guest2';netView();netWait(true,'Готовлю ответный QR…');await iceDone(pc);await netShowCode(pc.localDescription);netWait(false);netStatus(false,'Покажи QR первому устройству');
-      // код пришёл звуком — ответ сразу тоже звучит; на первом устройстве остаётся нажать «Принять звуком»
-      if(via==='snd'&&sndSendStart($('#nMy').value))toast('Код принят! На первом устройстве нажми «Принять звуком»')}}
+      netStep='guest2';netView();netWait(true,'Готовлю ответный QR…');await iceDone(pc);await netShowCode(pc.localDescription);netWait(false);netStatus(false,'Покажи QR первому устройству')}}
   catch(e){scanMark('bad');netErr('Код не подошёл: '+(e.message||e)+'. Считай его ещё раз.')}
   finally{netBusy=false}}
 async function netShowCode(desc){const code=await netPack(desc);$('#nMy').value=code;
@@ -1181,7 +1175,7 @@ document.addEventListener('keydown',e=>{if(!scanActive()||e.ctrlKey||e.metaKey||
 function netFocusScan(){if(!scanActive())return;const i=$('#nScanIn');try{i.focus({preventScroll:true})}catch(e){}}
 function peerOpen(p){if(p.on||p.dead)return;if(NET.pend===p)NET.pend=null;p.on=true;p.lastPong=performance.now();
   p.seat=NET.role==='host'?NET.peers.reduce((m,x)=>Math.max(m,x.seat),0)+1:0;NET.peers.push(p);NET.peers.sort((x,y)=>x.seat-y.seat);
-  stopCam();sndStopAll();netWait(false);netStep='ok';keepAwake(true);if(!NET.timer)NET.timer=setInterval(netTick,2000);
+  stopCam();netWait(false);netStep='ok';keepAwake(true);if(!NET.timer)NET.timer=setInterval(netTick,2000);
   const more=NET.role==='host'&&NET.peers.length>1;netRoster();netRefresh();netView();toast(more?'Подключён игрок '+(p.seat+1):'Устройства соединены!');beep(880,.15,'triangle',.06);
   // хост уже в игре на нескольких: новичок сразу открывает её же
   if(more&&cur&&isNet(cur)&&isMulti(cur.id))NET.send({t:'open',game:cur.id},p.seat)}
@@ -1219,12 +1213,12 @@ function netView(){const c=NET.connected,s=netStep,host=NET.role==='host',flow=s
     $('#nShowP').textContent=host?'На втором устройстве нажми «Подключиться» и считай этот код: камерой, сканером или скопируй его.':'Поднеси экран к сканеру или камере первого устройства. Соединение установится само.';
     $('#nReadT').textContent=host?'2. Считай ответный QR со второго устройства':'1. Считай QR с первого устройства';
     $('#nReadP').textContent=host?'Поднеси экран второго устройства к сканеру — код применится сам.':'Сканером, камерой или через «Вставить код»: например, считай QR приложением камеры телефона, скопируй и вставь.';
-    $('#nScan').hidden=!camPossible();$('#nSndTx').hidden=!sndOk();$('#nSndRx').hidden=!micOk();scanMark('');$('#nScanCount').textContent=''}
+    $('#nScan').hidden=!camPossible();scanMark('');$('#nScanCount').textContent=''}
   const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ngame';b.innerHTML=icoSvg(g.id,'sm')+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)})}
 function showNet(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';
   $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;document.documentElement.classList.remove('ingame');$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0);netFocusScan()}
-$('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();sndStopAll();toMenu()};
-$('#nHost').onclick=netHost;$('#nAdd').onclick=()=>netHost(true);$('#nAddStop').onclick=()=>{if(NET.pend){peerClose(NET.pend);NET.pend=null}stopCam();sndStopAll();netErr('');netWait(false);netStep='ok';netView()};$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;$('#nPaste').onclick=netPaste;
+$('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();toMenu()};
+$('#nHost').onclick=netHost;$('#nAdd').onclick=()=>netHost(true);$('#nAddStop').onclick=()=>{if(NET.pend){peerClose(NET.pend);NET.pend=null}stopCam();netErr('');netWait(false);netStep='ok';netView()};$('#nJoin').onclick=netJoin;$('#nApply').onclick=()=>netApply($('#nTheir').value);$('#nScan').onclick=netScan;$('#nPaste').onclick=netPaste;
 $('#nScanBox').onclick=()=>netFocusScan();
 $('#nReset').onclick=()=>{netClose();netStep='pick';netStatus(false,'Не подключено');$('#nTheir').value='';$('#nMy').value='';netErr('');netWait(false);netView()};
 $('#nCopy').onclick=async()=>{const t=$('#nMy');try{await navigator.clipboard.writeText(t.value);toast('Код скопирован')}catch(e){t.focus();t.select();try{document.execCommand('copy');toast('Код скопирован')}catch(_){toast('Выдели код и скопируй вручную')}}};
@@ -1236,73 +1230,6 @@ netStatus(false,'Не подключено');
 function hardExit(){if(hardExit.busy)return;hardExit.busy=true;NET.send({t:'bye'});
   setTimeout(()=>{netClose();try{window.close()}catch(e){}setTimeout(()=>{try{location.replace('about:blank')}catch(e){document.body.innerHTML=''}},300)},80)}
 document.querySelectorAll('.js-exit').forEach(b=>{b.addEventListener('click',hardExit)});
-
-/* ===== Код подключения звуком: запасной способ, если сканер или камера не читают QR =====
-   Два «голоса» звучат одновременно, у каждого 17 тонов: 16 значений полубайта и тон «повтор» (значение совпало с прошлым тоном).
-   Поэтому соседние символы всегда звучат по-разному и приёмнику не нужны часы: новый символ — когда сменились оба голоса.
-   Кадр: синхротон → длина → байты кода → CRC-16. Передача идёт по кругу; приёмник сверяет повторы и голосует по каждому символу. */
-const SND={f0:1312.5,a:1875,b:3656.25,st:93.75,sym:.085,sync:.4,gap:.3};
-const sndFA=k=>SND.a+k*SND.st,sndFB=k=>SND.b+k*SND.st;
-function crc16(b){let c=0xffff;for(const x of b){c^=x<<8;for(let i=0;i<8;i++)c=c&0x8000?((c<<1)^0x1021)&0xffff:(c<<1)&0xffff}return c}
-function codeBytes(code){try{const h=BigInt(String(code).replace(/\D/g,'')).toString(16);if(h.length%2!==1)return null;const b=[parseInt(h[0],16)];for(let i=1;i<h.length;i+=2)b.push(parseInt(h.substr(i,2),16));return b.length<=250?b:null}catch(e){return null}}
-function bytesCode(b){let h=b[0].toString(16);for(let i=1;i<b.length;i++)h+=b[i].toString(16).padStart(2,'0');return BigInt('0x'+h).toString(10)}
-function sndFrame(code){const d=codeBytes(code);if(!d)return null;const F=[d.length,...d],c=crc16(F);F.push(c>>8,c&255);let pa=-1,pb=-1;
-  return F.map(x=>{let a=x>>4,b=x&15;if(a===pa)a=16;if(b===pb)b=16;pa=a;pb=b;return[a,b]})}
-function sndDecode(T){let va=0,vb=0;const F=T.map(([a,b])=>{va=a===16?va:a;vb=b===16?vb:b;return va<<4|vb});
-  if(F.length<4||F[0]!==F.length-3)return null;if((F[F.length-2]<<8|F[F.length-1])!==crc16(F.slice(0,-2)))return null;try{return bytesCode(F.slice(1,-2))}catch(e){return null}}
-// три генератора (синхротон и два голоса); частоты и громкость расписываются заранее по часам AudioContext
-function sndVoices(ctx,dest){const mk=f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(dest);o.start();return[o,g]};
-  const [s,gs]=mk(SND.f0),[a,ga]=mk(sndFA(0)),[b,gb]=mk(sndFB(0));return{gs,a,ga,b,gb,stop(){[s,a,b].forEach(x=>{try{x.stop()}catch(e){}})}}}
-function sndPass(o,T,t){const v=(g,x,at)=>g.gain.setTargetAtTime(x,at,.004);
-  v(o.gs,.55,t);v(o.gs,0,t+SND.sync);let x=t+SND.sync;v(o.ga,.38,x);v(o.gb,.38,x);
-  T.forEach(([a,b])=>{o.a.frequency.setValueAtTime(sndFA(a),x);o.b.frequency.setValueAtTime(sndFB(b),x);x+=SND.sym});
-  v(o.ga,0,x);v(o.gb,0,x);return x+SND.gap}
-/* приёмник: получает спектр (dB) каждые ~10 мс, ловит синхротон, собирает символы; done(код) — когда CRC сошёлся */
-function sndReceiver(sr,fft,done,prog){
-  const bin=f=>Math.round(f*fft/sr),A=[...Array(17)].map((_,k)=>bin(sndFA(k))),B=[...Array(17)].map((_,k)=>bin(sndFB(k))),S=bin(SND.f0);
-  let buf,mode=0,syncN=0,quiet=0,cand=-1,cn=0,last=null,T=[],fin=false;const passes=[];
-  const lv=i=>Math.max(-200,buf[i-1],buf[i],buf[i+1]);
-  // ex — тон прошлого символа: следующий символ всегда другой, а прошлый ещё звучит эхом, поэтому его не считаем, но новый должен быть не тише его
-  const top=(idx,ex)=>{const v=idx.map((b,k)=>k===ex?-200:lv(b)),s=[...v].sort((x,y)=>y-x);return{k:v.indexOf(s[0]),best:s[0],second:s[1],med:s[8],exl:ex>=0?lv(idx[ex]):-200}};
-  const finish=r=>{fin=true;done(r)};
-  function endPass(){mode=0;if(T.length<4)return;const r=sndDecode(T);if(r)return finish(r);passes.push(T);
-    const same=passes.filter(p=>p.length===T.length);
-    if(same.length>=2){const V=T.map((_,i)=>[0,1].map(j=>{const c={};same.forEach(p=>{const x=p[i][j];c[x]=(c[x]||0)+1});return+Object.keys(c).sort((x,y)=>c[y]-c[x])[0]}));const r2=sndDecode(V);if(r2)return finish(r2)}
-    prog('retry',passes.length,0,T)}
-  return b=>{if(fin)return;buf=b;const a=top(A,last?last[0]:-1),c=top(B,last?last[1]:-1),s=lv(S),noise=Math.min(a.med,c.med);
-    if(s>-120&&s>noise+20&&s>Math.max(a.best,a.exl)+8&&s>Math.max(c.best,c.exl)+8){if(mode===1)endPass();quiet=0;if(++syncN===8)prog('sync');return}
-    if(syncN>=8){mode=1;T=[];last=null;cand=-1;cn=0}   // синхротон кончился — дальше данные
-    syncN=0;if(mode!==1)return;
-    const loud=x=>Math.max(x.best,x.exl)>x.med+12,ok=x=>x.best>-120&&x.best>x.med+12&&x.best>x.second+4&&x.best>=x.exl-1;
-    if(!loud(a)&&!loud(c)){if(++quiet>=12&&T.length)endPass();cand=-1;return}quiet=0;
-    if(!ok(a)||!ok(c)){cand=-1;return}
-    const k=a.k*17+c.k;if(k===cand)cn++;else{cand=k;cn=1}
-    if(cn===3){T.push([a.k,c.k]);last=[a.k,c.k];cand=-1;
-      const tot=T[0][0]<16&&T[0][1]<16?(T[0][0]<<4|T[0][1])+3:0;prog('data',T.length,tot);if(tot&&T.length>=tot)endPass()}}}
-let sndTx=null,sndRx=null;
-const sndOk=()=>!!(window.AudioContext||window.webkitAudioContext);
-const micOk=()=>sndOk()&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-function sndSendStart(code){sndSendStop();const T=sndFrame(code);if(!T||!sndOk())return false;
-  const ctx=new(window.AudioContext||window.webkitAudioContext)();try{ctx.resume()}catch(e){}const o=sndVoices(ctx,ctx.destination);
-  let next=ctx.currentTime+.2;const fill=()=>{while(next<ctx.currentTime+2)next=sndPass(o,T,next)};fill();
-  sndTx={ctx,o,iv:setInterval(fill,500)};sndUi();sndSt('#nSndTxSt','Звучит код по кругу. Громкость — на максимум, динамик этого телефона поднеси к микрофону другого. На другом нажми «Принять звуком».');return true}
-function sndSendStop(){if(!sndTx)return;clearInterval(sndTx.iv);try{sndTx.o.stop();sndTx.ctx.close()}catch(e){}sndTx=null;sndSt('#nSndTxSt','');sndUi()}
-async function sndListenStart(){sndListenStop();sndSendStop();netErr('');let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
-  catch(e){netErr('Микрофон недоступен: разреши его браузеру. Если аркада открыта файлом, открой её по ссылке banuxa.github.io/Q/Game.html.');return}
-  const ctx=new(window.AudioContext||window.webkitAudioContext)();try{await ctx.resume()}catch(e){}
-  const an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0;ctx.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(an.frequencyBinCount);
-  const rx=sndReceiver(ctx.sampleRate,an.fftSize,code=>{sndListenStop();beep(990,.12,'triangle',.06);netApply(code,'snd')},
-    (st,n,tot)=>sndSt('#nSndSt',st==='sync'?'Слышу сигнал…':st==='data'?'Принимаю код: '+(tot?Math.min(99,Math.round(n/tot*100))+' %':'…'):'Не всё расслышал, слушаю следующий повтор ('+n+')…'));
-  sndRx={stream,ctx,iv:setInterval(()=>{an.getFloatFrequencyData(buf);rx(buf)},10)};sndUi();sndSt('#nSndSt','Слушаю… Поднеси телефоны близко друг к другу.')}
-function sndListenStop(){if(!sndRx)return;clearInterval(sndRx.iv);try{sndRx.stream.getTracks().forEach(t=>t.stop());sndRx.ctx.close()}catch(e){}sndRx=null;sndSt('#nSndSt','');sndUi()}
-function sndStopAll(){sndSendStop();sndListenStop()}
-function sndSt(id,t){const e=$(id);if(e){e.textContent=t||'';e.hidden=!t}}
-function sndUi(){const tx=$('#nSndTx'),rx=$('#nSndRx');tx.textContent=sndTx?'■ Остановить звук':'🔊 Передать звуком';tx.classList.toggle('on',!!sndTx);
-  rx.textContent=sndRx?'■ Не слушать':'🎤 Принять звуком';rx.classList.toggle('on',!!sndRx)}
-$('#nSndTx').onclick=()=>{if(sndTx)return sndSendStop();sndListenStop();if(!sndSendStart($('#nMy').value))netErr('Этот код не получится передать звуком. Считай QR или скопируй код.')};
-$('#nSndRx').onclick=()=>{if(sndRx)sndListenStop();else sndListenStart()};
-sndUi();
 
 /* ===== Рабочий стол (режим монитора) ===== */
 const ICO={
