@@ -1,5 +1,5 @@
 // Запуск: node tests/net.js (нужен Playwright: require('playwright'))
-const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','index.html');
+const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','Game.html');
 // Два «устройства» (две вкладки) соединяются по WebRTC, код вводится имитацией сканера; доигрываются все сетевые игры.
 const {chromium}=require('playwright');
 const URL=PAGE;

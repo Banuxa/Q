@@ -1,5 +1,5 @@
 // Запуск: node tests/smoke.js (нужен Playwright: require('playwright'))
-const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','index.html');
+const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','Game.html');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1366,height:768},hasTouch:true});await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});

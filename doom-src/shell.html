@@ -296,7 +296,7 @@ window.DG={
   applyMode();
   fsB.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.then)p.then(()=>{if(document.fullscreenElement&&mode==='phone'&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}catch(e){}fsB.blur()};
   document.addEventListener('fullscreenchange',()=>{fsB.textContent=document.fullscreenElement?'Обычный экран':'Во весь экран'});
-  $('back').onclick=()=>{if(history.length>1)history.back();else location.href='index.html'};
+  $('back').onclick=()=>{if(history.length>1)history.back();else location.href='Game.html'};
 
   /* boot: unpack WAD, wait for the runtime, then start on a tap (audio needs a gesture) */
   async function unpack(){
