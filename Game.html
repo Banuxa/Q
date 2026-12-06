@@ -623,6 +623,32 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
   .simon{grid-template-columns:repeat(2,110px)}.simon button{height:110px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== Схема подключённых устройств (экран «Игра по сети») ===== */
+.nviz{max-width:440px;margin:4px auto 6px}
+.nviz svg{display:block;width:100%;height:auto;overflow:visible}
+.nv-ln{stroke:#5ad6e6;stroke-width:2;opacity:.25}
+.nv-fl{stroke:#5ad6e6;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 10;animation:nvFlow .8s linear infinite}
+@keyframes nvFlow{to{stroke-dashoffset:-12}}
+.nv-weak .nv-fl,.nv-weak .nv-dot{stroke:#ffb547;fill:#ffb547}.nv-weak .nv-fl{animation-duration:2.6s}
+.nv-wait .nv-fl{stroke:#ff6f91;animation:nvFlow 2.6s linear infinite,nvBlink 1s steps(2) infinite}.nv-wait .nv-dot{display:none}
+.nv-away .nv-fl{animation:none;opacity:.35}.nv-away .nv-dot{display:none}
+@keyframes nvBlink{50%{opacity:.15}}
+.nv-dot{fill:#5ad6e6}
+.nv-dev .b{fill:#272b5a;stroke:#5ad6e6;stroke-width:2}.nv-dev .s{fill:#14162e}
+.nv-dev.nv-me .b{stroke:#ffb547;fill:#3a2f3f}
+.nv-dev .num{font:17px var(--display);fill:#eeedf7;text-anchor:middle;dominant-baseline:central}
+.nv-dev .lb{font:600 12px var(--body);fill:#eeedf7;text-anchor:middle}.nv-dev.nv-me .lb{fill:#ffb547}
+.nv-dev .st{font:11px var(--body);fill:#ff6f91;text-anchor:middle}
+.nv-dev.nv-away>g{opacity:.4}
+.nv-in{transform-box:fill-box;transform-origin:center;animation:nvPop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes nvPop{from{transform:scale(0);opacity:0}}
+.nv-ring{fill:none;stroke:#5ad6e6;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:nvRing 2.2s ease-out infinite}
+.nv-ring.r2{animation-delay:1.1s}
+@keyframes nvRing{from{transform:scale(.5);opacity:.8}to{transform:scale(1.35);opacity:0}}
+.nv-plus{cursor:pointer;animation:nvBreathe 2.2s ease-in-out infinite}.nv-plus .b{fill:transparent;stroke:#7f83b5;stroke-width:2;stroke-dasharray:4 4}
+.nv-plus .num{fill:#a2a5cf}.nv-plus .lb{fill:#a2a5cf;font-weight:400}.nv-plus:hover .b{stroke:#5ad6e6}
+@keyframes nvBreathe{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.nviz *{animation:none!important}}
 /* ===== Заставка при запуске: логотип → «Created by BenClod» → напоминание про обновления → меню ===== */
 #splash{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;transition:opacity .6s ease}
 #splash.sp-out{opacity:0;pointer-events:none}
@@ -773,6 +799,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
     </div>
     <div class="ncard nok" id="nOk" hidden>
       <h3>✓ Устройства соединены</h3>
+      <div class="nviz" id="nViz" aria-hidden="true"></div>
       <p>Выбери игру: у соперника она откроется сама. «Заново» перезапускает партию у обоих.</p>
       <div class="nplayers"><span id="nPlayers"></span><button class="btn" id="nAdd" type="button" hidden>＋ Подключить ещё игрока</button></div>
       <div class="ngames" id="nGames"></div>
@@ -1044,7 +1071,7 @@ const NET={peers:[],pend:null,role:null,connected:false,seat:0,seats:[0],n:1,han
 const isMulti=id=>{const g=games.find(x=>x.id===id);return!!(g&&g.net&&g.net.multi)};
 const peerName=p=>NET.n>2?'Игрок '+(p.seat+1):'Соперник';
 const isNet=g=>!!(g&&g.net&&store.get(g.net.key,null)===g.net.val);
-let netGameOpen=null,netStep='pick',camStream=null,netBusy=false;
+let netGameOpen=null,netStep='pick',camStream=null,netBusy=false,nvSig='';const nvSeen=new Set();
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3500)}
 /* Код подключения — только цифры: не зависит от раскладки клавиатуры сканера и даёт компактный QR (числовой режим) */
 /* Компактный код: из SDP берём только то, что нужно для соединения (ключи ICE, отпечаток DTLS, роль, UDP-адреса),
@@ -1090,12 +1117,12 @@ function netErr(t){const e=$('#nErr');e.textContent=t||'';e.hidden=!t}
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=$('#nCam');if(v){v.hidden=true;v.srcObject=null}}
 function peerClose(p){clearTimeout(p.grace);p.grace=0;try{p.dc&&p.dc.close()}catch(e){}try{p.pc&&p.pc.close()}catch(e){}}
 function netClose(){NET.peers.forEach(peerClose);if(NET.pend)peerClose(NET.pend);NET.peers=[];NET.pend=null;NET.connected=false;NET.peerAway=false;NET.seat=0;NET.seats=[0];NET.n=1;
-  clearInterval(NET.timer);NET.timer=0;keepAwake(false);stopCam()}
+  clearInterval(NET.timer);NET.timer=0;keepAwake(false);stopCam();netViz()}
 function netConnTxt(){const k=NET.peers.filter(p=>p.on).length;
   if(NET.role==='host')return k>1?'Подключено · игроков: '+(k+1)+' · ты игрок 1':'Подключено · ты первый игрок';
   return NET.n>2?'Подключено · ты игрок '+(NET.seat+1)+' из '+NET.n:'Подключено · ты второй игрок'}
 function netRefresh(){const on=NET.peers.filter(p=>p.on);NET.connected=on.length>0;NET.peerAway=on.some(p=>p.away);if(!NET.connected)return;
-  netStatus(true,on.some(p=>p.grace)?'Связь прерывается… ждём':on.some(p=>p.weak)?'Слабая связь…':netConnTxt())}
+  netStatus(true,on.some(p=>p.grace)?'Связь прерывается… ждём':on.some(p=>p.weak)?'Слабая связь…':netConnTxt());netViz()}
 // состав игроков: хост рассылает его всем, игры (net.multi) получают {roster:1}
 function netRoster(){if(NET.role!=='host')return;NET.seats=[0,...NET.peers.filter(p=>p.on).map(p=>p.seat)];NET.n=NET.seats.length;
   NET.peers.forEach(p=>{if(p.on)NET.send({t:'roster',seats:NET.seats,you:p.seat},p.seat)});rosterChanged()}
@@ -1214,7 +1241,32 @@ function netView(){const c=NET.connected,s=netStep,host=NET.role==='host',flow=s
     $('#nReadT').textContent=host?'2. Считай ответный QR со второго устройства':'1. Считай QR с первого устройства';
     $('#nReadP').textContent=host?'Поднеси экран второго устройства к сканеру — код применится сам.':'Сканером, камерой или через «Вставить код»: например, считай QR приложением камеры телефона, скопируй и вставь.';
     $('#nScan').hidden=!camPossible();scanMark('');$('#nScanCount').textContent=''}
-  const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ngame';b.innerHTML=icoSvg(g.id,'sm')+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)})}
+  const gl=$('#nGames');gl.innerHTML='';games.filter(g=>g.net).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ngame';b.innerHTML=icoSvg(g.id,'sm')+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>{store.set(g.net.key,g.net.val);openGame(g)};gl.appendChild(b)});netViz()}
+/* схема подключения: первое устройство (хост) в центре, остальные вокруг; по линиям бегут данные.
+   Видно, сколько устройств за столом, кто «ты» и у кого проблемы со связью (жёлтая — слабая, красная мигает — ждём, бледная — свернул игру).
+   Пустой «＋» у хоста — подключить ещё игрока. Новое устройство появляется с анимацией. */
+const NV_ANG={1:[0],2:[0,180],3:[-60,60,180],4:[-45,45,135,225],5:[-90,-18,54,126,198]};
+function netViz(){const box=$('#nViz');if(!box)return;if(!NET.connected){nvSeen.clear();nvSig='';box.innerHTML='';return}if($('#nOk').hidden)return;
+  const host=NET.role==='host',hp=host?null:NET.peers.find(p=>p.on),on=NET.peers.filter(p=>p.on);
+  const seats=host?[0,...on.map(p=>p.seat)]:(NET.seats.length?NET.seats.slice():[0,NET.seat]),me=host?0:NET.seat,guests=seats.filter(s=>s!==0).sort((a,b)=>a-b);
+  const pst=p=>!p?'':p.grace?'wait':p.away?'away':p.weak?'weak':'';
+  const link=s=>host?pst(on.find(p=>p.seat===s)):(s===me&&hp?pst(Object.assign({},hp,{away:false})):'');   // гость знает только свою линию к хосту
+  const away=s=>host?(s!==0&&pst(on.find(p=>p.seat===s))==='away'):(s===0&&!!hp&&hp.away);
+  const plus=host&&guests.length<5,slots=guests.length+(plus?1:0),ang=NV_ANG[Math.max(1,slots)]||NV_ANG[5];
+  const sig=[host,me,guests.join(','),plus,guests.map(link).join(','),seats.map(away).join(',')].join('|');if(sig===nvSig)return;nvSig=sig;
+  const W=340,H=272,cx=W/2,cy=124,rx=132,ry=90,pos=i=>{const a=ang[i]*Math.PI/180;return[Math.round(cx+rx*Math.cos(a)),Math.round(cy+ry*Math.sin(a))]};
+  const dev=(s,x,y,big)=>{const w=big?34:28,h=big?52:44,isMe=s===me,cls='nv-dev'+(isMe?' nv-me':'')+(away(s)?' nv-away':''),st=away(s)?'свернул игру':'';
+    return '<g class="'+cls+'"><g class="'+(nvSeen.has(s)?'':'nv-in')+'"><rect class="b" x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="6"/><rect class="s" x="'+(x-w/2+4)+'" y="'+(y-h/2+6)+'" width="'+(w-8)+'" height="'+(h-14)+'" rx="2"/>'+
+      '<text class="num" x="'+x+'" y="'+(y-1)+'">'+(s+1)+'</text><text class="lb" x="'+x+'" y="'+(y+h/2+16)+'">'+(isMe?'Ты':'Игрок '+(s+1))+'</text>'+(st?'<text class="st" x="'+x+'" y="'+(y+h/2+30)+'">'+st+'</text>':'')+'</g></g>'};
+  let lines='',devs='',rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  guests.forEach((s,i)=>{const [x,y]=pos(i),L=link(s),d='M'+cx+' '+cy+' L'+x+' '+y;
+    lines+='<g class="nv-link'+(L?' nv-'+L:'')+'"><path class="nv-ln" d="'+d+'"/><path class="nv-fl" d="'+d+'"/>'+
+      (rm?'':'<circle class="nv-dot" r="3.5"><animateMotion dur="1.5s" repeatCount="indefinite" path="'+d+'"/></circle><circle class="nv-dot" r="3.5"><animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="'+d+'"/></circle>')+'</g>';
+    devs+=dev(s,x,y,false)});
+  if(plus){const [x,y]=pos(guests.length);devs+='<g class="nv-plus" role="button"><rect class="b" x="'+(x-14)+'" y="'+(y-22)+'" width="28" height="44" rx="6"/><text class="num" x="'+x+'" y="'+(y-1)+'">＋</text><text class="lb" x="'+x+'" y="'+(y+38)+'">ещё игрок</text></g>'}
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+lines+'<circle class="nv-ring" cx="'+cx+'" cy="'+cy+'" r="34"/><circle class="nv-ring r2" cx="'+cx+'" cy="'+cy+'" r="34"/>'+devs+dev(0,cx,cy,true)+'</svg>';
+  seats.forEach(s=>nvSeen.add(s))}
+$('#nViz').addEventListener('click',e=>{if(e.target.closest('.nv-plus'))netHost(true)});
 function showNet(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';
   $('#menu').hidden=true;$('#desk').hidden=true;$('#view').hidden=true;document.documentElement.classList.remove('ingame');$('#netv').hidden=false;netView();if(window.__ready){renderTaskApps();phShow(false)}window.scrollTo(0,0);netFocusScan()}
 $('#netBtn').onclick=showNet;$('#netInd').onclick=showNet;$('#netBack').onclick=()=>{stopCam();toMenu()};

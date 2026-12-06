@@ -29,6 +29,10 @@ await B.waitForFunction(()=>document.getElementById('nMy').value.length>50,null,
 await A.keyboard.type(answer,{delay:0});await A.keyboard.press('Enter');
 await A.waitForFunction(()=>NET.connected,null,{timeout:15000});await B.waitForFunction(()=>NET.connected,null,{timeout:15000});
 console.log('connected: A',await A.textContent('#netStTxt'),'| B',await B.textContent('#netStTxt'));
+// схема подключения: на обоих видно два устройства, «Ты» — у хоста первое, у гостя второе
+{const nv=async p=>p.evaluate(()=>({n:document.querySelectorAll('#nViz .nv-dev').length,me:(document.querySelector('#nViz .nv-me .num')||{}).textContent,flow:document.querySelectorAll('#nViz .nv-fl').length}));
+ const va=await nv(A),vb=await nv(B);console.log('viz A',JSON.stringify(va),'| B',JSON.stringify(vb));
+ if(va.n!==2||vb.n!==2||va.me!=='1'||vb.me!=='2'||!va.flow||!vb.flow)errs.push('схема подключения показывает не то: '+JSON.stringify([va,vb]))}
 await wait(2500);console.log('ping shown:',await A.textContent('#netPing'));
 await B.evaluate(()=>{document.getElementById('nChat').open=true});await B.fill('#nMsg','привет');await B.tap('#nSend');await wait(300);console.log('chat on A:',await A.textContent('#nLog'));
 const gname=p=>p.textContent('#gname');
