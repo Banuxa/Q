@@ -283,7 +283,7 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .chb .l .co{color:#7d82c6}.chb .d .co{color:#dcd7f2}
 .chb .cf{right:3px;bottom:2px}.chb .cr{left:3px;top:2px}
 .chb .co.n{display:block}.chb.flip .co.n{display:none}.chb.flip .co.f{display:block}
-.board .hint{box-shadow:inset 0 0 0 5px #5ad6e6,inset 0 0 0 999px rgba(90,214,230,.3)}
+.board .bhint{box-shadow:inset 0 0 0 5px #5ad6e6,inset 0 0 0 999px rgba(90,214,230,.3)}
 .chpromo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,11,28,.55);z-index:4;border-radius:6px}
 .chpromo>div{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:90%}
 .chpromo>div>span{width:100%;text-align:center;font-weight:700}
@@ -2126,7 +2126,7 @@ reg({id:'chess',name:'Шахматы',tag:'Настольные',net:{key:'ch.mo
     for(let i=0;i<64;i++){const p=S.b[i],e=cells[i],pc=pcs[i];pc.textContent=p?G[Math.abs(p)]+'︎':'';pc.className='pc '+(p>0?'w':'b');
       const t=hints&&tg.find(m=>m.t===i);e.classList.toggle('tg',!!t);e.classList.toggle('capt',!!(t&&t.cap));
       e.classList.toggle('sel',i===sel);e.classList.toggle('last',!!last&&(i===last.f||i===last.t));e.classList.toggle('chk',i===chk);
-      e.classList.toggle('hint',!!hintMv&&(i===hintMv.f||i===hintMv.t));
+      e.classList.toggle('bhint',!!hintMv&&(i===hintMv.f||i===hintMv.t));
       e.classList.toggle('can',hints&&my&&sel<0&&ms.some(m=>m.f===i))}
     bd.classList.toggle('flip',me<0);bars();histR();a.score(Math.floor(hist.length/2)+1);
     undoB.disabled=done&&net||busy||!hist.length;resB.disabled=done||!ready;if(drawB)drawB.disabled=done||!ready;
