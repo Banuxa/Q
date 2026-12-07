@@ -1,6 +1,6 @@
-// Запуск: node tests/layout.js — каждая игра помещается в экран монитора (1366×768) и телефона (Pixel 7 и 360×720, портрет и ландшафт):
+// Запуск: node служебное/tests/layout.js — каждая игра помещается в экран монитора (1366×768) и телефона (Pixel 7 и 360×720, портрет и ландшафт):
 // поле и кнопки не уходят за нижний край и под панель задач, нет горизонтальной прокрутки, кнопки панели телефона не меньше 44 px.
-const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','Game.html');
+const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium,devices}=require('playwright');
 const MODES=[['монитор',{viewport:{width:1366,height:768},hasTouch:true},'monitor'],['телефон',{...devices['Pixel 7'],deviceScaleFactor:1},'phone'],['телефон, ландшафт',{...devices['Pixel 7 landscape'],deviceScaleFactor:1},'phone'],
   // реальный телефон пользователя: вкладка 360×720, в ландшафте ≈ 720×290

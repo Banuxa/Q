@@ -1,5 +1,5 @@
-// Запуск: node tests/splash.js — заставка: логотип и автор → напоминание про обновления → меню; касание пропускает
-const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','Game.html');
+// Запуск: node служебное/tests/splash.js — заставка: логотип и автор → напоминание про обновления → меню; касание пропускает
+const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];const fail=m=>{errs.push(m);console.log('  ОШИБКА:',m)};
 const open=async(q,vp)=>{const ctx=await b.newContext({viewport:vp||{width:1366,height:768},hasTouch:true});const p=await ctx.newPage();p.on('pageerror',e=>fail(e.message));await p.goto(PAGE+q);return p};

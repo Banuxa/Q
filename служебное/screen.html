@@ -82,7 +82,7 @@ button,select,input{font:inherit;color:var(--fg)}
   </span>
   <button class="btn" type="button" id="save">＋ Вкладка</button>
   <button class="btn" type="button" id="del" hidden>✕ Удалить вкладку</button>
-  <a class="btn" id="open" href="Game.html" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none;color:var(--fg)">Открыть аркаду</a>
+  <a class="btn" id="open" href="../Game.html" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;text-decoration:none;color:var(--fg)">Открыть аркаду</a>
 </div>
 <div class="info" id="pinfo"></div>
 <div class="stagebox" id="box"><div class="device" id="dev"><iframe id="fr" title="Аркада" src="about:blank"></iframe></div><div class="dim" id="dimt"></div></div>
@@ -161,7 +161,7 @@ const effMode=()=>mode!=='auto'?mode:(Math.min(W,H)<700?'phone':'monitor');
 let lastSrc='';
 function setSize(w,h,reload){W=Math.max(200,Math.min(3840,Math.round(w)||0));H=Math.max(200,Math.min(2160,Math.round(h)||0));$('#w').value=W;$('#h').value=H;
   document.querySelectorAll('.seg .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
-  const src='Game.html?mode='+effMode();if(src!==lastSrc||reload===true&&!$('#fr').src.includes('Game.html')){lastSrc=src;$('#fr').src=src}
+  const src='../Game.html?mode='+effMode();if(src!==lastSrc||reload===true&&!$('#fr').src.includes('Game.html')){lastSrc=src;$('#fr').src=src}
   $('#open').href=src;fit()}
 function fit(){const box=$('#box'),fr=$('#fr'),dev=$('#dev');
   box.style.setProperty('--ph',Math.max(260,Math.min(innerHeight*.78,H+40))+'px');

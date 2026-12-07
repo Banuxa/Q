@@ -1,8 +1,8 @@
-// Запуск: node tests/durak-net.js — «Дурак» по сети на нескольких телефонах.
+// Запуск: node служебное/tests/durak-net.js — «Дурак» по сети на нескольких телефонах.
 // Первое устройство (A) подключает трёх гостей по очереди (обмен кодами, как сканером), все играют случайными допустимыми ходами
 // до конца партии: подкидной (подкидывают все) и переводной (подкидывает только ходивший). Проверяем, что все видят одно и то же,
 // карты не теряются (36), а при отключении игрока партия прерывается у всех.
-const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','Game.html');
+const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium}=require('playwright');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']});const errs=[];

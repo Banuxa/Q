@@ -1,7 +1,7 @@
-// Запуск: node tests/poker-net.js — «Покер» по сети на трёх телефонах.
+// Запуск: node служебное/tests/poker-net.js — «Покер» по сети на трёх телефонах.
 // Первое устройство (A) подключает двух гостей, все играют случайными допустимыми действиями кнопками до конца турнира.
 // Проверяем: фишки не теряются, чужие карты не видны до вскрытия, у всех один победитель; ушедший игрок сбрасывает карты, игра идёт дальше.
-const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','Game.html');
+const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium}=require('playwright');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns']});const errs=[];
