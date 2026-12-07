@@ -1905,12 +1905,15 @@ reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:'В ка�
 
 
 /* ========== 19. Шашки ========== */
-reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mode',val:'net'},desc:'Русские шашки: бить обязательно, дамка ходит на любое расстояние. Против компьютера или вдвоём на одном экране.',bestLabel:'Побед',scoreLabel:'Белые : Чёрные',hint:'Коснись своей шашки (они подсвечены), затем клетки, куда идти · если бьёшь несколько, касайся клеток по очереди',start(a){
+reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mode',val:'net'},desc:'Русские шашки: бить обязательно, дамка ходит на любое расстояние. Компьютер четырёх уровней — от новичка до сильного, вдвоём на одном экране или по сети.',bestLabel:'Побед',scoreLabel:'Белые : Чёрные',hint:'Коснись своей шашки (они подсвечены), затем клетки, куда идти · если бьёшь несколько, касайся клеток по очереди',start(a){
   let mode=store.get('ck.mode','ai');
   const row=a.el('div','row');
   a.opt('Против компьютера',row,()=>{store.set('ck.mode','ai');openGame(cur)},mode==='ai'?'on':'');
   a.opt('Вдвоём',row,()=>{store.set('ck.mode','two');openGame(cur)},mode==='two'?'on':'');
   a.opt('По сети',row,()=>{store.set('ck.mode','net');openGame(cur)},mode==='net'?'on':'');
+  // уровни компьютера: глубина просчёта, «шум» в оценке (чем больше, тем чаще ошибается), доля случайных ходов
+  const LVN=['Новичок','Лёгкий','Средний','Сильный'],lvl=clamp(store.get('ck.lvl',1)|0,0,3);
+  if(mode==='ai')LVN.forEach((t,i)=>a.opt(t,row,()=>{store.set('ck.lvl',i);openGame(cur)},lvl===i?'on':''));
   const net=mode==='net',undoB=a.btn('↶ Отменить ход',row,()=>undo());undoB.hidden=net;
   if(net&&!a.netGate())return;
   const me=net&&NET.role!=='host'?-1:1;
@@ -1941,7 +1944,10 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mod
   function nega(b,s,d,al,be){const ms=moves(b,s);if(!ms.length)return -100000+(10-d);
     if(d<=0&&(!ms[0].caps.length||d<=-4))return s*ev(b);
     let best=-1e9;for(const m of ms){const v=-nega(apply(b,m,s),-s,d-1,-be,-al);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}return best}
-  function aiPick(){const ms=shuffle(moves(b,-1));let bm=ms[0],bv=-1e9;for(const m of ms){const v=-nega(apply(b,m,-1),1,4,-1e9,1e9);if(v>bv){bv=v;bm=m}}return bm}
+  const LV=[{d:0,nz:180,rnd:.3},{d:1,nz:80,rnd:.05},{d:2,nz:30,rnd:0},{d:4,nz:0,rnd:0}];
+  function aiPick(b,s,L){const ms=shuffle(moves(b,s));if(ms.length<2||Math.random()<L.rnd)return ms[0];let bm=ms[0],bv=-1e9;
+    for(const m of ms){const v=-nega(apply(b,m,s),-s,L.d,-1e9,1e9)+(L.nz?Math.random()*L.nz-L.nz/2:0);if(v>bv){bv=v;bm=m}}return bm}
+  cur.dbgAi=(bb,s,l)=>aiPick(bb.slice(),s,LV[l]);
   cur.dbgMoves=(bb,s)=>moves(bb.slice(),s);
   const human=()=>mode==='two'||(net?turn===me:turn===1);
   const cells=[];for(let i=0;i<64;i++){const e=a.el('button',((i>>3)+(i&7))%2?'d':'l',bd);e.type='button';e.onclick=()=>tap(i);cells.push(e)}
@@ -1962,12 +1968,12 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mod
     if(ms.some(m=>m.f===i)){sel=i;prefix=[];beep(600,.02)}else sel=-1;render()}
   function play(m){hist.push({b:b.slice(),turn,last,quiet});const wasKing=Math.abs(b[m.f])===2;b=apply(b,m,turn);quiet=(!m.caps.length&&wasKing)?quiet+1:0;last=m;turn=-turn;sel=-1;prefix=[];beep(m.caps.length?300:420,.06,'triangle')}
   function commit(m){play(m);if(net)a.send({mv:{f:m.f,path:m.path}});render();if(checkEnd())return;
-    if(!human()&&!net){busy=true;render();a.after(250,()=>{play(aiPick());busy=false;render();checkEnd()})}}
+    if(!human()&&!net){busy=true;render();a.after(250,()=>{play(aiPick(b,-1,LV[lvl]));busy=false;render();checkEnd()})}}
   function checkEnd(){let t=null,win=0;
     if(!moves(b,turn).length){win=-turn;t=net?(win===me?'Победа!':'Соперник победил'):mode==='two'?(win>0?'Белые победили':'Чёрные победили'):(win>0?'Победа!':'Компьютер выиграл')}
     else if(quiet>=30)t='Ничья: 15 ходов дамками без взятий';
     if(!t)return false;done=true;render();status.textContent=t;
-    if(mode==='ai'&&win>0){const w=store.get('best.checkers',0)+1;store.set('best.checkers',w);a.showBest();a.over(t,'Всего побед над компьютером: '+w)}else a.over(t,'');
+    if(mode==='ai'&&win>0){const w=store.get('best.checkers',0)+1;store.set('best.checkers',w);a.showBest();a.over(t,'Всего побед над компьютером: '+w)}else a.over(t,mode==='ai'&&win<0&&lvl>0?'Попробуй уровень полегче: «'+LVN[lvl-1]+'»':'');
     return true}
   a.net(m=>{if(!m.mv||done||turn===me||!Array.isArray(m.mv.path))return;const mv=moves(b,turn).find(o=>o.f===m.mv.f&&o.path.length===m.mv.path.length&&o.path.every((p,k)=>p===m.mv.path[k]));if(!mv)return;sel=-1;prefix=[];play(mv);render();checkEnd()});
   function undo(){if(busy||!hist.length)return;let h=hist.pop();if(mode==='ai'&&h.turn!==1&&hist.length)h=hist.pop();
