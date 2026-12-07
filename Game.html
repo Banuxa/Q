@@ -269,6 +269,30 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .board .chk{box-shadow:inset 0 0 0 999px rgba(255,80,120,.55)}
 .board .tg::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(255,181,71,.9);pointer-events:none}
 .board .tg.capt::after{width:88%;height:88%;background:transparent;border:4px solid rgba(255,111,145,.95);box-sizing:border-box}
+.chwrap{display:grid;gap:6px;justify-items:center;position:relative}
+.chbar{width:0;min-width:100%;display:flex;align-items:center;gap:8px;min-height:30px;font-size:15px;box-sizing:border-box;padding:0 2px}
+.chbar .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%;flex-shrink:0}
+.chbar .cap{flex:1;min-width:0;white-space:nowrap;overflow:hidden;font-family:"DejaVu Sans","Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-size:17px;letter-spacing:-3px}
+.chbar .cap i{font-style:normal}.chbar .cap .w{color:#fff;-webkit-text-stroke:1px #14162e;paint-order:stroke fill}.chbar .cap .b{color:#141628;text-shadow:0 0 1px #fff,0 0 2px #fff}
+.chbar .adv{color:var(--amber);font-weight:700}
+.chbar .clk{font:700 18px/1 ui-monospace,Consolas,monospace;padding:5px 9px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)}
+.chbar .clk.run{background:var(--amber);color:#14162e}.chbar .clk.low{color:#ff6f91}.chbar .clk.run.low{background:#ff6f91;color:#fff}
+.chhist{width:0;min-width:100%;box-sizing:border-box;white-space:nowrap;overflow-x:auto;font-size:14px;padding:4px 2px;scrollbar-width:thin}
+.chhist i{font-style:normal;opacity:.55;margin:0 3px 0 8px}.chhist i:first-child{margin-left:0}.chhist b{font-weight:600;margin-right:6px;font-family:"DejaVu Sans","Segoe UI Symbol",sans-serif}
+.chb .co{position:absolute;font:700 calc(var(--cs)*.2)/1 sans-serif;pointer-events:none;display:none}
+.chb .l .co{color:#7d82c6}.chb .d .co{color:#dcd7f2}
+.chb .cf{right:3px;bottom:2px}.chb .cr{left:3px;top:2px}
+.chb .co.n{display:block}.chb.flip .co.n{display:none}.chb.flip .co.f{display:block}
+.board .hint{box-shadow:inset 0 0 0 5px #5ad6e6,inset 0 0 0 999px rgba(90,214,230,.3)}
+.chpromo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,11,28,.55);z-index:4;border-radius:6px}
+.chpromo>div{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:90%}
+.chpromo>div>span{width:100%;text-align:center;font-weight:700}
+.chpromo button{pointer-events:auto;font-size:40px;width:62px;height:62px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#dcd7f2;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.chpromo button.x{font-size:22px;background:transparent;color:inherit;width:44px}
+.chask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 12px;border:1px solid var(--amber);border-radius:10px;background:var(--panel)}
+.chask>span{font-weight:700}
+.chask[hidden],.chpromo[hidden]{display:none}
+.chfly{position:fixed;z-index:50;display:grid;place-items:center;pointer-events:none;line-height:1;transition:transform .18s ease-out;margin:0}
 .rvb{gap:1px;background:#14492f;border-color:#14492f}
 .rvb button{background:#2c8a5a}
 .rv{width:80%;height:80%;border-radius:50%;pointer-events:none;transition:background .25s}
@@ -910,7 +934,7 @@ function banner(x,W,H,t,sub){x.save();x.fillStyle='rgba(12,14,34,.72)';x.fillRec
 const games=[];
 const reg=g=>games.push(g);
 const stage=$('#stage'),ov=$('#ov');
-let cur=null,api=null,filter='Все';
+let cur=null,api=null,filter='Все',againReq=false;
 const fmtBest=(g,v)=>v==null?'—':(g.fmt?g.fmt(v):String(v));
 
 function makeApi(g){
@@ -960,7 +984,7 @@ function openGame(g,remote){
   if(devMode==='phone'&&autoFs&&(!navigator.userActivation||navigator.userActivation.isActive))goFull();
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
   stage.innerHTML='';clearOpts();
-  api=makeApi(g);api.showBest();try{g.start(api)}catch(e){gameCrash(e);return}if(devMode==='phone')liftOpts();fitStage();setTimeout(fitSoon,150);
+  api=makeApi(g);api.again=againReq;againReq=false;api.showBest();try{g.start(api)}catch(e){gameCrash(e);return}if(devMode==='phone')liftOpts();fitStage();setTimeout(fitSoon,150);
   if(netNow){netGameOpen=g.id;if(!remote||(NET.role==='host'&&isMulti(g.id)))NET.send({t:'open',game:g.id},null,remote&&remote.pc?remote:null)}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   window.scrollTo(0,0);
@@ -1042,7 +1066,7 @@ afsBtn.onclick=()=>{autoFs=!autoFs;store.set('autofs',autoFs);afsLabel();if(auto
 /* телефон: браузер не даёт открыть страницу сразу во весь экран, поэтому первое касание (например, пропуск заставки) разворачивает аркаду; pointerup, потому что касание считается действием пользователя только при отпускании */
 document.addEventListener('pointerup',function fs1(){document.removeEventListener('pointerup',fs1,true);if(devMode==='phone'&&autoFs)goFull()},true);
 function goFull(){try{const el=document.documentElement;if(document.fullscreenElement||!document.fullscreenEnabled||!el.requestFullscreen)return;const p=el.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-$('#again').onclick=()=>cur&&openGame(cur);$('#ovr').onclick=()=>cur&&openGame(cur);
+$('#again').onclick=()=>{if(cur){againReq=true;openGame(cur)}};$('#ovr').onclick=()=>{if(cur){againReq=true;openGame(cur)}};
 const sndBtn=$('#snd');const sndLabel=()=>setBtn(sndBtn,sound?'snd1':'snd0','Звук: '+(sound?'вкл':'выкл'));sndLabel();
 sndBtn.onclick=()=>{sound=!sound;store.set('sound',sound);sndLabel();sndBtn.blur()};
 window.addEventListener('keydown',e=>{if(e.code==='Escape'&&cur&&!document.fullscreenElement)toMenu()});
@@ -1952,14 +1976,9 @@ reg({id:'checkers',name:'Шашки',tag:'Настольные',net:{key:'ck.mod
 }});
 
 /* ========== 20. Шахматы ========== */
-reg({id:'chess',name:'Шахматы',tag:'Настольные',net:{key:'ch.mode',val:'net'},desc:'Все правила: рокировка, взятие на проходе, превращение пешки, мат и пат. Компьютер двух уровней или игра вдвоём.',bestLabel:'Побед',scoreLabel:'Ход',hint:'Коснись своей фигуры, затем подсвеченной клетки · пешка на последней горизонтали становится ферзём',start(a){
-  let mode=store.get('ch.mode','easy');
-  const row=a.el('div','row');
-  [['easy','Лёгкий компьютер'],['hard','Сильный компьютер'],['two','Вдвоём'],['net','По сети']].forEach(([m,t])=>a.opt(t,row,()=>{store.set('ch.mode',m);openGame(cur)},mode===m?'on':''));
-  const net=mode==='net',undoB=a.btn('↶ Отменить ход',row,()=>undo());undoB.hidden=net;
-  if(net&&!a.netGate())return;
-  const me=net&&NET.role!=='host'?-1:1;
-  const status=a.el('div','status');const bd=a.el('div','board chb'+(me<0?' flip':''));
+/* Движок: правила, оценка позиции и поиск хода. Функция самодостаточная — её текст запускается в фоновом Worker,
+   чтобы экран не замирал, пока компьютер думает (если Worker недоступен, считаем в основном потоке). */
+function chessEng(){
   const N8=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],BD=[[-1,-1],[-1,1],[1,-1],[1,1]],RD=[[-1,0],[1,0],[0,-1],[0,1]];
   const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
   function attacked(b,sq,by){const r=sq>>3,c=sq&7,pr=by>0?r+1:r-1;
@@ -1981,7 +2000,8 @@ reg({id:'chess',name:'Шахматы',tag:'Настольные',net:{key:'ch.mo
             if((S.cs&qb)&&!b[i-1]&&!b[i-2]&&!b[i-3]&&b[i-4]===4*t&&!attacked(b,i-1,-t)&&!attacked(b,i-2,-t))add(i,i-2,{castle:-1})}}}
       else{const dirs=k===3?BD:k===4?RD:K8;for(const [dr,dc] of dirs){let R=r+dr,K=c+dc;while(inb(R,K)){const q=b[R*8+K];if(q*t>0)break;add(i,R*8+K);if(q)break;R+=dr;K+=dc}}}}
     return ms}
-  function make(S,m){const b=S.b.slice(),t=S.turn;b[m.t]=m.promo?5*t:m.p;b[m.f]=0;
+  // pk — во что превращается пешка (5 ферзь, 4 ладья, 3 слон, 2 конь)
+  function make(S,m){const b=S.b.slice(),t=S.turn;b[m.t]=m.promo?(m.pk||5)*t:m.p;b[m.f]=0;
     if(m.ep)b[m.t+8*t]=0;
     if(m.castle===1){b[m.f+1]=b[m.f+3];b[m.f+3]=0}else if(m.castle===-1){b[m.f-1]=b[m.f-4];b[m.f-4]=0}
     let cs=S.cs;if(Math.abs(m.p)===6)cs&=t>0?~3:~12;
@@ -1993,60 +2013,196 @@ reg({id:'chess',name:'Шахматы',tag:'Настольные',net:{key:'ch.mo
   const PP=[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0];
   const PN=[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50];
   const PK=[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20];
+  const PKE=[-50,-40,-30,-20,-20,-30,-40,-50,-30,-20,-10,0,0,-10,-20,-30,-30,-10,20,30,30,20,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,20,30,30,20,-10,-30,-30,-30,0,0,0,0,-30,-30,-50,-30,-30,-30,-30,-30,-30,-50];
   const cen=j=>7-Math.abs(3.5-(j>>3))*2-Math.abs(3.5-(j&7))*2;
-  function ev(b){let s=0;for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const k=Math.abs(p),j=p>0?i:(56-(i&56))+(i&7);
-      let v=V[k];if(k===1)v+=PP[j];else if(k===2)v+=PN[j];else if(k===3)v+=cen(j)*3;else if(k===4)v+=(j>>3)===1?15:0;else if(k===5)v+=cen(j);else v+=PK[j];
-      s+=p>0?v:-v}return s}
-  const sc=m=>(m.cap?10*V[Math.abs(m.cap)]-V[Math.abs(m.p)]+1000:0)+(m.promo?900:0),order=ms=>ms.sort((x,y)=>sc(y)-sc(x));
-  let nodes=0,deadline=0;
+  // оценка за белых; в эндшпиле король идёт в центр, пешки ценнее; пара слонов +30
+  function ev(b){let np=0;for(let i=0;i<64;i++){const k=Math.abs(b[i]);if(k>1&&k<6)np+=V[k]}const eg=np<=2600;let s=0,bw=0,bb=0;
+    for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const k=Math.abs(p),j=p>0?i:(56-(i&56))+(i&7);
+      let v=V[k];if(k===1)v+=eg?PP[j]*1.5:PP[j];else if(k===2)v+=PN[j];else if(k===3){v+=cen(j)*3;if(p>0)bw++;else bb++}else if(k===4)v+=(j>>3)===1?15:0;else if(k===5)v+=cen(j);else v+=eg?PKE[j]:PK[j];
+      s+=p>0?v:-v}
+    if(bw>=2)s+=30;if(bb>=2)s-=30;return s}
+  // хеш позиции (Zobrist) для таблицы уже посчитанных позиций
+  let seed=0x2545F491;const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed>>>0};
+  const ZP=new Uint32Array(13*64).map(rnd),ZT=rnd(),ZC=new Uint32Array(16).map(rnd),ZE=new Uint32Array(8).map(rnd);
+  const hash=S=>{let h=S.turn>0?ZT:0;const b=S.b;for(let i=0;i<64;i++){const p=b[i];if(p)h^=ZP[(p+6)*64+i]}h^=ZC[S.cs];if(S.ep>=0)h^=ZE[S.ep&7];return h>>>0};
+  const TT=new Map();let killers=[],nodes=0,deadline=0;
+  const mk=m=>m.f*64+m.t;
+  const sc=(m,tm,ply)=>(mk(m)===tm?1e7:0)+(m.cap?1e5+10*V[Math.abs(m.cap)]-V[Math.abs(m.p)]:0)+(m.promo?9e4:0)+(killers[ply]&&killers[ply].includes(mk(m))?5e4:0);
   function qs(S,al,be,qd){if((++nodes&1023)===0&&Date.now()>deadline)throw 0;
-    const sp=S.turn*ev(S.b);if(sp>=be)return sp;if(sp>al)al=sp;if(qd>=6)return sp;
-    for(const m of order(gen(S).filter(m=>m.cap||m.promo))){const n=make(S,m);if(attacked(n.b,kingSq(n.b,S.turn),-S.turn))continue;const v=-qs(n,-be,-al,qd+1);if(v>=be)return v;if(v>al)al=v}
+    const sp=S.turn*ev(S.b);if(sp>=be)return sp;if(sp>al)al=sp;if(qd>=8)return sp;
+    const ms=gen(S).filter(m=>m.cap||m.promo).sort((x,y)=>sc(y,-1,0)-sc(x,-1,0));
+    for(const m of ms){const n=make(S,m);if(attacked(n.b,kingSq(n.b,S.turn),-S.turn))continue;const v=-qs(n,-be,-al,qd+1);if(v>=be)return v;if(v>al)al=v}
     return al}
   function search(S,d,al,be,ply){if((++nodes&1023)===0&&Date.now()>deadline)throw 0;
-    if(S.half>=100)return 0;if(d<=0)return qs(S,al,be,0);
-    let n=0,best=-1e9;
-    for(const m of order(gen(S))){const x=make(S,m);if(attacked(x.b,kingSq(x.b,S.turn),-S.turn))continue;n++;
-      const v=-search(x,d-1,-be,-al,ply+1);if(v>best)best=v;if(v>al)al=v;if(al>=be)break}
-    if(!n)return inCheck(S)?-100000+ply:0;return best}
-  function think(S,maxD,ms,noise){deadline=Date.now()+ms;const root=shuffle(legalMoves(S));let bestM=null;
-    for(let d=1;d<=maxD;d++){try{let al=-1e9,bm=null,bv=-1e9;const ord=bestM?[bestM,...root.filter(m=>m!==bestM)]:order(root.slice());
-        for(const m of ord){let v=-search(make(S,m),d-1,-1e9,-al,1);if(noise)v+=Math.random()*noise-noise/2;if(v>bv){bv=v;bm=m}if(v>al)al=v}
-        bestM=bm;if(bv>90000)break}catch(e){if(e!==0)throw e;break}}
-    return bestM||root[0]}
+    if(S.half>=100)return 0;const inC=inCheck(S);if(inC&&ply<14)d++;if(d<=0)return qs(S,al,be,0);
+    const h=hash(S),te=TT.get(h);let tm=-1;
+    if(te){tm=te.bm;if(te.d>=d){if(te.fl===0)return te.v;if(te.fl===1&&te.v>=be)return te.v;if(te.fl===2&&te.v<=al)return te.v}}
+    const al0=al,ms=gen(S).sort((x,y)=>sc(y,tm,ply)-sc(x,tm,ply));let n=0,best=-1e9,bm=-1;
+    for(const m of ms){const x=make(S,m);if(attacked(x.b,kingSq(x.b,S.turn),-S.turn))continue;n++;
+      const v=-search(x,d-1,-be,-al,ply+1);if(v>best){best=v;bm=mk(m)}if(v>al)al=v;
+      if(al>=be){if(!m.cap){const k=killers[ply]||(killers[ply]=[]);if(k[0]!==bm){k[1]=k[0];k[0]=bm}}break}}
+    if(!n)return inC?-100000+ply:0;
+    if(TT.size>400000)TT.clear();TT.set(h,{d,v:best,fl:best<=al0?2:best>=be?1:0,bm});return best}
+  // уровни: глубина, время, «шум» в оценке (чем больше, тем чаще ошибается); в дебюте немного шума всегда — партии разные
+  const LV=[{d:1,ms:250,nz:260},{d:2,ms:600,nz:70},{d:4,ms:1300,nz:18},{d:8,ms:2600,nz:0}];
+  function best(S,lvl,ply){const L=LV[Math.max(0,Math.min(3,lvl|0))],nz=L.nz+(ply<10?14:0);deadline=Date.now()+L.ms;killers=[];
+    const root=legalMoves(S);if(!root.length)return null;for(let i=root.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[root[i],root[j]]=[root[j],root[i]]}
+    let bestM=root[0];
+    // окно поиска ниже лучшего хода на величину шума: всё, что шум может поднять наверх, считается точно, а не как граница
+    for(let d=1;d<=L.d;d++){try{let top=-1e9,bm=null,bv=-1e9;const ord=d>1?[bestM,...root.filter(m=>m!==bestM)]:root.slice().sort((x,y)=>sc(y,-1,0)-sc(x,-1,0));
+        for(const m of ord){const v=-search(make(S,m),d-1,-1e9,-(top-nz),1);if(v>top)top=v;const vn=nz?v+Math.random()*nz-nz/2:v;if(vn>bv){bv=vn;bm=m}}
+        bestM=bm;if(top>90000)break}catch(e){if(e!==0)throw e;break}}
+    return{f:bestM.f,t:bestM.t,pk:5}}
+  return{attacked,gen,make,kingSq,inCheck,legalMoves,best}}
+/* фоновый расчёт: один Worker на всю аркаду, пересоздаётся при каждом открытии шахмат */
+let chW=null,chId=0,chMain=null;const chCb=new Map();
+const chMainE=()=>chMain||(chMain=chessEng());
+function chWorker(reset){
+  if(reset&&chW){try{chW.terminate()}catch(e){}chW=null;chCb.clear()}
+  if(chW===null){try{const src='"use strict";const E=('+chessEng.toString()+')();onmessage=e=>{const d=e.data;postMessage({id:d.id,m:E.best(d.S,d.lvl,d.ply)})}';
+      chW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+      chW.onmessage=e=>{const p=chCb.get(e.data.id);chCb.delete(e.data.id);if(p)p.cb(e.data.m)};
+      chW.onerror=e=>{try{e.preventDefault()}catch(_){}const w=chW,pend=[...chCb.values()];chW=false;chCb.clear();try{w.terminate()}catch(_){}
+        pend.forEach(p=>setTimeout(()=>p.cb(chMainE().best(p.d.S,p.d.lvl,p.d.ply)),20))}}
+    catch(e){chW=false}}
+  return chW}
+function chAsk(S,lvl,ply,cb){const w=chWorker(),d={id:++chId,S,lvl,ply};
+  if(w){chCb.set(d.id,{cb,d});w.postMessage(d)}else setTimeout(()=>cb(chMainE().best(S,lvl,ply)),30)}
+reg({id:'chess',name:'Шахматы',tag:'Настольные',net:{key:'ch.mode',val:'net'},desc:'Все правила: рокировка, взятие на проходе, выбор фигуры при превращении, мат и пат. Компьютер четырёх уровней, игра вдвоём и по сети, часы, история ходов, подсказки; партия против компьютера сохраняется.',bestLabel:'Побед',scoreLabel:'Ход',hint:'Коснись своей фигуры, затем клетки · подсветку ходов можно выключить: «Подсказки ходов»',start(a){
+  const E=chessEng();chWorker(true);
+  let mode=store.get('ch.mode','ai');if(mode==='easy'||mode==='hard'){store.set('ch.lvl',mode==='easy'?1:3);mode='ai';store.set('ch.mode','ai')}if(!['ai','two','net'].includes(mode))mode='ai';
+  const lvl=clamp(store.get('ch.lvl',1)|0,0,3),LVN=['Новичок','Лёгкий','Средний','Сильный'];let hints=store.get('ch.hints',true);
+  const net=mode==='net',host=net&&NET.role==='host',clkMin=+store.get('ch.clk',0)||0;
+  const row=a.el('div','row');
+  [['ai','Против компьютера'],['two','Вдвоём'],['net','По сети']].forEach(([m,t])=>a.opt(t,row,()=>{store.set('ch.mode',m);openGame(cur)},mode===m?'on':''));
+  const hb=a.opt('',row,()=>{hints=!hints;store.set('ch.hints',hints);hbl();render()}),hbl=()=>{hb.textContent='Подсказки ходов: '+(hints?'вкл':'выкл');hb.classList.toggle('on',hints)};hbl();
+  if(mode==='ai'){const r=row;LVN.forEach((t,i)=>a.opt(t,r,()=>{store.set('ch.lvl',i);openGame(cur)},lvl===i?'on':''))}
+  if(mode==='two'||host){const r=row;[[0,'Без часов'],[5,'Часы 5 мин'],[10,'Часы 10 мин']].forEach(([v,t])=>a.opt(t,r,()=>{store.set('ch.clk',v);openGame(cur)},clkMin===v?'on':''))}
+  if(host){const r=row,cv=store.get('ch.col','w');[['w','Я — белые'],['b','Я — чёрные'],['r','Цвет — случайно']].forEach(([v,t])=>a.opt(t,r,()=>{store.set('ch.col',v);openGame(cur)},cv===v?'on':''))}
+  if(net&&!a.netGate())return;
+  const ctl=a.el('div','row');
+  const undoB=a.btn(net?'↶ Попросить отменить':'↶ Отменить ход',ctl,()=>undoReq());
+  const hintB=net?null:a.btn('💡 Подсказка',ctl,()=>askHint());
+  const drawB=net?a.btn('½ Предложить ничью',ctl,()=>{if(done||!ready)return;a.send({dr:'offer'});toast('Предложение ничьей отправлено')}):null;
+  const resB=a.btn('🏳 Сдаться',ctl,()=>resign());
+  const status=a.el('div','status'),ask=a.el('div','chask');ask.hidden=true;
+  const wrap=a.el('div','chwrap'),topB=a.el('div','chbar',wrap),bd=a.el('div','board chb',wrap),botB=a.el('div','chbar',wrap),histEl=a.el('div','chhist',wrap),pro=a.el('div','chpromo',wrap);pro.hidden=true;
+  const mkBar=el=>({nm:a.el('span','nm',el),cap:a.el('span','cap',el),adv:a.el('span','adv',el),clk:a.el('span','clk',el)}),TB=mkBar(topB),BB=mkBar(botB);
+  // цвет: против компьютера и вдвоём снизу белые; по сети цвет выбирает хост (гость узнаёт его из setup)
+  let me=1,ready=!net||host,hw=true;
+  if(host){const cv=store.get('ch.col','w');hw=cv==='w'?true:cv==='b'?false:Math.random()<.5;me=hw?1:-1}else if(net)me=-1;
+  const FL='abcdefgh',sqn=i=>FL[i&7]+(8-(i>>3)),G=['','♟','♞','♝','♜','♛','♚'],FIG=['','','♘','♗','♖','♕','♔'];
+  const cells=[],pcs=[];
+  for(let i=0;i<64;i++){const r=i>>3,c=i&7,e=a.el('button',(r+c)%2?'d':'l',bd);e.type='button';e.onclick=()=>tap(i);
+    // координаты: .n — при обычной доске, .f — при развёрнутой (у гостя за чёрных)
+    if(r===7)a.el('span','co cf n',e,FL[c]);if(r===0)a.el('span','co cf f',e,FL[c]);if(c===0)a.el('span','co cr n',e,String(8-r));if(c===7)a.el('span','co cr f',e,String(8-r));
+    pcs.push(a.el('span','pc',e));cells.push(e)}
   const key=S=>S.b.join(',')+'|'+S.turn+'|'+S.cs+'|'+S.ep;
-  const b0=Array(64).fill(0),back=[4,2,3,5,6,3,2,4];for(let c=0;c<8;c++){b0[c]=-back[c];b0[8+c]=-1;b0[48+c]=1;b0[56+c]=back[c]}
-  let S={b:b0,turn:1,cs:15,ep:-1,half:0},hist=[],keys=[key(S)],last=null,sel=-1,busy=false,done=false,cache=null;
-  const human=()=>mode==='two'||(net?S.turn===me:S.turn===1),legalNow=()=>cache||(cache=legalMoves(S));
-  const G=['','♟','♞','♝','♜','♛','♚'];
-  const cells=[];for(let i=0;i<64;i++){const e=a.el('button',((i>>3)+(i&7))%2?'d':'l',bd);e.type='button';e.onclick=()=>tap(i);cells.push(e)}
-  function render(){const ms=done?[]:legalNow(),tg=sel>=0?ms.filter(m=>m.f===sel):[],chk=inCheck(S)?kingSq(S.b,S.turn):-1;
-    cells.forEach((e,i)=>{const p=S.b[i];e.textContent='';if(p)a.el('span','pc '+(p>0?'w':'b'),e,G[Math.abs(p)]+'︎');
-      const t=tg.find(m=>m.t===i);e.classList.toggle('tg',!!t);e.classList.toggle('capt',!!(t&&t.cap));
+  const start0=()=>{const b=Array(64).fill(0),bk=[4,2,3,5,6,3,2,4];for(let c=0;c<8;c++){b[c]=-bk[c];b[8+c]=-1;b[48+c]=1;b[56+c]=bk[c]}return{b,turn:1,cs:15,ep:-1,half:0}};
+  let S=start0(),hist=[],keys=[key(S)],last=null,sel=-1,busy=false,done=false,cache=null,hintMv=null,hintPend=false,anim=null,aiTok=0,resArm=0;
+  let T0=(mode==='two'||host)?clkMin*60000:0,tW=T0,tB=T0,lastT=playNow();
+  const alive=()=>api===a;
+  const human=()=>ready&&(mode==='two'||S.turn===me),legalNow=()=>cache||(cache=E.legalMoves(S));
+  function san(m,ms){if(m.castle)return m.castle>0?'O-O':'O-O-O';const k=Math.abs(m.p);let s='';
+    if(k===1){if(m.cap)s=FL[m.f&7]+'x'}
+    else{s=FIG[k];const o=ms.filter(x=>Math.abs(x.p)===k&&x.t===m.t&&x.f!==m.f);
+      if(o.length){const uf=!o.some(x=>(x.f&7)===(m.f&7)),ur=!o.some(x=>(x.f>>3)===(m.f>>3));s+=uf?FL[m.f&7]:ur?String(8-(m.f>>3)):sqn(m.f)}if(m.cap)s+='x'}
+    s+=sqn(m.t);if(m.promo)s+='='+FIG[m.pk||5];return s}
+  function play(m,quiet){const ms=legalNow();hist.push({S,last,kl:keys.length,san:san(m,ms),mv:[m.f,m.t,m.pk||0],tw:[tW,tB]});
+    S=E.make(S,m);cache=null;last=m;keys.push(key(S));sel=-1;hintMv=null;const nl=legalNow();if(E.inCheck(S))hist[hist.length-1].san+=nl.length?'+':'#';
+    if(!quiet){anim=m;beep(m.cap?260:440,.06,'triangle')}}
+  const ST={1:8,2:2,3:2,4:2,5:1},VAL=[0,1,3,3,5,9,0];
+  const fmtT=t=>{t=Math.max(0,Math.ceil(t/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  function nameOf(c){if(mode==='ai')return c===1?'Ты':'Компьютер · '+LVN[lvl].toLowerCase();if(mode==='two')return c>0?'Белые':'Чёрные';
+    if(c===me)return myName()?myName()+' (ты)':'Ты';return whoName(host?(NET.peers.find(p=>p.on)||{seat:1}).seat:0)}
+  // полоски над и под доской: имя, взятые фигуры, перевес по материалу, часы
+  function bars(){const cnt={},mat={'1':0,'-1':0};S.b.forEach(p=>{if(p){cnt[p]=(cnt[p]||0)+1;mat[p>0?1:-1]+=VAL[Math.abs(p)]}});
+    [[BB,me],[TB,-me]].forEach(([X,c])=>{X.nm.textContent=nameOf(c);let h='';
+      for(const k of [5,4,3,2,1]){const miss=Math.max(0,ST[k]-(cnt[-c*k]||0));for(let n=0;n<miss;n++)h+='<i class="'+(c>0?'b':'w')+'">'+G[k]+'︎</i>'}
+      X.cap.innerHTML=h;const d=mat[c]-mat[-c];X.adv.textContent=d>0?'+'+d:'';
+      X.clk.hidden=!T0;if(T0){const t=c>0?tW:tB;X.clk.textContent=fmtT(t);X.clk.classList.toggle('run',!done&&ready&&hist.length>0&&S.turn===c);X.clk.classList.toggle('low',t<20000)}})}
+  function histR(){let h='';hist.forEach((x,i)=>{if(i%2===0)h+='<i>'+(i/2+1)+'.</i>';h+='<b>'+x.san+'</b>'});histEl.innerHTML=h||'<i>Ходов пока нет</i>';histEl.scrollLeft=1e9}
+  function render(){const my=human()&&!busy&&!done,ms=done||!ready?[]:legalNow(),tg=sel>=0?ms.filter(m=>m.f===sel):[],chk=ready&&E.inCheck(S)?E.kingSq(S.b,S.turn):-1;
+    for(let i=0;i<64;i++){const p=S.b[i],e=cells[i],pc=pcs[i];pc.textContent=p?G[Math.abs(p)]+'︎':'';pc.className='pc '+(p>0?'w':'b');
+      const t=hints&&tg.find(m=>m.t===i);e.classList.toggle('tg',!!t);e.classList.toggle('capt',!!(t&&t.cap));
       e.classList.toggle('sel',i===sel);e.classList.toggle('last',!!last&&(i===last.f||i===last.t));e.classList.toggle('chk',i===chk);
-      e.classList.toggle('can',!done&&!busy&&sel<0&&human()&&ms.some(m=>m.f===i))});
-    a.score(Math.floor(hist.length/2)+1);
-    if(!done)status.textContent=busy?'Компьютер думает…':(net?(S.turn===me?'Твой ход ('+(me>0?'белые':'чёрные')+')':'Ход соперника'):mode==='two'?(S.turn>0?'Ход белых':'Ход чёрных'):'Твой ход (белые)')+(chk>=0?' · Шах!':'')}
-  function tap(i){if(busy||done||!human())return;const ms=legalNow();
-    if(sel>=0){const m=ms.find(m=>m.f===sel&&m.t===i);if(m){commit(m);return}}
+      e.classList.toggle('hint',!!hintMv&&(i===hintMv.f||i===hintMv.t));
+      e.classList.toggle('can',hints&&my&&sel<0&&ms.some(m=>m.f===i))}
+    bd.classList.toggle('flip',me<0);bars();histR();a.score(Math.floor(hist.length/2)+1);
+    undoB.disabled=done&&net||busy||!hist.length;resB.disabled=done||!ready;if(drawB)drawB.disabled=done||!ready;
+    if(hintB){hintB.disabled=!my||hintPend;hintB.textContent=hintPend?'💡 Думаю…':'💡 Подсказка'}
+    if(!done)status.textContent=!ready?'Ждём первое устройство…':busy?'Компьютер думает…':(net?(S.turn===me?'Твой ход ('+(me>0?'белые':'чёрные')+')':'Ход соперника'):mode==='two'?(S.turn>0?'Ход белых':'Ход чёрных'):'Твой ход (белые)')+(chk>=0?' · Шах!':'');
+    if(anim){const m=anim;anim=null;fly(m.f,m.t);if(m.castle)fly(m.castle>0?m.f+3:m.f-4,m.castle>0?m.f+1:m.f-1)}}
+  // плавный перелёт фигуры: копия летит поверх страницы с клетки на клетку (координаты экранные — работает и на развёрнутой доске)
+  function fly(f,t){const pc=pcs[t];if(!pc.textContent||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const A=cells[f].getBoundingClientRect(),B=cells[t].getBoundingClientRect();if(!A.width)return;
+    const z=A.width/(cells[f].offsetWidth||A.width),cl=pc.cloneNode(true);cl.classList.add('chfly');
+    Object.assign(cl.style,{left:A.left+'px',top:A.top+'px',width:A.width+'px',height:A.height+'px',fontSize:parseFloat(getComputedStyle(pc).fontSize)*z+'px'});
+    document.body.appendChild(cl);pc.style.visibility='hidden';requestAnimationFrame(()=>requestAnimationFrame(()=>{cl.style.transform='translate('+(B.left-A.left)+'px,'+(B.top-A.top)+'px)'}));
+    setTimeout(()=>{cl.remove();pc.style.visibility=''},210)}
+  function tap(i){if(busy||done||!human()||!pro.hidden)return;const ms=legalNow();
+    if(sel>=0){const m=ms.find(m=>m.f===sel&&m.t===i);if(m){if(m.promo)promo(m);else commit(m);return}}
     if(S.b[i]*S.turn>0&&ms.some(m=>m.f===i)){sel=sel===i?-1:i;beep(600,.02)}else sel=-1;render()}
-  function play(m){hist.push({S,last,kl:keys.length});S=make(S,m);cache=null;last=m;keys.push(key(S));sel=-1;beep(m.cap?260:440,.06,'triangle')}
-  function commit(m){play(m);if(net)a.send({mv:{f:m.f,t:m.t}});render();if(checkEnd())return;
-    if(!human()&&!net){busy=true;render();a.after(60,()=>{const mm=mode==='hard'?think(S,4,2000,0):think(S,2,500,70);play(mm);busy=false;render();checkEnd()})}}
-  function checkEnd(){const ms=legalNow();let t=null,win=0;
-    if(!ms.length){if(inCheck(S)){win=-S.turn;t=net?(win===me?'Мат! Ты победил':'Мат. Соперник победил'):mode==='two'?(win>0?'Мат! Белые победили':'Мат! Чёрные победили'):(win>0?'Мат! Ты победил':'Мат. Компьютер победил')}else t='Пат: ничья'}
+  // выбор фигуры при превращении пешки
+  function promo(m){pro.innerHTML='';const box=a.el('div','',pro);a.el('span','',box,'Пешка становится:');
+    [5,4,3,2].forEach(k=>{const b=a.el('button','pc '+(S.turn>0?'w':'b'),box,G[k]+'︎');b.type='button';b.setAttribute('aria-label',['','','конь','слон','ладья','ферзь'][k]);b.onclick=()=>{pro.hidden=true;commit(Object.assign({},m,{pk:k}))}});
+    const x=a.el('button','x',box,'✕');x.type='button';x.setAttribute('aria-label','Отмена');x.onclick=()=>{pro.hidden=true;sel=-1;render()};pro.hidden=false}
+  function commit(m){if(done)return;play(m);if(net)a.send({mv:{f:m.f,t:m.t,pk:m.pk||0},tl:me>0?tW:tB});lastT=playNow();render();save();if(checkEnd())return;aiTurn()}
+  function aiTurn(){if(mode!=='ai'||done||S.turn===me)return;busy=true;render();const tok=++aiTok;
+    chAsk(S,lvl,hist.length,r=>{if(!alive()||tok!==aiTok||done)return;busy=false;const mv=r&&legalNow().find(o=>o.f===r.f&&o.t===r.t);if(!mv){render();return}
+      play(Object.assign({},mv,{pk:r.pk||5}));render();save();checkEnd()})}
+  function checkEnd(){if(done)return true;const ms=legalNow();let t=null,win=0;
+    if(!ms.length){if(E.inCheck(S)){win=-S.turn;t=net?(win===me?'Мат! Ты победил':'Мат. Соперник победил'):mode==='two'?(win>0?'Мат! Белые победили':'Мат! Чёрные победили'):(win>0?'Мат! Ты победил':'Мат. Компьютер победил')}else t='Пат: ничья'}
     else if(S.half>=100)t='Ничья: 50 ходов без взятий';
     else if(keys.filter(k=>k===keys[keys.length-1]).length>=3)t='Ничья: позиция повторилась трижды';
     else{const rest=S.b.filter(p=>p&&Math.abs(p)!==6);if(!rest.length||(rest.length===1&&(Math.abs(rest[0])===2||Math.abs(rest[0])===3)))t='Ничья: не хватает фигур для мата'}
-    if(!t)return false;done=true;render();status.textContent=t;
-    if((mode==='easy'||mode==='hard')&&win>0){const w=store.get('best.chess',0)+1;store.set('best.chess',w);a.showBest();a.over(t,'Всего побед над компьютером: '+w)}else a.over(t,'Ходов: '+Math.ceil(hist.length/2));
-    return true}
-  a.net(m=>{if(!m.mv||done||S.turn===me)return;const mv=legalNow().find(o=>o.f===m.mv.f&&o.t===m.mv.t);if(!mv)return;sel=-1;play(mv);render();checkEnd()});
-  function undo(){if(busy||!hist.length)return;let h=hist.pop();if(mode!=='two'&&h.S.turn!==1&&hist.length)h=hist.pop();
-    S=h.S;last=h.last;keys.length=h.kl;cache=null;sel=-1;done=false;ov.hidden=true;render()}
-  render();
+    if(!t)return false;finish(t,win);return true}
+  function finish(t,win){if(done)return;done=true;busy=false;aiTok++;hintPend=false;ask.hidden=true;pro.hidden=true;store.set('ch.save.'+mode,null);render();status.textContent=t;
+    if(mode==='ai'&&win===1){const w=store.get('best.chess',0)+1;store.set('best.chess',w);a.showBest();a.over(t,'Всего побед над компьютером: '+w)}else a.over(t,'Ходов: '+Math.ceil(hist.length/2))}
+  function popOne(){const h=hist.pop();S=h.S;last=h.last;keys.length=h.kl;tW=h.tw[0];tB=h.tw[1];cache=null}
+  // отменить до хода стороны c (по сети — по просьбе, с согласия соперника)
+  function undoTo(c){if(!hist.length)return;do popOne();while(hist.length&&S.turn!==c);sel=-1;hintMv=null;done=false;ov.hidden=true;lastT=playNow();render();save()}
+  function undoReq(){if(busy||!hist.length)return;
+    if(mode==='two'){popOne();sel=-1;hintMv=null;done=false;ov.hidden=true;lastT=playNow();render();save();return}
+    if(mode==='ai'){aiTok++;undoTo(me);return}
+    if(done)return;if(!hist.some(h=>h.S.turn===me))return toast('Ты ещё не ходил');a.send({ud:'ask',c:me});toast('Просьба отправлена сопернику')}
+  // «Сдаться» — второе касание в течение 3 секунд, чтобы не сдаться случайно
+  function resign(){if(done||!ready)return;if(Date.now()>resArm){resArm=Date.now()+3000;resB.textContent='Точно сдаться?';a.after(3000,()=>{if(!done)resB.textContent='🏳 Сдаться'});return}
+    resB.textContent='🏳 Сдаться';
+    if(net){a.send({rs:1});finish('Ты сдался',-me)}else if(mode==='ai')finish('Ты сдался',-me);else finish((S.turn>0?'Белые':'Чёрные')+' сдались',-S.turn)}
+  function askHint(){if(!human()||busy||done||hintPend)return;hintPend=true;render();const tok=++aiTok;
+    chAsk(S,2,hist.length,r=>{if(!alive()||tok!==aiTok)return;hintPend=false;hintMv=r;sel=-1;render();a.after(3000,()=>{if(hintMv===r){hintMv=null;render()}})})}
+  function askBar(text,btns){ask.innerHTML='';a.el('span','',ask,text);btns.forEach(([t,f],i)=>a.btn(t,ask,()=>{ask.hidden=true;f()},i?'':'on'));ask.hidden=false;beep(700,.08,'triangle')}
+  // сохранение партии против компьютера и вдвоём: продолжается после закрытия; «Заново» начинает новую
+  function save(){if(net||done)return;store.set('ch.save.'+mode,{moves:hist.map(h=>h.mv),tw:[tW,tB],T0})}
+  if(!net){if(a.again)store.set('ch.save.'+mode,null);const sv=store.get('ch.save.'+mode,null);
+    if(sv&&Array.isArray(sv.moves)&&sv.moves.length){for(const x of sv.moves){const m=Array.isArray(x)&&legalNow().find(o=>o.f===x[0]&&o.t===x[1]);if(!m)break;play(Object.assign({},m,{pk:x[2]||5}),true)}
+      if(T0&&sv.T0===T0&&Array.isArray(sv.tw)){tW=sv.tw[0];tB=sv.tw[1]}if(hist.length)toast('Партия продолжена. «Заново» — новая партия')}}
+  // часы: идут у стороны, которая ходит, начиная со второго хода; по сети каждый следит за своими, время соперника приходит с его ходом
+  if(mode==='two'||net)a.every(200,()=>{const n=playNow(),dt=n-lastT;lastT=n;if(!T0||done||!ready||!hist.length)return;
+    if(S.turn>0)tW-=dt;else tB-=dt;
+    if(mode==='two'){if(tW<=0||tB<=0){const lose=tW<=0?1:-1;finish((lose>0?'У белых':'У чёрных')+' кончилось время',-lose);return}}
+    else{if((me>0?tW:tB)<=0){a.send({flag:1});finish('Твоё время вышло',-me);return}}
+    bars()});
+  if(net){const setupMsg=()=>({setup:{hw,T0,moves:hist.map(h=>h.mv),tw:[tW,tB]}});
+    a.net(m=>{
+      if(host&&m.hello){a.send(setupMsg());return}
+      if(!host&&m.setup){const s=m.setup;hw=!!s.hw;me=hw?-1:1;T0=+s.T0||0;S=start0();hist=[];keys=[key(S)];last=null;cache=null;sel=-1;done=false;
+        for(const x of s.moves||[]){const mv=legalNow().find(o=>o.f===x[0]&&o.t===x[1]);if(!mv)break;play(Object.assign({},mv,{pk:x[2]||5}),true)}
+        if(Array.isArray(s.tw)){tW=+s.tw[0];tB=+s.tw[1]}else tW=tB=T0;lastT=playNow();ready=true;render();checkEnd();return}
+      if(!ready||done)return;
+      if(m.mv){if(S.turn===me)return;const mv=legalNow().find(o=>o.f===m.mv.f&&o.t===m.mv.t);if(!mv)return;play(Object.assign({},mv,{pk:m.mv.pk||5}));
+        if(m.tl!=null){if(me>0)tB=+m.tl;else tW=+m.tl}lastT=playNow();ask.hidden=true;render();checkEnd();return}
+      if(m.rs){finish('Соперник сдался — ты победил',me);return}
+      if(m.flag){finish('Время соперника вышло — ты победил',me);return}
+      if(m.dr==='offer'){askBar('Соперник предлагает ничью',[['Принять ничью',()=>{a.send({dr:'yes'});finish('Ничья по согласию',0)}],['Отказаться',()=>a.send({dr:'no'})]]);return}
+      if(m.dr==='yes'){finish('Ничья по согласию',0);return}
+      if(m.dr==='no'){toast('Соперник отказался от ничьей');return}
+      if(m.ud==='ask'){askBar('Соперник просит отменить ход',[['Разрешить',()=>{a.send({ud:'yes',c:m.c});undoTo(+m.c)}],['Не разрешать',()=>a.send({ud:'no'})]]);return}
+      if(m.ud==='yes'){undoTo(+m.c);toast('Соперник разрешил отменить ход');return}
+      if(m.ud==='no')toast('Соперник не разрешил отменить ход')});
+    if(host)a.send(setupMsg());else a.send({hello:1})}
+  render();aiTurn();
 }});
-
 /* ========== 21. Морской бой ========== */
 reg({id:'sea',name:'Морской бой',tag:'Настольные',net:{key:'sea.mode',val:'net'},desc:'Флот из 10 кораблей против компьютера. Попал, значит стреляешь ещё раз. Потопи всех первым.',lower:true,scoreLabel:'Выстрелы',bestLabel:'Меньше всего выстрелов',hint:'Расставь флот случайно или вручную · в бою касайся клеток поля противника · ✕ попадание, • промах',start(a){
   const SH=[4,3,3,2,2,2,1,1,1,1];

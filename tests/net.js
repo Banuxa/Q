@@ -65,8 +65,22 @@ console.log('Checkers boards identical after 3 moves:',(await sig(A))===(await s
 await A.tap('#back');await A.tap('.ph-app:has-text("Шахматы")');await A.tap('#more');await A.tap('#mopts .btn:has-text("По сети")');await wait(400);
 await A.tap('.chb button >> nth=52');await A.tap('.chb button >> nth=36');await wait(300);
 await B.tap('.chb button >> nth=12');await B.tap('.chb button >> nth=28');await wait(300);
-const csig=p=>p.$$eval('.chb button',x=>x.map(b=>b.textContent).join(''));
+const csig=p=>p.$$eval('.chb .pc',x=>x.map(b=>b.textContent).join(''));
 console.log('Chess e4 e5 synced:',(await csig(A))===(await csig(B)),'| A status:',await A.textContent('#stage .status'));
+// ничья (отказ), отмена хода с согласия соперника, сдача; затем хост выбирает чёрных
+{const hl=p=>p.$$eval('.chhist b',x=>x.length);
+ await B.tap('#stage .btn:has-text("ничью")');await wait(300);const dr=await A.isVisible('.chask');await A.tap('.chask .btn:has-text("Отказаться")');await wait(200);
+ await B.tap('#stage .btn:has-text("Попросить отменить")');await wait(300);await A.tap('.chask .btn:has-text("Разрешить")');await wait(300);
+ const ha=await hl(A),hb=await hl(B),same=(await csig(A))===(await csig(B));console.log('chess draw offer shown:',dr,'| undo by consent: moves',ha,hb,'synced',same);
+ if(!dr||ha!==1||hb!==1||!same)errs.push('шахматы по сети: ничья/отмена не работают');
+ await A.tap('#stage .btn:has-text("Сдаться")');await A.tap('#stage .btn:has-text("Точно")');await wait(300);
+ const ra=await A.textContent('#ovt'),rb=await B.textContent('#ovt');console.log('chess resign A:',ra,'| B:',rb);if(!rb.includes('сдался'))errs.push('шахматы по сети: сдача не дошла');
+ await A.tap('#ovm');await A.tap('.ph-app:has-text("Шахматы")');await A.tap('#more');await A.tap('#mopts .btn:has-text("Я — чёрные")');await wait(600);
+ const fa=await A.evaluate(()=>document.querySelector('.chb').classList.contains('flip')),fb=await B.evaluate(()=>document.querySelector('.chb').classList.contains('flip'));
+ await B.tap('.chb button >> nth=52');await B.tap('.chb button >> nth=36');await wait(300);const s2=(await csig(A))===(await csig(B));
+ console.log('chess host as black: A flipped',fa,'| B flipped',fb,'| B moved first, synced',s2,'| A status:',await A.textContent('#stage .status'));
+ if(!fa||fb||!s2)errs.push('шахматы по сети: выбор цвета не работает');
+ await A.evaluate(()=>store.set('ch.col','w'))}
 /* Sea battle */
 await A.tap('#back');await A.tap('.ph-app:has-text("Морской бой")');await A.tap('#more');await A.tap('#mopts .btn:has-text("По сети")');await wait(400);
 await A.tap('.btn:has-text("В бой!")');await wait(200);console.log('A waits for B:',await A.textContent('#stage .status'));
