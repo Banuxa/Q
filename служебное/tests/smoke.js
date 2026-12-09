@@ -32,14 +32,29 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
      else await p.tap('.row .btn:has-text("'+({bito:'Бито',take:'Беру',done:'Отдать'})[l.t]+'")').catch(()=>{});
      await p.waitForTimeout(80)}
    console.log('  durak vs computer finished after',k,'actions:',await p.textContent('#ovt'));if(!await p.isVisible('#ov'))errs.push('durak: партия не закончилась')}
- if(name==='Покер'){await p.evaluate(()=>{store.set('pk.opp',1);openGame(cur)});await p.waitForTimeout(300);
+ if(name==='Покер'){await p.evaluate(()=>{window.__pkFast=true;store.set('pk.opp',1);store.set('pk.tempo','fast');store.set('pk.save',null);openGame(cur)});await p.waitForTimeout(300);
+   {const r=await p.evaluate(()=>cur.dbgRules());console.log('  poker short all-in reopens raise? actions after it:',r[0]);if(r[0]!=='fold/call')errs.push('poker: неполный ва-банк снова открыл рейз');await p.evaluate(()=>openGame(cur));await p.waitForTimeout(200)}
+   // ставка кнопками +10/+100/+1000
+   for(let i=0;i<40;i++){const s=await p.evaluate(()=>cur.dbg());if(s.legal.some(l=>l.t==='raise'))break;await p.waitForTimeout(80)}
+   {const s0=await p.evaluate(()=>cur.dbg()),R=s0.legal.find(l=>l.t==='raise');
+    if(R){await p.tap('.row .btn:has-text("…")');await p.tap('.krz .btn:has-text("+100")');await p.tap('.krz .btn:has-text("+10")');const s1=await p.evaluate(()=>cur.dbg());
+      const want=Math.min(R.max,R.min+110);console.log('  poker raise: min',R.min,'-> after +100 +10:',s1.rAmt);if(s1.rAmt!==want)errs.push('poker: +100/+10 дали '+s1.rAmt+' вместо '+want);
+      await p.tap('.krz .btn:has-text("Поставить")');await p.waitForTimeout(100);const s2=await p.evaluate(()=>cur.dbg());if(s2.rOpen||s2.legal.length&&s2.toAct===0&&s2.street===s0.street)errs.push('poker: ставка не сделана')}
+    else errs.push('poker: нет хода с рейзом')}
+   // сохранение: выходим и открываем снова — та же раздача и фишки
+   for(let i=0;i<40;i++){const s=await p.evaluate(()=>cur.dbg());if(s.legal.length)break;await p.waitForTimeout(80)}
+   {const s0=await p.evaluate(()=>cur.dbg());await p.evaluate(()=>{toMenu();openGame(games.find(g=>g.id==='poker'))});await p.waitForTimeout(300);const s1=await p.evaluate(()=>cur.dbg());
+    console.log('  poker resume: hand',s0.handNo,'->',s1.handNo,'chips',s0.chips.join(' '),'->',s1.chips.join(' '),'hist lines',s1.hist);
+    if(s1.handNo!==s0.handNo||s1.chips.join()!==s0.chips.join()||s1.hand!==s0.hand)errs.push('poker: турнир не продолжился после выхода');if(!s1.hist)errs.push('poker: журнал пуст')}
+   await p.tap('.kico[title="Журнал раздач"]');if(!await p.isVisible('.kpanel .kln'))errs.push('poker: журнал не открылся');await p.tap('.kph .btn');
+   await p.tap('.kico[title="Комбинации"]');if(await p.locator('.kpanel .kcmb').count()!==10)errs.push('poker: таблица комбинаций неполная');await p.tap('.kph .btn');
    const c=(r,s)=>s*20+r,ev=cs=>p.evaluate(cs=>cur.dbgEval(cs).name,cs);
    const names=[await ev([c(14,0),c(13,0),c(12,0),c(11,0),c(10,0),c(2,1),c(3,2)]),await ev([c(14,1),c(2,1),c(3,1),c(4,1),c(5,1),c(9,0),c(9,2)]),await ev([c(9,0),c(9,1),c(9,2),c(5,3),c(5,1),c(5,0),c(2,0)]),await ev([c(14,0),c(2,1),c(3,2),c(4,3),c(5,0),c(9,2),c(11,3)])];
    console.log('  poker hands:',names.join(', '));if(names.join()!=='Роял-флеш,Стрит-флеш,Фулл-хаус,Стрит')errs.push('poker: комбинации определяются неверно');
-   let k=0,hands=0;for(;k<600;k++){const s=await p.evaluate(()=>cur.dbg());if(s.sum!==s.n*1000){errs.push('poker: фишек '+s.sum);break}if(s.over||await p.isVisible('#ov'))break;
+   let k=0,hands=0;for(;k<600;k++){const s=await p.evaluate(()=>cur.dbg());if(s.sum!==s.n*s.st){errs.push('poker: фишек '+s.sum);break}if(s.over||await p.isVisible('#ov'))break;
      if(s.res){await p.tap('.row .btn:has-text("Дальше")');hands++;continue}if(!s.legal.length){await p.waitForTimeout(120);continue}
      const L=s.legal.map(l=>l.t),r=Math.random();
-     if(L.includes('raise')&&r<.2){await p.tap('.row .btn:has-text("…")');await p.tap('.row .btn:has-text(" · ") >> nth=0')}
+     if(L.includes('raise')&&r<.2){await p.tap('.row .btn:has-text("…")');await p.tap('.krz .btn:has-text("Поставить")')}
      else if(L.includes('allin')&&r<.5)await p.tap('.row .btn:has-text("Ва-банк")');else await p.tap('.row .btn:has-text("Чек"), .row .btn:has-text("Колл")');await p.waitForTimeout(40)}
    console.log('  poker vs computer:',hands,'hands,',k,'steps:',await p.textContent('#ovt'));if(!await p.isVisible('#ov'))errs.push('poker: турнир не закончился')}
  if(name==='Точки и квадраты'){if(await p.isVisible('#ov'))await p.tap('#ovr');const bb=await (await p.$('#stage canvas')).boundingBox();

@@ -328,6 +328,46 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .kme{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .kinfo{display:grid;gap:2px;padding:6px 10px;border-radius:10px;background:var(--panel2);border:2px solid transparent;min-width:96px;font-size:12px}
 .kgone{color:var(--dim);font-size:12px}
+.poker{position:relative}
+.kpotrow{display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between}
+.kpot{flex:1;display:grid;gap:1px}.kpot b{font-weight:600;font-size:14px}.kpot small{font-size:11px;opacity:.85}
+.kseats.one .kpl{min-width:0;padding:3px 4px}.kseats.one .kch{font-size:12px}
+.kico{flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#d8f0e4;font:600 19px/1 var(--body);cursor:pointer;position:relative}
+.kico::after{content:'';position:absolute;inset:-3px}.kico.on{background:var(--amber);color:#1b1f48;border-color:var(--amber)}
+.kpl,.kinfo{position:relative}
+.kpl small.think::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:kdots 1.2s steps(4) infinite}
+@keyframes kdots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.ktm{width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.ktm i{display:block;height:100%;width:100%;background:var(--amber);transition:width .2s linear}.ktm i.low{background:var(--pink)}
+.kgain{position:absolute;left:50%;top:-4px;color:var(--green);font:700 15px var(--mono);animation:kgain 1.8s ease-out both;pointer-events:none;white-space:nowrap;text-shadow:0 1px 3px #000}
+@keyframes kgain{0%{opacity:0;transform:translate(-50%,12px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px)}}
+.poker .pcard.deal{animation:kdeal .34s ease-out both}
+@keyframes kdeal{from{opacity:0;transform:translateY(-28px) scale(.7) rotate(-8deg)}}
+.krz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(100%,420px)}
+.krz[hidden]{display:none}
+.row.krz .btn{min-height:46px;padding:8px 4px;white-space:nowrap}
+.krzv{grid-column:1/-1;display:grid;gap:2px;justify-items:center}
+.krzv b{font:600 18px var(--mono)}
+.krzv input{width:100%;height:30px;margin:0;accent-color:var(--amber)}
+.krz .kok{grid-column:span 3}
+[data-mode=monitor] .krz{grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,700px)}
+[data-mode=monitor] .krz .kok{grid-column:span 7}
+#stage.land .krz{grid-template-columns:repeat(3,minmax(0,1fr));width:min(210px,30vw);gap:5px}
+#stage.land .krz .khalf,#stage.land .krz .kminus{display:none}
+#stage.land .krzv{gap:0}#stage.land .krzv b{font-size:15px}#stage.land .krzv input{height:26px}
+#stage.land .krz .kok{grid-column:span 2}
+#stage.land .row.krz .btn{min-height:44px;padding:6px 2px}
+.kpanel{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.kpanel[hidden]{display:none}
+.kph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 12px;border-bottom:1px solid var(--line)}
+.kph .btn{min-width:44px;min-height:44px;padding:0}
+.kpb{flex:1;overflow:auto;padding:6px 12px 10px;font-size:13px;text-align:left;box-sizing:border-box;--cw:24px}
+.kpb h4{margin:8px 0 2px;font:600 13px var(--mono);color:var(--amber)}
+.kln{line-height:1.45}.kln.st{color:var(--cyan)}.kln .r{color:var(--pink)}
+.kcmb{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:4px 6px;border-radius:8px}
+.kcmb.me{background:rgba(255,181,71,.16)}
+.kcmb b{font-weight:600;font-size:13px}.kcmb small{grid-column:1;color:var(--dim);font-size:11.5px}
+.kcmb .kcs{grid-row:1/3;grid-column:2;display:flex;gap:2px}
+.kfoot{color:var(--dim);font-size:12px;margin:8px 0 0}
 #stage.land>.poker~.status,#stage.land>.status:has(~.poker){max-width:200px;font-size:14px}
 .durak{display:grid;gap:10px;width:min(100%,660px);justify-items:center}
 .dlobby{display:grid;gap:12px;justify-items:center;text-align:center;padding:8px 0}
@@ -3016,9 +3056,13 @@ reg({id:'durak',name:'Дурак',tag:'Карты',net:{key:'dk.mode',val:'net',
 let durakAuto='';
 
 /* ========== 29. Покер ========== */
-/* Техасский холдем, турнир на выбывание: у всех по 1000 фишек, блайнды растут каждые 8 раздач.
-   Против компьютера (1, 3 или 5 соперников) или по сети на 2–6 устройствах, как «Дурак»: хост — источник истины, гости шлют {act},
-   хост рассылает каждому его вид {v} (чужие карты — нули, пока их не вскрыли). Карта — число s*20+r: r 2…14, s — масть. */
+/* Техасский холдем, турнир на выбывание. Темп (pk.tempo): быстрый — 3000 фишек, блайнды растут каждые 6 раздач; обычный — 10 000 и 10; долгий — 20 000 и 12.
+   Против компьютера (1, 3 или 5 соперников, уровни pk.lvl: Лёгкие / Обычные / Сильные; турнир сохраняется в pk.save и продолжается при открытии)
+   или по сети на 2–6 устройствах, как «Дурак»: хост — источник истины, гости шлют {act}, хост рассылает каждому его вид {v}
+   (чужие карты — нули, пока их не вскрыли). По сети на ход 45 с, потом чек или пас сами. Ушедший может вернуться на своё место (по имени).
+   Неполный ва-банк (меньше минимального рейза) не открывает торговлю заново: кто уже ходил, может только уравнять или сбросить (noRe).
+   Компьютер оценивает руку методом Монте-Карло против «диапазонов» соперников: кто повышал — у того, скорее всего, сильные карты (rg, agg, cl).
+   Карта — число s*20+r: r 2…14, s — масть. */
 const PK={
   R:c=>c%20,S:c=>(c/20)|0,
   NAMES:['Старшая карта','Пара','Две пары','Тройка','Стрит','Флеш','Фулл-хаус','Каре','Стрит-флеш'],
@@ -3041,6 +3085,7 @@ const PK={
     return enc(0,one.slice(0,5))},
   cat:v=>Math.floor(v/759375),
   name(v){const k=PK.cat(v);return k===8&&Math.floor(v/50625)%15===14?'Роял-флеш':PK.NAMES[k]},
+  txt:c=>RL(c%20)+SU[(c/20)|0],
   // лучшие 5 карт из 7 (для подсветки)
   best5(cs){let bv=-1,b=cs.slice(0,5);const n=cs.length;
     for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(n-2<5)break;const h=cs.filter((_,k)=>k!==i&&k!==j);if(h.length!==5)continue;const v=PK.score(h);if(v>bv){bv=v;b=h}}
@@ -3052,25 +3097,71 @@ const PK={
       const b=nb?board.concat(rest.slice(0,nb)):board,my=PK.score(hole.concat(b));let win=1,tie=1;
       for(let o=0;o<k;o++){const v=PK.score([rest[nb+o*2],rest[nb+o*2+1],...b]);if(v>my){win=0;break}if(v===my)tie++}
       if(win)w+=1/tie}
+    return w/sims},
+  // сила стартовой руки (формула Чена) и доля рук сильнее этой: 0 — тузы, ≈1 — 7-2 разной масти
+  chen(x,y){const r1=x%20,r2=y%20,hi=Math.max(r1,r2),lo=Math.min(r1,r2);let s=({14:10,13:8,12:7,11:6})[hi]||hi/2;
+    if(r1===r2)return Math.max(5,s*2);if(((x/20)|0)===((y/20)|0))s+=2;const g=hi-lo-1;s-=[0,1,2,4][g]!=null?[0,1,2,4][g]:5;if(g<=1&&hi<12)s+=1;return s},
+  TOP:null,
+  top(x,y){if(!PK.TOP){const v=[];for(let i=0;i<52;i++)for(let j=i+1;j<52;j++)v.push(PK.chen(PK.DECK[i],PK.DECK[j]));v.sort((p,q)=>q-p);
+      const m=new Map();v.forEach((c,i)=>{if(!m.has(c))m.set(c,i/v.length)});PK.TOP=m}
+    return PK.TOP.get(PK.chen(x,y))},
+  // дро: четыре карты одной масти или четыре из пяти подряд (на флопе и тёрне)
+  draw(h,board){if(board.length<3||board.length>4)return false;const sc=[0,0,0,0];let m=0;for(const c of h.concat(board)){sc[(c/20)|0]++;m|=1<<(c%20)}
+    if(sc.some(n=>n===4))return true;if(m&(1<<14))m|=2;
+    for(let t=1;t<=10;t++){const w=(m>>t)&31;let n=0;for(let k=0;k<5;k++)if(w&(1<<k))n++;if(n>=4)return true}return false},
+  // подходит ли рука соперника к тому, как он играл: rg — доля лучших стартовых рук, agg/cl — ставки/коллы после флопа
+  fits(x,y,board,o){if(PK.top(x,y)>o.rg)return false;
+    if(board.length>=3&&(o.agg||o.cl)&&PK.cat(PK.score([x,y,...board]))===0&&!PK.draw([x,y],board))return Math.random()<(o.agg?Math.pow(.3,o.agg):.5);
+    return true},
+  // вероятность выиграть против соперников с учётом их диапазонов
+  equityR(hole,board,opp,sims){const used=new Set([...hole,...board]),pool=PK.DECK.filter(c=>!used.has(c)),N=pool.length,nb=5-board.length;let w=0;
+    for(let i=0;i<sims;i++){
+      for(let j=0;j<nb;j++){const r=j+Math.floor(Math.random()*(N-j)),t=pool[j];pool[j]=pool[r];pool[r]=t}
+      const b=nb?board.concat(pool.slice(0,nb)):board,my=PK.score(hole.concat(b));let ptr=nb,win=1,tie=1;
+      for(const o of opp){for(let tries=0;;tries++){let r=ptr+Math.floor(Math.random()*(N-ptr)),t=pool[ptr];pool[ptr]=pool[r];pool[r]=t;
+          r=ptr+1+Math.floor(Math.random()*(N-ptr-1));t=pool[ptr+1];pool[ptr+1]=pool[r];pool[r]=t;
+          if(tries>=24||PK.fits(pool[ptr],pool[ptr+1],board,o))break}
+        const v=PK.score([pool[ptr],pool[ptr+1],...b]);ptr+=2;if(v>my){win=0;break}if(v===my)tie++}
+      if(win)w+=1/tie}
     return w/sims}};
 let pokerAuto='';
-reg({id:'poker',name:'Покер',tag:'Карты',net:{key:'pk.mode',val:'net',multi:true},desc:'Техасский холдем: две карты на руках и пять общих на столе. Собери лучшую комбинацию из пяти карт, ставь, повышай или блефуй. Турнир на выбывание против 1, 3 или 5 компьютерных игроков или по сети до 6 человек.',scoreLabel:'Фишки',bestLabel:'Побед',hint:'«Пас» — сбросить карты · «Чек» — пропустить, «Колл» — уравнять ставку · «Ставка»/«Рейз» — выбери сумму · «Ва-банк» — все фишки · старшинство: пара, две пары, тройка, стрит, флеш, фулл-хаус, каре, стрит-флеш · клавиатура: F пас, C чек/колл, R рейз, A ва-банк, Enter дальше',start(a){
+reg({id:'poker',name:'Покер',tag:'Карты',net:{key:'pk.mode',val:'net',multi:true},desc:'Техасский холдем: две карты на руках и пять общих на столе. Собери лучшую комбинацию из пяти карт, ставь, повышай или блефуй. Турнир на выбывание против 1, 3 или 5 компьютерных игроков (лёгкие, обычные или сильные) или по сети до 6 человек. Турнир против компьютера сохраняется.',scoreLabel:'Фишки',bestLabel:'Побед',hint:'«Пас» — сбросить карты · «Чек» — пропустить, «Колл» — уравнять ставку · «Рейз…» — сумму набирай кнопками +10 / +100 / +1000 или ползунком, потом «Поставить» · «Ва-банк» — все фишки · пока ходят другие, можно заранее нажать «Чек/Пас» или «Колл любую» · по сети на ход 45 секунд · ≡ — журнал раздач, ? — комбинации · клавиатура: F пас, C чек/колл, R рейз (1/2/3 — +10/+100/+1000, стрелки ±100, Enter — поставить, Esc — отмена), A ва-банк, H журнал, Enter — дальше',start(a){
   const mode=store.get('pk.mode','ai'),net=mode==='net',host=!net||NET.role==='host';
-  const nOpp=[1,3,5].includes(store.get('pk.opp',3))?store.get('pk.opp',3):3;
+  const nOpp=[1,3,5].includes(store.get('pk.opp',3))?store.get('pk.opp',3):3,lvl=clamp(Math.round(+store.get('pk.lvl',1))||0,0,2);
+  const TEMPO={fast:{st:3000,hpl:6,lv0:0,t:'Быстрый'},norm:{st:10000,hpl:10,lv0:2,t:'Обычный'},long:{st:20000,hpl:12,lv0:2,t:'Долгий'}};
+  const tempoK=TEMPO[store.get('pk.tempo','norm')]?store.get('pk.tempo','norm'):'norm',cfg=nOpp+'|'+lvl+'|'+tempoK;
+  const fmtN=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   let st=store.get('pk.stats',[0,0]),nst=store.get('pk.net',[0,0]);   // побед, турниров
-  const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('pk.mode',m);openGame(cur)},mode===m?'on':''));
-  if(!net){const r2=a.el('div','row');[[1,'1 соперник'],[3,'3 соперника'],[5,'5 соперников']].forEach(([v,l])=>a.opt(l,r2,()=>{store.set('pk.opp',v);openGame(cur)},nOpp===v?'on':''))}
+  // на мониторе настройки в два ряда (иначе мало места столу), в режиме телефона каждая группа — свой ряд меню ⋯
+  const row=a.el('div','row'),mon=devMode!=='phone',rowB=mon?a.el('div','row'):null;[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('pk.mode',m);openGame(cur)},mode===m?'on':''));
+  if(!net){const r2=mon?row:a.el('div','row');[[1,'1 соперник'],[3,'3 соперника'],[5,'5 соперников']].forEach(([v,l])=>a.opt(l,r2,()=>{store.set('pk.opp',v);openGame(cur)},nOpp===v?'on':''));
+    const r3=rowB||a.el('div','row');['Лёгкие','Обычные','Сильные'].forEach((l,i)=>a.opt(l,r3,()=>{store.set('pk.lvl',i);openGame(cur)},lvl===i?'on':''))}
+  if(rowB&&!rowB.children.length&&!host)rowB.remove();
+  if(host){const r4=rowB||a.el('div','row');Object.keys(TEMPO).forEach(k=>a.opt(TEMPO[k].t+' · '+fmtN(TEMPO[k].st),r4,()=>{store.set('pk.tempo',k);openGame(cur)},tempoK===k?'on':''))}
   if(net&&!a.netGate())return;
+  const FAST=!!window.__pkFast,TURN=window.__pkTurn||45000;   // для автотестов: боты без раздумий, короткий таймер
   const status=a.el('div','status'),box=a.el('div','poker');
-  const lobbyEl=a.el('div','dlobby',box),seatsEl=a.el('div','kseats',box),midEl=a.el('div','kmid',box),boardEl=a.el('div','kboard',midEl),potEl=a.el('div','kpot',midEl),meEl=a.el('div','kme',box);
+  const lobbyEl=a.el('div','dlobby',box),seatsEl=a.el('div','kseats',box),midEl=a.el('div','kmid',box),boardEl=a.el('div','kboard',midEl),
+    potRow=a.el('div','kpotrow',midEl),histB=a.el('button','kico',potRow,'≡'),potEl=a.el('div','kpot',potRow),helpB=a.el('button','kico',potRow,'?'),
+    meEl=a.el('div','kme',box),panel=a.el('div','kpanel',box);
+  histB.type=helpB.type='button';histB.title='Журнал раздач';helpB.title='Комбинации';panel.hidden=true;
+  a.on(histB,'click',()=>showPanel('hist'));a.on(helpB,'click',()=>showPanel('help'));
   const btns=a.el('div','row');
   const foldB=a.btn('Пас',btns,()=>act({t:'fold'})),callB=a.btn('Чек',btns,()=>{if(V)act(toCall(V,me)?{t:'call'}:{t:'check'})},'on'),
-    raiseB=a.btn('Ставка',btns,()=>{rOpen=!rOpen;render()}),allB=a.btn('Ва-банк',btns,()=>act({t:'allin'})),
-    rBs=[0,1,2].map(i=>a.btn('',btns,()=>{const v=+rBs[i].dataset.v;if(v)act({t:'raise',v})},'on')),rX=a.btn('✕',btns,()=>{rOpen=false;render()}),
+    raiseB=a.btn('Рейз…',btns,()=>openRaise()),allB=a.btn('Ва-банк',btns,()=>act({t:'allin'})),
+    preCF=a.btn('Чек/Пас',btns,()=>setPre('cf')),preCall=a.btn('Колл любую',btns,()=>setPre('call')),
     nextB=a.btn('Дальше',btns,()=>{if(host&&S&&S.res&&!S.over)newHand()},'on');
-  const LV=[[10,20],[15,30],[25,50],[40,80],[60,120],[100,200],[150,300],[250,500],[400,800],[600,1200],[1000,2000],[1500,3000],[2500,5000]],HANDS_PER_LEVEL=8,START=1000;
+  // панель ставки: сумма, ползунок, +10 / +100 / +1000
+  const rz=a.el('div','row krz');rz.hidden=true;
+  const rzTop=a.el('div','krzv',rz),rzTxt=a.el('b','',rzTop),rzRange=a.el('input','',rzTop);rzRange.type='range';
+  a.on(rzRange,'input',()=>{rAmt=clampAmt(Math.round(+rzRange.value/10)*10);rzShow(true)});
+  [[-100,'−100'],[10,'+10'],[100,'+100'],[1000,'+1000']].forEach(([d,t])=>a.btn(t,rz,()=>bump(d),d<0?'kstep kminus':'kstep'));
+  a.btn('Мин',rz,()=>setAmt('min'));a.btn('½ банка',rz,()=>setAmt('half'),'khalf');a.btn('Банк',rz,()=>setAmt('pot'));a.btn('Ва-банк',rz,()=>act({t:'allin'}));
+  a.btn('✕',rz,()=>{rOpen=false;render()},'kx');const rzOk=a.btn('Поставить',rz,()=>confirmRaise(),'on kok');
+  const LV=[[10,20],[15,30],[25,50],[40,80],[50,100],[75,150],[100,200],[150,300],[200,400],[300,600],[500,1000],[750,1500],[1000,2000],[1500,3000],[2500,5000],[4000,8000],[6000,12000],[10000,20000],[15000,30000],[25000,50000],[40000,80000]];
   const BOT=['Борис','Вера','Гоша','Дина','Егор'];
-  let S=null,V=null,me=0,rOpen=false,counted=false,lobby=null,pers=[];
+  let S=null,V=null,me=0,rOpen=false,rAmt=0,counted=false,lobby=null,pre='',preKey='',panelK='',panelSig='',stBase='',tickS=-1,tmEls=[];
+  const seenK=new Set();let dealI=0;
   // ---- правила (на полном состоянии S у хоста и на виде V у гостя) ----
   const live=X=>[...Array(X.n).keys()].filter(q=>!X.folded[q]);
   const toCall=(X,p)=>Math.max(0,Math.min(X.curBet-X.bet[p],X.chips[p]));
@@ -3079,49 +3170,68 @@ reg({id:'poker',name:'Покер',tag:'Карты',net:{key:'pk.mode',val:'net',
     const tc=toCall(X,p),ch=X.chips[p];
     if(tc>0)L.push({t:'fold'},{t:'call'});else L.push({t:'check'});
     const others=live(X).filter(q=>q!==p&&!X.allin[q]).length;
-    if(ch>tc&&others){const min=X.curBet+X.minRaise,max=X.bet[p]+ch;if(max>min)L.push({t:'raise',min,max})}
-    if(ch>tc&&others)L.push({t:'allin'});
+    if(ch>tc&&others&&!(X.noRe&&X.noRe[p])){const min=X.curBet+X.minRaise,max=X.bet[p]+ch;if(max>min)L.push({t:'raise',min,max});L.push({t:'allin'})}
     return L}
   function valid(X,p,m){return legal(X,p).some(l=>l.t===m.t&&(l.t!=='raise'||(Number.isInteger(m.v)&&m.v>=l.min&&m.v<l.max)))}
+  // банки: основной и побочные (уровни — суммы игроков ва-банк)
+  function pots(X){const L=live(X),caps=[...new Set(L.filter(q=>X.allin[q]).map(q=>X.total[q]))].sort((p,q)=>p-q);caps.push(Infinity);let prev=0;const out=[];
+    for(const t of caps){let amt=0;for(let q=0;q<X.n;q++)amt+=Math.max(0,Math.min(X.total[q],t)-prev);const el=L.filter(q=>X.total[q]>=t||!X.allin[q]);
+      if(amt>0){const k=el.join();if(out.length&&out[out.length-1].k===k)out[out.length-1].amt+=amt;else out.push({amt,k,n:el.length})}prev=t}
+    return out}
   // ---- партия (у хоста или против компьютера) ----
-  function setup(seatPeers,names){const n=seatPeers.length;
-    S={n,peerOf:seatPeers,names,chips:Array(n).fill(START),gone:Array(n).fill(false),button:Math.floor(Math.random()*n),handNo:0,ver:1,over:false,winner:-1,abort:'',
-      hands:[],board:[],deck:[],bet:[],total:[],folded:[],allin:[],acted:[],last:[],curBet:0,minRaise:0,toAct:-1,street:0,res:null,reveal:false,sb:0,bb:0,place:Array(n).fill(0),bustOrder:0};
-    pers=[...Array(n)].map(()=>({ag:.75+Math.random()*.6,loose:Math.random()*.08}));newHand()}
+  function setup(seatPeers,names){const n=seatPeers.length,T=TEMPO[tempoK],P=[[.6,.6,.05,.1],[.75,.6,0,.08],[.85,.35,0,.04]][lvl];
+    S={n,peerOf:seatPeers,names,tempo:tempoK,st:T.st,hpl:T.hpl,lv0:T.lv0,lvl,chips:Array(n).fill(T.st),gone:Array(n).fill(false),button:Math.floor(Math.random()*n),handNo:0,ver:1,over:false,winner:-1,abort:'',
+      hands:[],board:[],deck:[],bet:[],total:[],folded:[],allin:[],acted:[],noRe:[],last:[],curBet:0,minRaise:0,toAct:-1,dl:0,street:0,res:null,reveal:false,sb:0,bb:0,place:Array(n).fill(0),bustOrder:0,
+      rg:[],agg:[],cl:[],hist:[],pers:[...Array(n)].map(()=>({ag:P[0]+Math.random()*P[1],loose:P[2]+Math.random()*P[3]}))};
+    newHand()}
   const nextSeat=(X,p,ok)=>{for(let k=1;k<=X.n;k++){const q=(p+k)%X.n;if(ok(q))return q}return -1};
+  const log=t=>{const h=S.hist[S.hist.length-1];if(h)h.l.push(t)};
+  const setTurn=q=>{S.toAct=q;S.dl=Date.now()+TURN};
   function newHand(){const X=S;if(!X||X.over)return;
-    const alive=[...Array(X.n).keys()].filter(q=>X.chips[q]>0&&!X.gone[q]);if(alive.length<2){endTour();return}
-    X.handNo++;const lv=LV[Math.min(LV.length-1,Math.floor((X.handNo-1)/HANDS_PER_LEVEL))];X.sb=lv[0];X.bb=lv[1];
-    const inG=q=>X.chips[q]>0&&!X.gone[q];X.button=nextSeat(X,X.button,inG);
-    X.folded=[...Array(X.n)].map((_,q)=>!inG(q));X.allin=Array(X.n).fill(false);X.bet=Array(X.n).fill(0);X.total=Array(X.n).fill(0);X.acted=Array(X.n).fill(false);X.last=Array(X.n).fill('');
+    const inG=q=>X.chips[q]>0&&!X.gone[q],alive=[...Array(X.n).keys()].filter(inG);if(alive.length<2){endTour();return}
+    X.handNo++;const lv=LV[Math.min(LV.length-1,X.lv0+Math.floor((X.handNo-1)/X.hpl))];X.sb=lv[0];X.bb=lv[1];X.button=nextSeat(X,X.button,inG);
+    X.folded=[...Array(X.n)].map((_,q)=>!inG(q));X.allin=Array(X.n).fill(false);X.bet=Array(X.n).fill(0);X.total=Array(X.n).fill(0);X.acted=Array(X.n).fill(false);X.noRe=Array(X.n).fill(false);X.last=Array(X.n).fill('');
+    X.rg=Array(X.n).fill(1);X.agg=Array(X.n).fill(0);X.cl=Array(X.n).fill(0);
     X.deck=shuffle(PK.DECK.slice());X.board=[];X.hands=[...Array(X.n)].map((_,q)=>inG(q)?[X.deck.pop(),X.deck.pop()]:[]);
-    X.street=0;X.res=null;X.reveal=false;X.ver++;X.note=null;
+    X.street=0;X.res=null;X.reveal=false;X.ver++;
+    X.hist.push({no:X.handNo,l:[]});if(X.hist.length>5)X.hist.shift();
+    log('Блайнды '+X.sb+'/'+X.bb+(X.handNo>1&&(X.handNo-1)%X.hpl===0?' — выросли':'')+' · сдаёт '+X.names[X.button]);
     const sbP=alive.length===2?X.button:nextSeat(X,X.button,inG),bbP=nextSeat(X,sbP,inG);X.sbP=sbP;X.bbP=bbP;
     put(sbP,X.sb);put(bbP,X.bb);X.curBet=X.bb;X.minRaise=X.bb;X.last[sbP]='МБ '+X.sb;X.last[bbP]='ББ '+X.bb;
+    log(X.names[sbP]+': малый блайнд '+X.sb);log(X.names[bbP]+': большой блайнд '+X.bb);
     X.toAct=bbP;advance()}
   function put(p,amt){const X=S;amt=Math.max(0,Math.min(amt,X.chips[p]));X.chips[p]-=amt;X.bet[p]+=amt;X.total[p]+=amt;if(!X.chips[p])X.allin[p]=true}
-  function apply(p,m){const X=S;X.ver++;rOpen=false;
-    if(m.t==='fold'){X.folded[p]=true;X.last[p]='Пас'}
-    else if(m.t==='check')X.last[p]='Чек';
-    else if(m.t==='call'){put(p,X.curBet-X.bet[p]);X.last[p]=X.allin[p]?'Ва-банк':'Колл'}
+  function apply(p,m,auto){const X=S;X.ver++;rOpen=false;const pf=X.street===0;let lt;
+    if(m.t==='fold'){X.folded[p]=true;X.last[p]=lt='Пас'}
+    else if(m.t==='check')X.last[p]=lt='Чек';
+    else if(m.t==='call'){const was=X.chips[p];put(p,X.curBet-X.bet[p]);X.last[p]=X.allin[p]?'Ва-банк':'Колл';lt=(X.allin[p]?'ва-банк, колл ':'Колл ')+(was-X.chips[p]);
+      if(pf)X.rg[p]=Math.min(X.rg[p],X.curBet>X.bb*3?.3:X.curBet>X.bb?.5:.85);else X.cl[p]++}
     else{const to=m.t==='allin'?X.bet[p]+X.chips[p]:m.v,was=X.curBet;put(p,to-X.bet[p]);
-      if(X.bet[p]>was){const inc=X.bet[p]-was;if(inc>=X.minRaise)X.minRaise=inc;X.curBet=X.bet[p];for(let q=0;q<X.n;q++)if(q!==p)X.acted[q]=false}
-      X.last[p]=X.allin[p]?'Ва-банк':(was?'Рейз до ':'Ставка ')+X.bet[p]}
+      if(X.bet[p]>was){const inc=X.bet[p]-was,full=inc>=X.minRaise;if(full){X.minRaise=inc;X.noRe.fill(false)}X.curBet=X.bet[p];
+        // неполный рейз (ва-банк меньше минимального) не даёт уже походившим повышать снова
+        for(let q=0;q<X.n;q++)if(q!==p){if(!full&&X.acted[q])X.noRe[q]=true;X.acted[q]=false}}
+      X.last[p]=X.allin[p]?'Ва-банк':(was?'Рейз до ':'Ставка ')+X.bet[p];lt=X.allin[p]?'Ва-банк '+X.bet[p]:X.last[p];
+      if(pf)X.rg[p]=Math.min(X.rg[p],was>X.bb?.12:X.allin[p]&&X.bet[p]>X.bb*15?.18:.3);else X.agg[p]++}
+    if(auto){X.last[p]+=' · время';lt+=' (время вышло)'}
+    log(X.names[p]+': '+lt);
     X.acted[p]=true;advance()}
-  // кто ходит дальше; круг ставок закончен — следующая улица
+  // кто ходит дальше; круг ставок закончен — короткая пауза и следующая улица
   function advance(){const X=S,L=live(X);
     if(L.length===1){endHand();return}
     const need=q=>!X.folded[q]&&!X.allin[q]&&(!X.acted[q]||X.bet[q]<X.curBet),can=L.filter(q=>!X.allin[q]);
     const done=!can.some(need)||(can.length===1&&X.bet[can[0]]>=X.curBet);
-    if(!done){X.toAct=nextSeat(X,X.toAct,need);push();return}
-    nextStreet()}
-  function nextStreet(){const X=S;X.bet.fill(0);X.curBet=0;X.minRaise=X.bb;X.acted.fill(false);X.toAct=-1;
+    if(!done){setTurn(nextSeat(X,X.toAct<0?X.button:X.toAct,need));push();return}
+    X.toAct=-1;if(FAST){nextStreet();return}
+    X.ver++;push();schedStreet(700)}
+  function schedStreet(ms){const X=S,hn=X.handNo,sn=X.street;a.after(ms,()=>{if(S===X&&X.handNo===hn&&X.street===sn&&X.toAct<0&&!X.res&&!X.over)nextStreet()})}
+  function nextStreet(){const X=S;X.bet.fill(0);X.curBet=0;X.minRaise=X.bb;X.acted.fill(false);X.noRe.fill(false);X.toAct=-1;
     if(X.street===3){X.street=4;endHand();return}
     X.street++;X.deck.pop();if(X.street===1)X.board.push(X.deck.pop(),X.deck.pop(),X.deck.pop());else X.board.push(X.deck.pop());
+    log('— '+['','Флоп','Тёрн','Ривер'][X.street]+': '+(X.street===1?X.board:X.board.slice(-1)).map(PK.txt).join(' '));
     for(let q=0;q<X.n;q++)if(!X.folded[q]&&!X.allin[q])X.last[q]='';
     const L=live(X),can=L.filter(q=>!X.allin[q]);
-    if(can.length<=1){X.reveal=true;X.ver++;push();const v=X.ver;a.after(1100,()=>{if(S===X&&X.ver===v)nextStreet()});return}
-    X.toAct=nextSeat(X,X.button,q=>!X.folded[q]&&!X.allin[q]);X.ver++;push()}
+    if(can.length<=1){X.reveal=true;X.ver++;push();schedStreet(FAST?30:1300);return}
+    setTurn(nextSeat(X,X.button,q=>!X.folded[q]&&!X.allin[q]));X.ver++;push()}
   function endHand(){const X=S,L=live(X),win={};X.toAct=-1;X.ver++;
     // невостребованная часть последней ставки возвращается
     const tot=X.total.slice(),ord=[...tot.keys()].sort((p,q)=>tot[q]-tot[p]);if(tot[ord[0]]>(tot[ord[1]]||0)){const back=tot[ord[0]]-(tot[ord[1]]||0);X.total[ord[0]]-=back;X.chips[ord[0]]+=back}
@@ -3137,86 +3247,163 @@ reg({id:'poker',name:'Покер',tag:'Карты',net:{key:'pk.mode',val:'net',
         ws.forEach(q=>{win[q]=(win[q]||0)+share+(rem>0?1:0);rem--});prev=t}}
     Object.keys(win).forEach(q=>{X.chips[q]+=win[q]});X.bet.fill(0);
     X.res={win:Object.keys(win).map(Number).map(p=>({p,amt:win[p],name:sc[p]!=null?PK.name(sc[p]):''})),show,best,names:Object.fromEntries(show.map(q=>[q,PK.name(sc[q])])),pot};
+    if(show.length)log('— Вскрытие');
+    show.forEach(q=>log(X.names[q]+': '+X.hands[q].map(PK.txt).join(' ')+' — '+PK.name(sc[q])));
+    X.res.win.forEach(w=>log(X.names[w.p]+' забирает '+fmtN(w.amt)));
     X.total.fill(0);X.street=4;
     // выбывшие — по порядку, чтобы знать место
-    const bust=[...Array(X.n).keys()].filter(q=>!X.chips[q]&&!X.place[q]);bust.forEach(q=>{X.place[q]=X.n-X.bustOrder});X.bustOrder+=bust.length;
+    const bust=[...Array(X.n).keys()].filter(q=>!X.chips[q]&&!X.place[q]);bust.forEach(q=>{X.place[q]=X.n-X.bustOrder;log(X.names[q]+' выбывает')});X.bustOrder+=bust.length;
     const alive=[...Array(X.n).keys()].filter(q=>X.chips[q]>0&&!X.gone[q]);
     if(alive.length<2||(!net&&!X.chips[0]))endTour(true);
     push();
-    if(!X.over){const v=X.ver;a.after(net?9000:12000,()=>{if(S===X&&X.ver===v&&X.res&&!X.over)newHand()})}}
+    if(!X.over)schedNext()}
+  function schedNext(){const X=S,hn=X.handNo;a.after(net?9000:12000,()=>{if(S===X&&X.handNo===hn&&X.res&&!X.over)newHand()})}
   function endTour(quiet){const X=S;const alive=[...Array(X.n).keys()].filter(q=>X.chips[q]>0&&!X.gone[q]);X.over=true;X.winner=alive.length===1?alive[0]:-1;if(X.winner>=0)X.place[X.winner]=1;X.ver++;if(!quiet)push()}
-  function viewFor(p){const X=S,open=q=>q===p||(X.res&&X.res.show.includes(q))||(X.reveal&&!X.folded[q])||X.over&&X.res&&X.res.show.includes(q);
-    return{n:X.n,me:p,names:X.names,chips:X.chips.slice(),gone:X.gone.slice(),button:X.button,handNo:X.handNo,ver:X.ver,over:X.over,winner:X.winner,abort:X.abort,
-      hands:X.hands.map((h,q)=>open(q)?h.slice():h.map(()=>0)),board:X.board.slice(),bet:X.bet.slice(),total:X.total.slice(),folded:X.folded.slice(),allin:X.allin.slice(),acted:X.acted.slice(),last:X.last.slice(),
-      curBet:X.curBet,minRaise:X.minRaise,toAct:X.toAct,street:X.street,res:X.res,reveal:X.reveal,sb:X.sb,bb:X.bb,place:X.place.slice()}}
-  function push(){lobby=null;if(net)for(let q=1;q<S.n;q++)if(!S.gone[q])a.send({v:viewFor(q)},S.peerOf[q]);V=viewFor(me);render();aiCheck()}
+  function viewFor(p){const X=S,open=q=>q===p||(X.res&&X.res.show.includes(q))||(X.reveal&&!X.folded[q]);
+    return{n:X.n,me:p,names:X.names,chips:X.chips.slice(),gone:X.gone.slice(),button:X.button,handNo:X.handNo,ver:X.ver,over:X.over,winner:X.winner,abort:X.abort,st:X.st,hpl:X.hpl,
+      hands:X.hands.map((h,q)=>open(q)?h.slice():h.map(()=>0)),board:X.board.slice(),bet:X.bet.slice(),total:X.total.slice(),folded:X.folded.slice(),allin:X.allin.slice(),acted:X.acted.slice(),noRe:X.noRe.slice(),last:X.last.slice(),
+      curBet:X.curBet,minRaise:X.minRaise,toAct:X.toAct,street:X.street,res:X.res,reveal:X.reveal,sb:X.sb,bb:X.bb,place:X.place.slice(),
+      tl:net&&X.toAct>=0&&!X.res&&!X.over?Math.max(0,X.dl-Date.now()):0,tt:TURN,hist:X.hist.slice(-4)}}
+  function push(){lobby=null;if(net)for(let q=1;q<S.n;q++)if(!S.gone[q])a.send({v:viewFor(q)},S.peerOf[q]);const pv=V;V=viewFor(me);onView(pv,V);render();aiCheck();save()}
+  // турнир против компьютера сохраняется после каждого хода
+  function save(){if(!net&&S)store.set('pk.save',S.over?null:{cfg,S})}
+  function resume(){push();const X=S;if(X.res&&!X.over)schedNext();else if(!X.res&&X.toAct<0&&!X.over)schedStreet(600)}
   // ---- компьютер ----
-  function aiMove(p){const X=S,L=legal(X,p);if(!L.length)return null;const P=pers[p]||{ag:1,loose:0};
-    const k=live(X).length-1,eq=PK.equity(X.hands[p],X.board,Math.max(1,k),X.street?260:200),f=1/(k+1),rel=(eq-f)/(1-f);
-    const tc=toCall(X,p),pot=potOf(X),odds=tc/(pot+tc),ch=X.chips[p],R=L.find(l=>l.t==='raise'),rnd=Math.random();
+  function aiMove(p){const X=S,L=legal(X,p);if(!L.length)return null;const P=X.pers[p]||{ag:1,loose:0},lv=X.lvl;
+    const opp=live(X).filter(q=>q!==p),k=opp.length,hole=X.hands[p];
+    let eq=lv===0?PK.equity(hole,X.board,Math.max(1,k),140):PK.equityR(hole,X.board,opp.map(q=>({rg:X.rg[q],agg:X.agg[q],cl:X.cl[q]})),lv===2?320:220);
+    if(lv===0)eq=clamp(eq+(Math.random()-.5)*.24,0,1);
+    const f=1/(k+1),rel=(eq-f)/(1-f),tc=toCall(X,p),pot=potOf(X),odds=tc/(pot+tc),ch=X.chips[p],R=L.find(l=>l.t==='raise'),rnd=Math.random();
+    const late=opp.every(q=>X.allin[q]||X.acted[q]),draw=lv>0&&PK.draw(hole,X.board);
     const rz=frac=>{if(!R)return L.find(l=>l.t==='allin')&&frac>1.5?{t:'allin'}:tc?{t:'call'}:{t:'check'};
-      const v=Math.round((X.curBet+Math.max(X.minRaise,(pot+tc)*frac))/5)*5;if(v>=R.max*.85)return{t:'allin'};return{t:'raise',v:Math.max(R.min,Math.min(R.max-1,v))}};
-    if(ch<=X.bb*8&&rel>.25+(.2-P.loose)&&L.some(l=>l.t==='allin'))return{t:'allin'};
-    if(!tc){if(rel>.45&&rnd<.85*P.ag)return rz(.6+Math.random()*.5);if(rel>.18&&rnd<.45*P.ag)return rz(.5);if(rnd<(.06+P.loose)*P.ag&&X.street>0)return rz(.5);return{t:'check'}}
-    if(rel>.55&&rnd<.65*P.ag)return rz(.75);
-    if(eq>odds*(1.05-P.loose)+.02||(X.street===0&&tc<=X.bb&&rel>-.15)){if(rel>.3&&rnd<.25*P.ag)return rz(.6);return{t:'call'}}
-    if(rnd<.04*P.ag&&tc<=pot*.4)return rz(.7);
+      const v=Math.round((X.curBet+Math.max(X.minRaise,(pot+tc)*frac))/10)*10;if(v>=R.max*.85)return{t:'allin'};return{t:'raise',v:Math.max(R.min,Math.min(R.max-1,v))}};
+    // короткий стек: всё или ничего
+    if(ch<=X.bb*10&&L.some(l=>l.t==='allin')&&rel>(lv===0?.3:.38)-P.loose)return{t:'allin'};
+    const sz=.45+Math.max(0,rel)*.6+Math.random()*.25;   // чем сильнее рука, тем крупнее ставка
+    if(!tc){
+      if(lv===2&&X.street>0&&X.street<3&&rel>.75&&rnd<.3)return{t:'check'};   // медленный розыгрыш сильной руки
+      if(rel>.42&&rnd<.85*P.ag)return rz(sz);
+      if(draw&&rnd<(lv===2?.55:.35)*P.ag)return rz(.55);
+      if(rel>.2&&rnd<.35*P.ag)return rz(.5);
+      const bl=(lv===2?(late?.3:.1):lv===1?(late?.15:.06):.08)+P.loose;
+      if(X.street>0&&k<=2&&rnd<bl*P.ag)return rz(.5+Math.random()*.3);   // блеф
+      return{t:'check'}}
+    const marg=lv===0?-.04:lv===1?.02:.04,big=tc>ch*.5&&lv>0?.06:0;
+    if(rel>.6&&rnd<.6*P.ag)return rz(.7+rel*.4);
+    if(lv===2&&draw&&X.street===1&&tc<pot*.5&&rnd<.18)return rz(.7);   // полублеф с дро
+    if(eq>odds*(1.05-P.loose)+marg+big||(X.street===0&&tc<=X.bb&&rel>-.15)){if(rel>.32&&rnd<.25*P.ag)return rz(.6);return{t:'call'}}
+    if(lv===2&&late&&k===1&&tc<=pot*.35&&rnd<.07)return rz(.8);
+    if(lv<2&&rnd<.04*P.ag&&tc<=pot*.4)return rz(.7);
+    if(lv===0&&tc<=X.bb*2&&rnd<.3)return{t:'call'};   // новички любят уравнивать
     return{t:'fold'}}
-  function aiCheck(){if(net||!S||S.over||S.res||S.toAct<1)return;const v=S.ver,p=S.toAct;a.after(550+Math.random()*450,()=>{if(S.ver!==v||S.over||S.toAct!==p)return;let m=aiMove(p);if(!m||!valid(S,p,m))m=legal(S,p).find(l=>l.t==='check')||{t:'fold'};apply(p,m)})}
+  // боты думают как люди: 1–4 с, над крупными решениями дольше; если ты не в раздаче — быстрее
+  function thinkMs(p,m){if(FAST)return 20;const X=S,tc=toCall(X,p);let t=900+Math.random()*1300;
+    if(tc)t+=400+Math.random()*900;if(X.street)t+=Math.random()*700;
+    if(m.t==='raise'||m.t==='allin')t+=700+Math.random()*1400;
+    if(tc>X.chips[p]*.3)t+=1200+Math.random()*1500;
+    if(Math.random()<.1)t+=1500+Math.random()*2500;
+    if(m.t==='fold'&&tc<=X.bb&&Math.random()<.5)t*=.6;
+    if(X.folded[0]||!X.hands[0].length)t*=.35;
+    return t}
+  function aiCheck(){if(net||!S||S.over||S.res||S.toAct<1)return;const X=S,v=X.ver,p=X.toAct,ok=()=>S===X&&X.ver===v&&!X.over&&X.toAct===p;
+    a.after(30,()=>{if(!ok())return;let m=aiMove(p);if(!m||!valid(X,p,m))m=legal(X,p).find(l=>l.t==='check')||{t:'fold'};
+      a.after(thinkMs(p,m),()=>{if(ok())apply(p,m)})})}
+  // ---- таймер хода (по сети) ----
+  if(net&&host)a.every(500,()=>{const X=S;if(!X||X.over||X.res||X.abort||X.toAct<0||Date.now()<X.dl)return;const p=X.toAct;
+    apply(p,legal(X,p).some(l=>l.t==='check')?{t:'check'}:{t:'fold'},true)});
+  a.every(200,()=>{if(!V||!V.tl||V.toAct<0||V.res||V.over)return;const left=Math.max(0,V.dlL-performance.now()),f=left/(V.tt||45000);
+    tmEls.forEach(e=>{e.style.width=(f*100).toFixed(1)+'%';e.classList.toggle('low',left<10000)});
+    if(V.toAct===me){const s=Math.ceil(left/1000);status.textContent=stBase+' · '+s+' с';if(s<=10&&s>0&&s!==tickS){tickS=s;beep(1100,.04,'square',.03)}}});
+  // ---- звук ----
+  function snd(k){const B=(f,d,t,v,dl)=>a.after(dl||0,()=>beep(f,d,t,v));
+    if(k==='deal')[0,70,140].forEach(d=>B(1500,.025,'triangle',.03,d));
+    else if(k==='turn'){B(660,.09,'sine',.09);B(880,.12,'sine',.09,110)}
+    else if(k==='chips')[0,60,120,180].forEach(d=>B(1800+Math.random()*400,.03,'triangle',.035,d));
+    else if(k==='win')[523,659,784,1047].forEach((f,i)=>B(f,.14,'triangle',.07,i*110))}
+  function onView(pv,nv){if(!nv)return;nv.dlL=performance.now()+(nv.tl||0);tickS=-1;
+    if(!pv||pv.handNo!==nv.handNo){seenK.clear();snd('deal');if(pv&&pv.bb&&nv.bb>pv.bb&&!nv.over)toast('Блайнды выросли: '+nv.sb+'/'+nv.bb)}
+    else if(nv.board.length>pv.board.length)snd('deal');
+    if(nv.toAct===me&&!nv.res&&(!pv||pv.toAct!==me||pv.street!==nv.street||pv.handNo!==nv.handNo))snd('turn');
+    if(nv.res&&(!pv||!pv.res||pv.handNo!==nv.handNo))snd(nv.res.win.some(w=>w.p===me)?'win':'chips')}
   // ---- ход игрока ----
-  function act(m){if(!V||(m.t!=='raise'&&!legal(V,me).some(l=>l.t===m.t))||(m.t==='raise'&&!valid(V,me,m))){beep(160,.06);return}rOpen=false;beep(520,.03);if(host)apply(me,m);else{a.send({act:m});V.toAct=-1;render()}}
+  function act(m){if(!V)return;if((m.t!=='raise'&&!legal(V,me).some(l=>l.t===m.t))||(m.t==='raise'&&!valid(V,me,m))){beep(160,.06);return}
+    rOpen=false;pre='';beep(520,.03);if(host)apply(me,m);else{a.send({act:m});V.toAct=-1;render()}}
+  function setPre(k){if(!V)return;pre=pre===k?'':k;preKey=V.handNo+'.'+V.street;beep(600,.03);render()}
+  const rLim=()=>V&&legal(V,me).find(l=>l.t==='raise');
+  const clampAmt=v=>{const R=rLim();return R?Math.max(R.min,Math.min(R.max,Math.round(v))):v};
+  function openRaise(){if(!V)return;const R=rLim();if(!R){if(legal(V,me).some(l=>l.t==='allin'))act({t:'allin'});return}rOpen=!rOpen;if(rOpen)rAmt=R.min;beep(600,.03);render()}
+  function bump(d){if(!rOpen)return;rAmt=clampAmt(rAmt+d);beep(d<0?500:620+Math.log10(d)*140,.03,'triangle',.04);rzShow()}
+  function setAmt(k){const R=rLim();if(!R)return;const X=V,tc=toCall(X,me),pot=potOf(X);
+    rAmt=clampAmt(k==='min'?R.min:k==='half'?X.curBet+Math.round((pot+tc)/2/10)*10:X.curBet+pot+tc);beep(620,.03,'triangle',.04);rzShow()}
+  function confirmRaise(){const R=rLim();if(!R)return;if(rAmt>=R.max)act({t:'allin'});else act({t:'raise',v:rAmt})}
+  function rzShow(fromRange){const R=rLim();if(!R)return;const all=rAmt>=R.max;
+    rzTxt.textContent=all?'Ва-банк '+fmtN(R.max):(V.curBet?'Рейз до ':'Ставка ')+fmtN(rAmt);
+    if(!fromRange){rzRange.min=R.min;rzRange.max=R.max;rzRange.step=1;rzRange.value=rAmt}
+    rzOk.textContent=all?'Ва-банк':'Поставить'}
   // ---- лобби (по сети) ----
   const seated=()=>net?NET.seats.slice(0,6):[0];
-  function lobbyView(){return{seats:seated()}}
+  function lobbyView(){return{seats:seated(),tempo:tempoK}}
   function hostLobby(){if(!host||!net)return;if(S&&!S.over&&!S.abort)return;lobby=lobbyView();a.send({lobby});render()}
   function startNet(){const seats=seated();if(seats.length<2)return toast('Нужно хотя бы два игрока');counted=false;setup(seats,seats.map(s=>netName(s)))}
   // ---- отрисовка ----
-  function cardDom(c,parent,cls){if(!c)return a.el('div','pcard down'+(cls?' '+cls:''),parent);const o={r:PK.R(c),s:PK.S(c),up:true},e=a.el('div','pcard'+(cls?' '+cls:''),parent);o.el=e;cardFace(o);e.dataset.id=c;return e}
+  function cardDom(c,parent,cls,key){const e=c?a.el('div','pcard'+(cls?' '+cls:''),parent):a.el('div','pcard down'+(cls?' '+cls:''),parent);
+    if(c){const o={r:PK.R(c),s:PK.S(c),up:true,el:e};cardFace(o);e.dataset.id=c}
+    if(key&&!seenK.has(key)){seenK.add(key);e.classList.add('deal');e.style.animationDelay=(dealI++*70)+'ms'}return e}
   // размер карты: высота стола ≈ cw*(2.97+0.78*рядов соперников)+66+50*рядов
-  function cardW(){const n=V?V.n:2,opp=n-1,land=devMode==='phone'&&innerWidth>innerHeight&&innerHeight<=520,lines=land||devMode!=='phone'||opp<=3?1:2;
+  function cardW(){const n=V?V.n:2,opp=n-1,land=devMode==='phone'&&innerWidth>innerHeight&&innerHeight<=520,lines=land||devMode!=='phone'||opp<=3?1:2,extra=rOpen?(devMode==='phone'?170:110):0;
     seatsEl.classList.toggle('one',land);const fitH=av=>(av-66-50*lines)/(2.97+.78*lines);
-    if(devMode!=='phone'){const W=box.clientWidth||stage.clientWidth,av=innerHeight-box.getBoundingClientRect().top-210;return[W,Math.max(34,Math.min(84,W/6.4,fitH(av)))]}
+    if(devMode!=='phone'){const W=box.clientWidth||stage.clientWidth,av=innerHeight-box.getBoundingClientRect().top-210-extra;return[W,Math.max(34,Math.min(84,W/6.4,fitH(av)))]}
     const top=$('#stagewrap').getBoundingClientRect().top;
     if(land){const W=innerWidth-58-Math.min(210,innerWidth*.3)-30,av=innerHeight-top-14;return[W,Math.max(28,Math.min(90,W/6,(W-22*opp)/(1.3*opp+.4),fitH(av)))]}
-    const W=stage.clientWidth,av=innerHeight-top-60-112-16;return[W,Math.max(30,Math.min(96,W/5.6,fitH(av)))]}
+    const W=stage.clientWidth,av=innerHeight-top-60-112-16-extra;return[W,Math.max(30,Math.min(96,W/5.6,fitH(av)))]}
   const nm=q=>q===me?'Ты':V.names[q];
-  const fmtN=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  const tmBar=parent=>{const tb=a.el('div','ktm',parent);tmEls.push(a.el('i','',tb))};
   function render(){const inLobby=!V||(!!lobby&&(!V||V.over||V.abort));
     lobbyEl.hidden=inLobby?false:true;seatsEl.hidden=midEl.hidden=meEl.hidden=inLobby;
-    const hideAll=()=>[foldB,callB,raiseB,allB,...rBs,rX,nextB].forEach(b=>b.hidden=true);
-    if(inLobby){hideAll();renderLobby();return}
-    const X=V,[W,cw]=cardW();box.style.setProperty('--cw',cw+'px');box.style.width=devMode==='phone'?Math.round(Math.min(W,cw*7.4))+'px':'';
+    const hideAll=()=>{[foldB,callB,raiseB,allB,preCF,preCall,nextB].forEach(b=>b.hidden=true);rz.hidden=true};
+    if(inLobby){hideAll();panelK='';renderPanel();renderLobby();return}
+    const X=V;tmEls=[];dealI=0;if(preKey!==X.handNo+'.'+X.street)pre='';
+    const L=legal(X,me),has=t=>L.find(l=>l.t===t),tc=toCall(X,me),R=has('raise');if(!L.length||!R)rOpen=false;
+    const [W,cw]=cardW();box.style.setProperty('--cw',cw+'px');box.style.width=devMode==='phone'?Math.round(Math.min(W,cw*7.4))+'px':'';
     const hi=new Set();if(X.res&&X.res.win.length&&X.res.show.length)X.res.win.forEach(w=>(X.res.best[w.p]||[]).forEach(c=>hi.add(c)));
-    const winners=new Set(X.res?X.res.win.map(w=>w.p):[]);
+    const winners=new Set(X.res?X.res.win.map(w=>w.p):[]),gain=q=>{const w=X.res&&X.res.win.find(w=>w.p===q);return w?w.amt:0},timed=!!(X.tl&&X.toAct>=0&&!X.res);
     // соперники
     seatsEl.innerHTML='';seatsEl.style.setProperty('--cw',Math.round(cw*.56)+'px');meEl.style.setProperty('--cw',Math.round(cw*1.12)+'px');
     for(let k=1;k<X.n;k++){const q=(me+k)%X.n,out=!X.hands[q]||!X.hands[q].length;
       const d=a.el('div','kpl'+(q===X.toAct?' turn':'')+(winners.has(q)?' win':'')+(X.folded[q]&&!out?' fold':'')+(out?' out':''),seatsEl);
       const hd=a.el('b','',d,X.names[q]);if(q===X.button)a.el('i','kdl',hd,'Д');
-      const cs=a.el('div','kcards',d);if(out)a.el('span','kgone',cs,X.gone[q]?'ушёл':'выбыл');else X.hands[q].forEach(c=>cardDom(c,cs,'sm'+(hi.has(c)?' hi':'')));
-      a.el('span','kch',d,out?'—':fmtN(X.chips[q]));
-      a.el('small','',d,X.res&&X.res.names[q]?X.res.names[q]:X.bet[q]&&!X.res?'ставка '+X.bet[q]:X.last[q]||(q===X.toAct?'думает…':''))}
+      const cs=a.el('div','kcards',d);if(out)a.el('span','kgone',cs,X.gone[q]?'ушёл':'выбыл');else X.hands[q].forEach((c,i)=>cardDom(c,cs,'sm'+(hi.has(c)?' hi':''),c?'c'+c:'b'+q+'.'+i));
+      a.el('span','kch',d,out&&!X.gone[q]?'—':fmtN(X.chips[q]));
+      const think=q===X.toAct&&!X.last[q];
+      a.el('small',think?'think':'',d,X.res&&X.res.names[q]?X.res.names[q]:X.bet[q]&&!X.res?'ставка '+fmtN(X.bet[q]):X.last[q]||(think?'думает':''));
+      if(timed&&q===X.toAct)tmBar(d);
+      if(gain(q))a.el('span','kgain',d,'+'+fmtN(gain(q)))}
     // стол
-    boardEl.innerHTML='';for(let i=0;i<5;i++){const c=X.board[i];if(c)cardDom(c,boardEl,hi.has(c)?'hi':'');else a.el('div','kslot',boardEl)}
-    const pot=X.res?X.res.pot:X.total.reduce((s,v)=>s+v,0);
-    potEl.textContent='Банк: '+fmtN(pot)+' · блайнды '+X.sb+'/'+X.bb+' · раздача '+X.handNo;
+    boardEl.innerHTML='';for(let i=0;i<5;i++){const c=X.board[i];if(c)cardDom(c,boardEl,hi.has(c)?'hi':'','c'+c);else a.el('div','kslot',boardEl)}
+    const pot=X.res?X.res.pot:potOf(X),pts=X.res?[]:pots(X).filter(p=>p.n>1),left=X.hpl-((X.handNo-1)%X.hpl);
+    potEl.innerHTML='';a.el('b','',potEl,'Банк '+fmtN(pot)+(pts.length>1?' ('+pts.map((p,i)=>(i?'побочный ':'основной ')+fmtN(p.amt)).join(' · ')+')':''));a.el('small','',potEl,'блайнды '+X.sb+'/'+X.bb+' · рост через '+left+' · раздача '+X.handNo);
     // я
     meEl.innerHTML='';const myOut=!X.hands[me]||!X.hands[me].length;const mc=a.el('div','kmine'+(X.folded[me]&&!myOut?' fold':'')+(winners.has(me)?' win':''),meEl);
-    if(myOut)a.el('span','kgone',mc,'Ты выбыл');else X.hands[me].forEach(c=>cardDom(c,mc,hi.has(c)?'hi':''));
+    if(myOut)a.el('span','kgone',mc,'Ты выбыл');else X.hands[me].forEach(c=>cardDom(c,mc,hi.has(c)?'hi':'','c'+c));
     const inf=a.el('div','kinfo'+(X.toAct===me?' turn':''),meEl);
     const t1=a.el('b','',inf,'Ты');if(me===X.button)a.el('i','kdl',t1,'Д');
     a.el('span','kch',inf,fmtN(X.chips[me])+' фишек');
     let comb='';if(!myOut&&X.hands[me][0]){const cs=X.hands[me].concat(X.board);comb=X.res&&X.res.names[me]?X.res.names[me]:cs.length>=5?PK.name(PK.score(cs)):X.hands[me][0]%20===X.hands[me][1]%20?'Пара':''}
-    a.el('small','',inf,X.bet[me]&&!X.res?'ставка '+X.bet[me]+(comb?' · '+comb:''):comb||X.last[me]||'');
+    a.el('small','',inf,X.bet[me]&&!X.res?'ставка '+fmtN(X.bet[me])+(comb?' · '+comb:''):comb||X.last[me]||'');
+    if(timed&&X.toAct===me)tmBar(inf);
+    if(gain(me))a.el('span','kgain',inf,'+'+fmtN(gain(me)));
     a.score(fmtN(X.chips[me]),'Фишки');
     // кнопки
-    hideAll();const L=legal(X,me),has=t=>L.find(l=>l.t===t),tc=toCall(X,me),R=has('raise');
-    if(L.length&&rOpen&&R){const pot0=pot,opts=[[R.min,'Мин'],[X.curBet+Math.round((pot0+tc)/2/5)*5,'½ банка'],[X.curBet+pot0+tc,'Банк']],seen=new Set();let i=0;
-      opts.forEach(([v,l])=>{v=Math.max(R.min,v);if(v>=R.max||seen.has(v))return;seen.add(v);const b=rBs[i++];b.dataset.v=v;b.textContent=l+' · '+(X.curBet?'до ':'')+fmtN(v);b.hidden=false});
-      allB.hidden=false;rX.hidden=false}
-    else if(L.length){rOpen=false;foldB.hidden=!has('fold');callB.hidden=false;callB.textContent=has('check')?'Чек':'Колл '+fmtN(tc);
+    hideAll();
+    if(L.length&&rOpen){rz.hidden=false;rAmt=clampAmt(rAmt||R.min);rzShow()}
+    else if(L.length){foldB.hidden=!has('fold');callB.hidden=false;callB.textContent=has('check')?'Чек':'Колл '+fmtN(tc);
       raiseB.hidden=!R;raiseB.textContent=X.curBet?'Рейз…':'Ставка…';allB.hidden=!has('allin')}
+    else if(!X.res&&!X.over&&!X.abort&&!myOut&&!X.folded[me]&&!X.allin[me]){preCF.hidden=preCall.hidden=false;
+      preCF.classList.toggle('on',pre==='cf');preCall.classList.toggle('on',pre==='call');preCall.textContent='Колл любую'}
     if(X.res&&!X.over&&host)nextB.hidden=false;
+    // ход, выбранный заранее
+    if(L.length&&pre){const m=pre==='cf'?(has('check')?{t:'check'}:{t:'fold'}):(has('check')?{t:'check'}:{t:'call'});pre='';const vv=V;a.after(350,()=>{if(V===vv)act(m)})}
+    if(panelK)renderPanel();
     // статус
     if(X.abort){status.textContent=X.abort;return}
     if(X.over){const w=X.winner;status.textContent=w===me?'Ты забрал все фишки!':w>=0?nm(w)+' забирает все фишки':'Турнир окончен';finish();return}
@@ -3224,42 +3411,76 @@ reg({id:'poker',name:'Покер',tag:'Карты',net:{key:'pk.mode',val:'net',
       s+=X.res.show.length?' — '+(ws[0].name||''):', остальные спасовали';
       if(!X.hands[me].length||!X.chips[me]&&net)s+=' · ты выбыл, смотришь игру';
       status.textContent=s+(host?' · «Дальше» — новая раздача':' · ждём новую раздачу');return}
-    if(X.toAct===me)status.textContent=tc?'Твой ход: '+fmtN(tc)+' чтобы уравнять':'Твой ход';
+    if(X.toAct===me){stBase=tc?'Твой ход: '+fmtN(tc)+' чтобы уравнять':'Твой ход';status.textContent=stBase+(timed?' · '+Math.ceil(Math.max(0,X.dlL-performance.now())/1000)+' с':'')}
     else if(X.toAct<0)status.textContent=X.reveal?'Все ва-банк — открываем карты':'…';
-    else status.textContent=(net?'Ходит ':'Думает ')+nm(X.toAct)+(X.folded[me]?' · ты спасовал':'')}
+    else status.textContent=(net?'Ходит ':'Думает ')+nm(X.toAct)+(X.folded[me]?' · ты спасовал':pre?' · ход выбран заранее':'')}
+  // ---- журнал и таблица комбинаций ----
+  function showPanel(k){panelK=panelK===k?'':k;panelSig='';renderPanel();beep(600,.03)}
+  function richLine(el,s){s.split(/((?:10|[2-9ТКДВ])[♠♥♦♣])/).forEach((t,i)=>{if(!t)return;if(i%2){a.el('span',/[♥♦]/.test(t)?'r':'',el,t)}else el.appendChild(document.createTextNode(t))})}
+  const CMB=[['Роял-флеш','Т К Д В 10 одной масти',[14,13,12,11,10],[0,0,0,0,0]],['Стрит-флеш','пять подряд одной масти',[9,8,7,6,5],[1,1,1,1,1]],
+    ['Каре','четыре одинаковых',[12,12,12,12,7],[0,1,2,3,0]],['Фулл-хаус','тройка и пара',[10,10,10,4,4],[0,1,3,2,0]],['Флеш','пять одной масти',[14,11,8,6,3],[2,2,2,2,2]],
+    ['Стрит','пять подряд, Т-2-3-4-5 тоже',[8,7,6,5,4],[0,2,1,3,0]],['Тройка','три одинаковых',[7,7,7,13,2],[0,1,2,3,1]],['Две пары','две пары разных',[11,11,4,4,14],[0,2,1,3,0]],
+    ['Пара','две одинаковых',[13,13,9,6,2],[1,3,0,2,1]],['Старшая карта','ничего не собрано',[14,12,9,6,3],[0,1,3,2,0]]];
+  function renderPanel(){panel.hidden=!panelK;histB.classList.toggle('on',panelK==='hist');helpB.classList.toggle('on',panelK==='help');if(!panelK)return;
+    const H=(V&&V.hist)||[],my=V&&V.hands[me]&&V.hands[me][0]?V.hands[me].concat(V.board):null,myName=my&&my.length>=5?PK.name(PK.score(my)):'';
+    const sig=panelK+'|'+(panelK==='hist'?H.map(h=>h.no+':'+h.l.length).join():myName);if(sig===panelSig)return;panelSig=sig;
+    const sc=panel.querySelector('.kpb'),y=sc?sc.scrollTop:0;panel.innerHTML='';
+    const hd=a.el('div','kph',panel);a.el('b','',hd,panelK==='hist'?'Журнал раздач':'Комбинации — от старшей');a.btn('✕',hd,()=>{panelK='';renderPanel()});
+    const body=a.el('div','kpb',panel);
+    if(panelK==='hist'){if(!H.length)a.el('p','',body,'Пока пусто');
+      H.slice().reverse().forEach(h=>{a.el('h4','',body,'Раздача '+h.no);h.l.forEach(s=>richLine(a.el('div','kln'+(s[0]==='—'?' st':''),body),s))});body.scrollTop=y}
+    else{CMB.forEach(([n,d,rs,ss])=>{const r=a.el('div','kcmb'+(n===myName?' me':''),body);a.el('b','',r,n+(n===myName?' — у тебя':''));a.el('small','',r,d);
+        const cs=a.el('div','kcs',r);rs.forEach((v,i)=>cardDom(ss[i]*20+v,cs,''))});
+      a.el('p','kfoot',body,'Комбинация — лучшие 5 карт из 7: две твои и пять общих. При равных комбинациях решают старшие карты (кикер), при полном равенстве банк делят.')}}
   function renderLobby(){lobbyEl.innerHTML='';box.style.width='';const L=lobby;
     if(!L){a.el('p','',lobbyEl,net?'Ждём первое устройство…':'Раздаю…');status.textContent='';return}
+    const T=TEMPO[L.tempo]||TEMPO.norm;
     const me0=net?NET.seat:0,list=a.el('div','dpls',lobbyEl);L.seats.forEach(s=>{const d=a.el('div','dpl'+(s===me0?' att':''),list);a.el('b','',d,s===me0?'Ты':netName(s));a.el('small','',d,s===0?'раздаёт':'игрок '+(s+1))});
-    a.el('p','dlrules',lobbyEl,'Техасский холдем · у каждого '+START+' фишек · блайнды растут каждые '+HANDS_PER_LEVEL+' раздач');
+    a.el('p','dlrules',lobbyEl,'Техасский холдем · '+T.t.toLowerCase()+' турнир: у каждого '+fmtN(T.st)+' фишек, блайнды растут каждые '+T.hpl+' раздач · на ход 45 секунд');
     if(host){const b=a.btn('Раздать карты',a.el('div','row',lobbyEl),startNet,'on');b.disabled=L.seats.length<2;
       status.textContent=L.seats.length<2?'Подключи ещё телефоны: «Игра по сети» → «＋ Подключить ещё игрока»':'За столом '+L.seats.length+' · раздай, когда все готовы';
       if(NET.seats.length>6)a.el('p','dlrules',lobbyEl,'Играют первые 6 подключённых')}
     else status.textContent=L.seats.includes(NET.seat)?'Ждём, пока игрок 1 раздаст карты':'Идёт игра — ты сыграешь в следующей'}
   function finish(){if(counted)return;counted=true;if(net&&host)pokerAuto=NET.seats.join();const won=V.winner===me,place=V.place[me]||1;
-    if(net){nst[1]++;if(won)nst[0]++;store.set('pk.net',nst)}else{st[1]++;if(won)st[0]++;store.set('pk.stats',st);if(won){store.set('best.poker',st[0]);a.showBest()}}
+    if(net){nst[1]++;if(won)nst[0]++;store.set('pk.net',nst)}else{st[1]++;if(won)st[0]++;store.set('pk.stats',st);store.set('pk.save',null);if(won){store.set('best.poker',st[0]);a.showBest()}}
     a.over(won?'Победа!':V.winner>=0?'Ты выбыл':'Турнир окончен',won?'Все фишки твои · раздач: '+V.handNo:place+'-е место из '+V.n+(V.winner>=0?' · победил '+(V.winner===me?'ты':V.names[V.winner]):''))}
-  a.key(k=>{if(!V)return;if(k==='KeyF')act({t:'fold'});else if(k==='KeyC')act(toCall(V,me)?{t:'call'}:{t:'check'});else if(k==='KeyA')act({t:'allin'});
-    else if(k==='KeyR'){if(legal(V,me).some(l=>l.t==='raise')){rOpen=!rOpen;render()}}else if(k==='Enter'&&host&&S&&S.res&&!S.over)newHand()});
+  a.key(k=>{if(!V)return;
+    if(k==='KeyH'){showPanel('hist');return}if(k==='Escape'){if(rOpen){rOpen=false;render()}else if(panelK){panelK='';renderPanel()}return}
+    if(rOpen){const d={Digit1:10,Digit2:100,Digit3:1000,ArrowUp:100,ArrowRight:100,ArrowDown:-100,ArrowLeft:-100}[k];if(d){bump(d);return}if(k==='Enter'){confirmRaise();return}}
+    if(k==='KeyF')act({t:'fold'});else if(k==='KeyC')act(toCall(V,me)?{t:'call'}:{t:'check'});else if(k==='KeyA')act({t:'allin'});
+    else if(k==='KeyR')openRaise();else if(k==='Enter'&&host&&S&&S.res&&!S.over)newHand()});
   // ---- сеть ----
-  function seatGone(p){const X=S;X.gone[p]=true;X.ver++;
+  function seatGone(p){const X=S;X.gone[p]=true;X.ver++;log(X.names[p]+' отключился');
     if(!X.res&&!X.folded[p]){X.folded[p]=true;X.last[p]='ушёл';if(X.toAct===p||live(X).length<2)advance();else push()}else push();
     const alive=[...Array(X.n).keys()].filter(q=>X.chips[q]>0&&!X.gone[q]);if(alive.length<2&&!X.over&&X.res){endTour()}}
+  // вернувшийся игрок (то же имя) снова садится на своё место, со своими фишками
+  function reseat(s){const X=S,nmS=netName(s),p=X.peerOf.findIndex((ps,q)=>q&&X.gone[q]&&X.names[q]===nmS);if(p<1)return false;
+    X.peerOf[p]=s;X.gone[p]=false;X.ver++;log(X.names[p]+' вернулся за стол');toast(X.names[p]+' вернулся за стол');push();return true}
   a.net(m=>{
     if(host){
       if(m.roster){if(S&&!S.over&&!S.abort){S.peerOf.forEach((s,p)=>{if(p&&!S.gone[p]&&!NET.seats.includes(s)){toast(S.names[p]+' отключился — его карты сброшены');seatGone(p)}});
-          NET.seats.filter(s=>!S.peerOf.includes(s)).forEach(s=>a.send({wait:1},s))}else hostLobby();return}
-      if(m.need){if(S&&S.peerOf.includes(m.from)&&!S.abort)a.send({v:viewFor(S.peerOf.indexOf(m.from))},m.from);else a.send({lobby:lobby||lobbyView()},m.from);return}
-      if(m.act&&S&&!S.over&&typeof m.act==='object'){const p=S.peerOf.indexOf(m.from);if(p<1)return;const x={t:String(m.act.t)};if(m.act.v!=null)x.v=Math.round(+m.act.v);
+          if(!S.over)NET.seats.filter(s=>{const p=S.peerOf.indexOf(s);return s&&(p<0||S.gone[p])}).forEach(s=>{if(!reseat(s))a.send({wait:1},s)})}else hostLobby();return}
+      if(m.need){const p=S?S.peerOf.indexOf(m.from):-1;if(p>0&&!S.gone[p]&&!S.abort)a.send({v:viewFor(p)},m.from);else if(S&&!S.over&&!S.abort&&(p<0||S.gone[p])){if(!reseat(m.from))a.send({wait:1},m.from)}else a.send({lobby:lobby||lobbyView()},m.from);return}
+      if(m.act&&S&&!S.over&&typeof m.act==='object'){const p=S.peerOf.indexOf(m.from);if(p<1||S.gone[p])return;const x={t:String(m.act.t)};if(m.act.v!=null)x.v=Math.round(+m.act.v);
         if(valid(S,p,x))apply(p,x);else a.send({v:viewFor(p)},m.from)}return}
-    if(m.v&&typeof m.v==='object'){const nv=m.v;if(V&&V.ver>nv.ver&&!nv.over&&nv.handNo>=V.handNo)return;const newGame=!V||V.over||V.abort||nv.handNo<V.handNo;V=nv;me=nv.me;lobby=null;if(newGame)counted=false;render();return}
-    if(m.lobby){lobby={seats:(m.lobby.seats||[]).map(Number)};render();return}
-    if(m.wait){lobby={seats:NET.seats.filter(s=>s!==NET.seat)};V=null;render()}});
+    if(m.v&&typeof m.v==='object'){const nv=m.v;if(V&&V.ver>nv.ver&&!nv.over&&nv.handNo>=V.handNo)return;const newGame=!V||V.over||V.abort||nv.handNo<V.handNo;const pv=V;V=nv;me=nv.me;lobby=null;if(newGame)counted=false;onView(pv,V);render();return}
+    if(m.lobby){lobby={seats:(m.lobby.seats||[]).map(Number),tempo:String(m.lobby.tempo||'norm')};render();return}
+    if(m.wait){lobby={seats:NET.seats.filter(s=>s!==NET.seat),tempo:'norm'};V=null;render()}});
   cur.dbg=()=>({me,n:V?V.n:0,lobby:!V||!!lobby,over:!!(V&&(V.over||V.abort)),winner:V?V.winner:-1,toAct:V?V.toAct:-1,street:V?V.street:-1,handNo:V?V.handNo:0,
-    chips:V?V.chips.slice():[],board:V?V.board.join():'',hand:V&&V.hands[me]?V.hands[me].join():'',res:V?V.res:null,legal:V?legal(V,me):[],rOpen,
+    chips:V?V.chips.slice():[],board:V?V.board.join():'',hand:V&&V.hands[me]?V.hands[me].join():'',res:V?V.res:null,legal:V?legal(V,me):[],rOpen,rAmt,pre,st:V?V.st:0,tl:V?V.tl:0,
+    last:V?V.last.slice():[],gone:V?V.gone.slice():[],hist:V&&V.hist?V.hist.reduce((s,h)=>s+h.l.length,0):0,lvl:S?S.lvl:-1,
     sum:S?S.chips.reduce((s,v)=>s+v,0)+S.total.reduce((s,v)=>s+v,0):null,hidden:V?V.hands.map((h,q)=>q!==me&&h.some(c=>c)).filter(Boolean).length:0});
   cur.dbgEval=cs=>{const v=PK.score(cs);return{v,name:PK.name(v),best:PK.best5(cs)}};
+  // проверка правила неполного рейза: состояние задаёт тест
+  cur.dbgRules=()=>{const n=3,T=[0,0,0];S={n,peerOf:[0,1,2],names:['Ты','A','B'],tempo:'norm',st:1000,hpl:10,lv0:0,lvl:1,chips:[1000,1000,130],gone:[false,false,false],button:0,handNo:1,ver:1,over:false,winner:-1,abort:'',
+      hands:[[2,3],[4,5],[6,7]],board:[],deck:[],bet:T.slice(),total:T.slice(),folded:[false,false,false],allin:[false,false,false],acted:[false,false,false],noRe:[false,false,false],last:['','',''],
+      curBet:0,minRaise:20,toAct:0,dl:0,street:1,res:null,reveal:false,sb:10,bb:20,place:[0,0,0],bustOrder:0,rg:[1,1,1],agg:[0,0,0],cl:[0,0,0],hist:[{no:1,l:[]}],pers:[{ag:1,loose:0},{ag:1,loose:0},{ag:1,loose:0}]};
+    const r=[];apply(0,{t:'raise',v:100});apply(1,{t:'call'});apply(2,{t:'allin'});   // ва-банк 130: повышение на 30 меньше минимального (100)
+    r.push(legal(S,0).map(l=>l.t).join('/'));S={...S,over:true};store.set('pk.save',null);return r};
   a.on(window,'resize',()=>render());
-  if(!net)setup([0,...[...Array(nOpp)].map((_,i)=>i+1)],['Ты',...BOT.slice(0,nOpp)]);
+  if(!net){const sv=a.again?null:store.get('pk.save',null);
+    if(sv&&sv.cfg===cfg&&sv.S&&!sv.S.over&&Array.isArray(sv.S.chips)&&sv.S.n===nOpp+1){S=sv.S;S.dl=0;resume();if(S.handNo>1)toast('Турнир продолжается · раздача '+S.handNo)}
+    else{store.set('pk.save',null);setup([0,...[...Array(nOpp)].map((_,i)=>i+1)],['Ты',...BOT.slice(0,nOpp)])}}
   else if(host){lobby=lobbyView();render();a.send({lobby});
     if(pokerAuto===NET.seats.join()&&NET.seats.length>1)a.after(300,()=>{if(lobby)startNet()})}
   else{render();a.after(300,()=>{if(!V)a.send({need:1})})}
