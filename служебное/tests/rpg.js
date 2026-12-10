@@ -1,5 +1,5 @@
 // «Бездна»: все классы и навыки, этажи 1–25 проходимы, боссы с фазами, тайные комнаты, святилища,
-// сохранение посреди этажа (здоровье не восстанавливается), регенерация в бою, таланты, сумка, осколки после смерти.
+// сохранение посреди этажа (здоровье не восстанавливается), регенерация здоровья и маны в бою, ловушки на пути к лестнице, таланты, сумка, осколки после смерти.
 // Запуск: node служебное/tests/rpg.js
 const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium}=require('playwright');
@@ -30,6 +30,12 @@ await run('god',0);
 // регенерация: в бою в 5 раз медленнее
 await run('setFloor',6);await run('kill');await run('full');await run('hurt',60);const h0=await run('hp');await run('combat',99);await run('step',40);const h1=await run('hp');await run('combat',0);await run('step',40);const h2=await run('hp');
 console.log(mode,'регенерация за 2 с: в бою',(h1-h0).toFixed(2),'вне боя',(h2-h1).toFixed(2));if(!(h2-h1>(h1-h0)*3))errs.push(mode+': регенерация в бою не замедляется');
+// мана: в бою в 2 раза медленнее, и не быстрее 2,5 в секунду без вещей
+await run('kill');await run('mp',0);await run('combat',99);await run('step',40);const m1=await run('mp');await run('mp',0);await run('combat',0);await run('step',40);const m2=await run('mp');
+console.log(mode,'мана за 2 с: в бою',m1.toFixed(2),'вне боя',m2.toFixed(2));if(!(m2>m1*1.7)||m2>5)errs.push(mode+': мана восстанавливается слишком быстро или не замедляется в бою');
+// ловушки стоят на пути к лестнице
+{let onP=0,tot=0;for(let f=2;f<=12;f++){await run('setFloor',f);const s=await d();tot+=s.traps;onP+=s.trapsOnPath;if(!s.trapsOnPath)errs.push(mode+': этаж '+f+' — нет ловушек на пути к лестнице')}
+ console.log(mode,'ловушки: всего',tot,'на пути к лестнице',onP)}
 // сохранение посреди этажа: здоровье и враги те же
 await run('setFloor',7);await run('full');await run('hurt',50);const s0=await d();await p.evaluate(()=>{toMenu()});await open();await p.waitForTimeout(150);await p.click('.rpg-ov .btn:has-text("Продолжить")');await p.waitForTimeout(150);const s1=await d();
 console.log(mode,'продолжение: этаж',s0.floor,'->',s1.floor,'здоровье',Math.ceil(s0.hp),'->',Math.ceil(s1.hp),'врагов',s0.ents,'->',s1.ents);
