@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.14.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.14.1';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1426,6 +1426,14 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .chb .cf{right:3px;bottom:2px}.chb .cr{left:3px;top:2px}
 .chb .co.n{display:block}.chb.flip .co.n{display:none}.chb.flip .co.f{display:block}
 .board .bhint{box-shadow:inset 0 0 0 5px #5ad6e6,inset 0 0 0 999px rgba(90,214,230,.3)}
+/* шахматы в ландшафте телефона: имена, взятые фигуры и запись ходов — колонкой справа от доски, кнопки — узкой колонкой, доска крупнее */
+#stage.land>.chwrap{grid-template-columns:auto 118px;grid-template-rows:auto minmax(0,1fr) auto;column-gap:10px;align-items:start}
+#stage.land>.chwrap>.chb{grid-column:1;grid-row:1 / 4}
+#stage.land>.chwrap>.chbar{grid-column:2;flex-wrap:wrap;gap:2px 6px;font-size:14px}#stage.land>.chwrap>.chbar:first-child{grid-row:1}#stage.land>.chwrap>.chbar:nth-child(3){grid-row:3;align-self:end}
+#stage.land>.chwrap>.chbar .nm{max-width:100%;white-space:normal;line-height:1.2}#stage.land>.chwrap>.chbar .clk{font-size:16px;padding:4px 7px}
+#stage.land>.chwrap>.chhist{grid-column:2;grid-row:2;height:0;min-height:100%;display:grid;grid-template-columns:auto 1fr 1fr;align-content:start;overflow:hidden auto;font-size:13px;line-height:1.5}
+#stage.land>.chwrap>.chhist i{margin:0 4px 0 0;text-align:right}#stage.land>.chwrap>.chhist b{margin:0 2px 0 0;white-space:nowrap}
+#stage.land:has(>.chwrap)>.row,#stage.land:has(>.chwrap)>.status{max-width:180px}
 .chpromo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,11,28,.55);z-index:4;border-radius:6px}
 .chpromo>div{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:90%}
 .chpromo>div>span{width:100%;text-align:center;font-weight:700}
@@ -3442,7 +3450,7 @@ reg({id:'chess',name:ru('Шахматы'),tag:ru('Настольные'),net:{ke
       for(const k of [5,4,3,2,1]){const miss=Math.max(0,ST[k]-(cnt[-c*k]||0));for(let n=0;n<miss;n++)h+='<i class="'+(c>0?'b':'w')+'">'+G[k]+'︎</i>'}
       X.cap.innerHTML=h;const d=mat[c]-mat[-c];X.adv.textContent=d>0?'+'+d:'';
       X.clk.hidden=!T0;if(T0){const t=c>0?tW:tB;X.clk.textContent=fmtT(t);X.clk.classList.toggle('run',!done&&ready&&hist.length>0&&S.turn===c);X.clk.classList.toggle('low',t<20000)}})}
-  function histR(){let h='';hist.forEach((x,i)=>{if(i%2===0)h+='<i>'+(i/2+1)+'.</i>';h+='<b>'+x.san+'</b>'});histEl.innerHTML=h||ru('<i>Ходов пока нет</i>');histEl.scrollLeft=1e9}
+  function histR(){let h='';hist.forEach((x,i)=>{if(i%2===0)h+='<i>'+(i/2+1)+'.</i>';h+='<b>'+x.san+'</b>'});histEl.innerHTML=h||ru('<i>Ходов пока нет</i>');histEl.scrollLeft=histEl.scrollTop=1e9}
   function render(){const my=human()&&!busy&&!done,ms=done||!ready?[]:legalNow(),tg=sel>=0?ms.filter(m=>m.f===sel):[],chk=ready&&E.inCheck(S)?E.kingSq(S.b,S.turn):-1;
     for(let i=0;i<64;i++){const p=S.b[i],e=cells[i],pc=pcs[i];pc.textContent=p?G[Math.abs(p)]+'︎':'';pc.className='pc '+(p>0?'w':'b');
       const t=hints&&tg.find(m=>m.t===i);e.classList.toggle('tg',!!t);e.classList.toggle('capt',!!(t&&t.cap));
