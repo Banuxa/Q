@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.14.1';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.14.2';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1561,6 +1561,13 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 [data-mode=phone] .fleets:not(.placing){align-items:flex-start;gap:12px 16px}
 [data-mode=phone] .fleets:not(.placing) .fleet:first-child{zoom:.5}
 [data-mode=phone] .fleets:not(.placing) .fleet:last-child{order:-1}
+/* телефон, ландшафт, бой: поле противника на всю высоту, справа колонкой — сколько у него кораблей и твой флот в миниатюре */
+[data-mode=phone] #stage.land .fleets:not(.placing){display:grid;grid-template-columns:auto minmax(0,130px);grid-template-rows:auto auto 1fr;gap:4px 12px;align-items:start;justify-items:start}
+[data-mode=phone] #stage.land .fleets:not(.placing) .fleet:last-child{display:contents}
+[data-mode=phone] #stage.land .fleets:not(.placing) .sea.enemy{--bs:min(38px,calc((100dvh - 48px)/10));grid-column:1;grid-row:1/span 3}
+[data-mode=phone] #stage.land .fleets:not(.placing) .fleet:last-child h3{grid-column:2;grid-row:1;font-size:12px}
+[data-mode=phone] #stage.land .fleets:not(.placing) .fleet:last-child .left{grid-column:2;grid-row:2;font-size:12px}
+[data-mode=phone] #stage.land .fleets:not(.placing) .fleet:first-child{grid-column:2;grid-row:3}
 .fleet{display:grid;gap:6px;justify-items:center}
 .fleet h3{margin:0;font-family:var(--mono);font-size:14px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .fleet .left{font-family:var(--mono);font-size:14px;color:var(--dim)}

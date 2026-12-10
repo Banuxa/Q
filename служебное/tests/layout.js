@@ -35,6 +35,14 @@ for(const [label,vp] of [['телефон 720×290',{width:720,height:290}],['т
  await p.click('#more');await p.click('#ovl');await p.waitForTimeout(200);const off=await p.evaluate(()=>!document.documentElement.classList.contains('full')&&!!document.querySelector('#view .hint'));
  await p.click('#more');await p.click('#ovl');const on=await p.evaluate(()=>document.documentElement.classList.contains('full'));if(!off||!on)errs.push(label+': переключатель «Игра во весь экран» не работает');
  await p.evaluate(()=>toMenu());if(await p.evaluate(()=>document.documentElement.classList.contains('full')))errs.push(label+': после выхода в меню остался полноэкранный вид');await ctx.close()}
+// «Морской бой» в ландшафте телефона: во время боя поле противника на всю высоту (клетки ≥ 23 px на 720×290), миниатюра своего флота рядом и всё в окне
+for(const vp of [{width:720,height:290},{width:640,height:290},{width:863,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('морской бой '+vp.width+'×'+vp.height+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='sea')));await p.waitForTimeout(400);await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('В бой!')).click());await p.waitForTimeout(300);
+ const r=await p.evaluate(()=>{const e=document.querySelector('.sea.enemy').getBoundingClientRect(),m=document.querySelector('.sea:not(.enemy)').getBoundingClientRect(),c=document.querySelector('.sea.enemy button').getBoundingClientRect().width;
+   return{c,out:Math.max(e.bottom,m.bottom)-innerHeight,ovl:m.left<e.right&&m.top<e.bottom,right:document.documentElement.scrollWidth-innerWidth}});
+ if(r.c<23)errs.push('морской бой '+vp.width+'×'+vp.height+': клетки поля противника '+r.c.toFixed(1)+' px');if(r.out>0||r.right>1)errs.push('морской бой '+vp.width+'×'+vp.height+': поле не помещается в окно');
+ if(r.ovl)errs.push('морской бой '+vp.width+'×'+vp.height+': миниатюра своего флота наезжает на поле противника');console.log('морской бой '+vp.width+'×'+vp.height+': клетки',r.c.toFixed(1),'px');await ctx.close()}
 // screen.html: показывает размер окна и открывает аркаду в рамке в нужном режиме
 {const ctx=await b.newContext({viewport:{width:1366,height:768}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('screen.html: '+e.message));
  await p.goto('file://'+path.resolve(__dirname,'..','screen.html'));await p.waitForTimeout(1200);const vp=(await p.textContent('#vp')).replace(/\s/g,'');const disp=(await p.textContent('#disp')).replace(/\s/g,'');
