@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.10.1';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.11.0';window.ARC_BETA=true</script>
 <style>
 /* встроенные шрифты (SIL Open Font License): Rubik — текст, Russo One — заголовки; только кириллица и латиница, работают без интернета */
 @font-face{font-family:'Rubik';font-style:normal;font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
@@ -123,36 +123,36 @@ button{touch-action:manipulation}
 
 /* телефон: компактная панель с иконками */
 .bar .ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-[data-mode=phone] #view .bar .ic,[data-mode=phone] #netv .bar .ic{display:block}
-[data-mode=phone] #view .bar .tx,[data-mode=phone] #netv .bar .tx{display:none}
-[data-mode=phone] #view .bar .btn,[data-mode=phone] #netv .bar .btn{min-width:46px;min-height:46px;padding:0 11px;display:grid;place-items:center}
+:is([data-mode=phone],.full) #view .bar .ic,[data-mode=phone] #netv .bar .ic{display:block}
+:is([data-mode=phone],.full) #view .bar .tx,[data-mode=phone] #netv .bar .tx{display:none}
+:is([data-mode=phone],.full) #view .bar .btn,[data-mode=phone] #netv .bar .btn{min-width:46px;min-height:46px;padding:0 11px;display:grid;place-items:center}
 /* меню «⋯»: на мониторе кнопки стоят в ряд, на телефоне свёрнуты в выпадающее меню */
 .bmenu{display:contents}.bmenu .mhead,.bmenu .mhint,#more,#afs{display:none}
-[data-mode=phone] #more{display:grid}
-[data-mode=phone] #view .bar{gap:6px;margin-bottom:6px;flex-wrap:nowrap;position:relative;z-index:20}
-[data-mode=phone] #view .bar h2{display:none}
-[data-mode=phone] #view .stats{flex:1 1 auto;min-width:0;margin-left:0;justify-content:center;align-items:center;min-height:46px;gap:2px 14px;font-size:15px}
-[data-mode=phone] #view .bmenu{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:40;flex-direction:column;align-items:stretch;gap:6px;
+:is([data-mode=phone],.full) #more{display:grid}
+:is([data-mode=phone],.full) #view .bar{gap:6px;margin-bottom:6px;flex-wrap:nowrap;position:relative;z-index:20}
+:is([data-mode=phone],.full) #view .bar h2{display:none}
+:is([data-mode=phone],.full) #view .stats{flex:1 1 auto;min-width:0;margin-left:0;justify-content:center;align-items:center;min-height:46px;gap:2px 14px;font-size:15px}
+:is([data-mode=phone],.full) #view .bmenu{display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:40;flex-direction:column;align-items:stretch;gap:6px;
  width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 70px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-[data-mode=phone] #view .bar.open .bmenu{display:flex}
-[data-mode=phone] #view .bar.open #more{background:var(--panel2);border-color:var(--amber)}
-[data-mode=phone] #view .bmenu .btn{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:0 14px}
-[data-mode=phone] #view .bmenu .btn .tx{display:inline}
-[data-mode=phone] #view .bmenu .btn[hidden]{display:none}
-[data-mode=phone] #view .bmenu #afs .tx::before{content:'☐ '}[data-mode=phone] #view .bmenu #afs.on .tx::before{content:'☑ '}
-[data-mode=phone] #view .bmenu .mhead{display:flex;flex-direction:column;gap:2px;padding:2px 4px 6px}
-[data-mode=phone] #view .bmenu .mhead b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--amber)}
-[data-mode=phone] #view .bmenu .mhead span{font-family:var(--mono);font-size:14px;color:var(--dim)}
-[data-mode=phone] #view .bmenu .mhint{display:block;margin:6px 4px 0;color:var(--dim);font-size:14px;line-height:1.4}
-[data-mode=phone] #view .bmenu .mhint:empty{display:none}
+:is([data-mode=phone],.full) #view .bar.open .bmenu{display:flex}
+:is([data-mode=phone],.full) #view .bar.open #more{background:var(--panel2);border-color:var(--amber)}
+:is([data-mode=phone],.full) #view .bmenu .btn{display:flex;justify-content:flex-start;gap:12px;width:100%;padding:0 14px}
+:is([data-mode=phone],.full) #view .bmenu .btn .tx{display:inline}
+:is([data-mode=phone],.full) #view .bmenu .btn[hidden]{display:none}
+:is([data-mode=phone],.full) #view .bmenu #afs .tx::before{content:'☐ '}:is([data-mode=phone],.full) #view .bmenu #afs.on .tx::before{content:'☑ '}
+:is([data-mode=phone],.full) #view .bmenu .mhead{display:flex;flex-direction:column;gap:2px;padding:2px 4px 6px}
+:is([data-mode=phone],.full) #view .bmenu .mhead b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--amber)}
+:is([data-mode=phone],.full) #view .bmenu .mhead span{font-family:var(--mono);font-size:14px;color:var(--dim)}
+:is([data-mode=phone],.full) #view .bmenu .mhint{display:block;margin:6px 4px 0;color:var(--dim);font-size:14px;line-height:1.4}
+:is([data-mode=phone],.full) #view .bmenu .mhint:empty{display:none}
 .bmenu .mopts{display:none}
-[data-mode=phone] #view .bmenu .mopts:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:0 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
-[data-mode=phone] #view .bmenu .mcap{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:0 4px}
-[data-mode=phone] #view .bmenu .orow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-[data-mode=phone] #view .bmenu .orow .btn{justify-content:center;padding:0 8px;font-size:14px;line-height:1.15;text-align:center;min-height:46px}
-[data-mode=phone] #view .stats .bst{display:none}
-@media (min-width:400px){[data-mode=phone] #view .stats .bst{display:inline}}
-[data-mode=phone] #view .bar .js-exit,[data-mode=phone] #netv .bar .js-exit{display:none}
+:is([data-mode=phone],.full) #view .bmenu .mopts:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:0 0 10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+:is([data-mode=phone],.full) #view .bmenu .mcap{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:0 4px}
+:is([data-mode=phone],.full) #view .bmenu .orow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+:is([data-mode=phone],.full) #view .bmenu .orow .btn{justify-content:center;padding:0 8px;font-size:14px;line-height:1.15;text-align:center;min-height:46px}
+:is([data-mode=phone],.full) #view .stats .bst{display:none}
+@media (min-width:400px){:is([data-mode=phone],.full) #view .stats .bst{display:inline}}
+:is([data-mode=phone],.full) #view .bar .js-exit,[data-mode=phone] #netv .bar .js-exit{display:none}
 [data-mode=phone] #netv .bar{gap:6px;margin-bottom:10px;flex-wrap:wrap}
 html.ingame[data-mode=phone] .ctab{width:calc(100vw - 14px)}
 /* телефон: поле по центру свободного места под панелью */
@@ -748,6 +748,62 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
 .nv-plus .num{fill:#a2a5cf}.nv-plus .lb{fill:#a2a5cf;font-weight:400}.nv-plus:hover .b{stroke:#5ad6e6}
 @keyframes nvBreathe{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.nviz *{animation:none!important}}
+/* ===== Во весь экран: поле игры на весь экран, панель — маленькие кнопки в углу, экранные кнопки поверх поля (игры с full:true, store 'full') ===== */
+html.full .wrap{z-index:45!important}
+html.full.ingame #view:not([hidden]){position:fixed!important;inset:0;z-index:45;display:block!important;margin:0;padding:0!important;background:#05060d;border:0;border-radius:0;box-shadow:none;min-height:0!important}
+html.full #view .bar{position:absolute!important;z-index:30;top:max(6px,env(safe-area-inset-top,0px));left:max(6px,env(safe-area-inset-left,0px));right:auto;margin:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0;flex-direction:row!important;align-items:center!important;gap:6px;grid-row:auto}
+html.full #view .bar>.btn{background:rgba(24,26,58,.55);border-color:rgba(255,255,255,.22);backdrop-filter:blur(3px)}
+html.full #view .bar.open>#more{background:rgba(24,26,58,.9)}
+html.full #view .stats{flex:0 1 auto!important;flex-direction:row!important;min-height:0!important;font-size:14px!important;padding:3px 10px!important;border-radius:999px;background:rgba(7,8,15,.45);color:#c7c9ea;text-shadow:0 1px 2px #000}
+html.full #view .stats>span{display:inline!important;max-width:none!important}
+html.full #view .stats>span>span,html.full #view .stats b{display:inline!important;font-size:14px!important}
+html.full #view .stats .bst{display:none!important}
+html.full #view .bmenu{left:0;right:auto;top:calc(100% + 6px);max-height:calc(100vh - 84px)}
+html.full #view #again,html.full #view #snd{display:flex}
+html.full #view #fs[hidden],html.full #view #snd[hidden]{display:none}
+html.full #view .hint{display:none}
+html.full #stagewrap{position:absolute;inset:0;display:block}
+html.full #stage{position:absolute;inset:0;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px max(4px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+html.full #stage:not(.fland){padding-top:58px}
+html.full #stage.fdown{justify-content:flex-end}
+html.full #stage>canvas.cv{flex:none;border:0;border-radius:4px}
+html.full #ov{border-radius:0}
+html.full #bmenu #ovl .tx::before{content:'☐ '}html.full #bmenu #ovl.on .tx::before{content:'☑ '}
+#ovl{display:none}html.full #view #ovl:not([hidden]),[data-mode=phone] #view #ovl:not([hidden]){display:flex}
+/* экранные кнопки: в ландшафте — поверх поля, полупрозрачные, слева и справа внизу */
+.tpad>.tps{display:contents}
+html.full #stage.fland>.tpad{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-end;padding:0 max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));pointer-events:none;gap:10px}
+html.full #stage.fland>.tpad>.tps{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;max-width:48%}
+html.full #stage.fland>.tpad>.tps.r{justify-content:flex-end}
+html.full #stage.fland>.tpad.dpad>.tps{display:grid;grid-template-columns:repeat(3,auto);gap:8px;max-width:none}
+html.full #stage.fland>.tpad button{pointer-events:auto;background:rgba(30,33,72,.42);border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.9);backdrop-filter:blur(2px);text-shadow:0 1px 2px #000}
+html.full #stage.fland>.tpad button.act{background:rgba(255,181,71,.55);color:#1c1400}
+html.full #stage.fland>.tpad.dpad button.small{opacity:.6}
+@media (max-height:520px){html.full #stage.fland>.tpad button{height:58px;min-width:60px;font-size:22px}html.full #stage.fland>.tpad button.small{min-width:46px;height:46px;font-size:17px}}
+html.full #stage.fland>.tpad:has(.tps.r:empty)>.tps.l{max-width:none}
+/* «Бездна» во весь экран: картинка на всё окно, джойстик и кнопки поверх неё */
+html.full #stage>.rpg{position:absolute;inset:0;display:block;width:auto;max-width:none}
+html.full .rpg .rpg-m{position:absolute;inset:0;width:auto!important;min-width:0;margin:0}
+html.full .rpg canvas{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+html.full .rpg-ov{border-radius:0;padding-top:62px}
+html.full .rpg .rpg-l,html.full .rpg .rpg-r{position:absolute!important;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:3;min-width:0;max-width:none;gap:4px;order:0}
+html.full .rpg .rpg-l{left:max(12px,env(safe-area-inset-left,0px))}
+html.full .rpg .rpg-r{right:max(12px,env(safe-area-inset-right,0px))}
+html.full .rpg .rpg-cap{display:none}
+html.full .rpg .rpg-stick{width:min(170px,34vh,40vw);height:min(170px,34vh,40vw);background:rgba(20,22,46,.3);border-color:rgba(255,255,255,.25)}
+html.full .rpg .rpg-knob{width:42%;height:42%;margin:-21% 0 0 -21%;background:rgba(255,181,71,.25)}
+html.full .rpg .rpg-btns{gap:8px;grid-template-columns:repeat(3,auto);grid-template-areas:"sk sk2 atk" "dash act atk" "hp mp bag"}
+html.full .rpg .rb{min-width:84px;width:auto;max-width:none;height:54px;font-size:13px;background:rgba(30,33,72,.45);border-color:rgba(255,255,255,.25);text-shadow:0 1px 2px #000}
+html.full .rpg .rb.skill{background:rgba(43,42,99,.55)}html.full .rpg .rb.dash{background:rgba(31,58,68,.55)}
+html.full .rpg .rb.big{width:116px;height:116px;align-self:end;font-size:17px;background:radial-gradient(circle at 40% 35%,rgba(255,122,92,.7),rgba(184,48,26,.7))}
+html.full .rpg .rb:disabled{opacity:.25}
+@media (max-height:520px),(max-width:520px){
+ html.full .rpg .rb{min-width:60px;height:44px;font-size:11px;border-radius:10px}
+ html.full .rpg .rb.big{width:86px;height:86px;font-size:14px}
+ html.full .rpg .rpg-btns{gap:5px}
+ html.full .rpg .rb:not(.big){width:68px;min-width:0;font-size:10.5px;padding:0 4px}
+}
+@media (max-width:520px){html.full .rpg .rpg-l{bottom:max(10px,env(safe-area-inset-bottom,0px))}html.full .rpg .rpg-stick{width:112px;height:112px}html.full .rpg .rb:not(.big){width:62px;min-width:0;font-size:10.5px}}
 /* ===== Заставка при запуске: логотип → «Created by BenClod» → напоминание про обновления → меню ===== */
 #splash{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;transition:opacity .6s ease}
 #splash.sp-out{opacity:0;pointer-events:none}
@@ -879,6 +935,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
         <button class="btn" id="fs" type="button">На весь экран</button>
         <button class="btn" id="snd" type="button">Звук: вкл</button>
         <button class="btn" id="afs" type="button">Весь экран при запуске</button>
+        <button class="btn" id="ovl" type="button" hidden>Игра во весь экран</button>
         <button class="btn exitbtn js-exit" type="button">✕ Закрыть</button>
         <p class="mhint" id="mhint"></p>
       </div>
@@ -1058,8 +1115,8 @@ function makeApi(g){
     on(t,ev,fn,o){t.addEventListener(ev,fn,o);subs.push(()=>t.removeEventListener(ev,fn,o))},
     key(fn){fns.push(fn);a.on(window,'keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(PREVENT.has(e.code))e.preventDefault();if(!ov.hidden)return;fn(e.code,e)})},
     /* on-screen buttons: tap sends a key code to the game; hold:true keeps it pressed; rep:ms auto-repeats while held */
-    pad(items,cls){const box=a.el('div','tpad'+(cls?' '+cls:''));
-      items.forEach(it=>{const b=a.el('button',it.small?'small':'',box,it.t);b.type='button';if(it.area)b.style.gridArea=it.area;if(it.lab)b.setAttribute('aria-label',it.lab);
+    pad(items,cls){const box=a.el('div','tpad'+(cls?' '+cls:'')),side={l:a.el('div','tps l',box),r:a.el('div','tps r',box)};
+      items.forEach((it,i)=>{const b=a.el('button',it.small?'small':'',side[it.s==='r'?'r':'l'],it.t);b.style.order=i;b.type='button';if(it.area)b.style.gridArea=it.area;if(it.lab)b.setAttribute('aria-label',it.lab);
         let del=0,rep=0;const fire=()=>{if(ov.hidden)fns.forEach(f=>f(it.code))};
         const release=()=>{b.classList.remove('act');if(it.hold)down.delete(it.code);clearTimeout(del);clearInterval(rep)};
         b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('act');
@@ -1094,11 +1151,11 @@ function openGame(g,remote){
   const netNow=isNet(g)&&NET.connected;if(netGameOpen&&!(netNow&&netGameOpen===g.id))NET.send({t:'leave',game:netGameOpen});netGameOpen=null;
   closeGame();cur=g;
   $('#menu').hidden=true;$('#desk').hidden=true;$('#netv').hidden=true;$('#view').hidden=false;ov.hidden=true;pushRecent(g.id);if(window.__ready){closeStart();renderTaskApps();phShow(false)}
-  $('#gname').textContent=$('#mname').textContent=g.name;$('#hint').textContent=$('#mhint').textContent=g.hint||'';menuOpen(false);document.documentElement.classList.add('ingame');
+  $('#gname').textContent=$('#mname').textContent=g.name;$('#hint').textContent=$('#mhint').textContent=g.hint||'';menuOpen(false);document.documentElement.classList.add('ingame');applyFull();
   if(devMode==='phone'&&autoFs&&(!navigator.userActivation||navigator.userActivation.isActive))goFull();
   $('#slabel').textContent=g.scoreLabel||'Счёт';$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
   stage.innerHTML='';clearOpts();
-  api=makeApi(g);api.again=againReq;againReq=false;api.showBest();try{g.start(api)}catch(e){gameCrash(e);return}if(devMode==='phone')liftOpts();fitStage();setTimeout(fitSoon,150);
+  api=makeApi(g);api.again=againReq;againReq=false;api.showBest();try{g.start(api)}catch(e){gameCrash(e);return}if(devMode==='phone'||isFull())liftOpts();fitStage();setTimeout(fitSoon,150);
   if(netNow){netGameOpen=g.id;if(!remote||(NET.role==='host'&&isMulti(g.id)))NET.send({t:'open',game:g.id},null,remote&&remote.pc?remote:null)}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   window.scrollTo(0,0);
@@ -1106,7 +1163,7 @@ function openGame(g,remote){
 
 /* ландшафт телефона: поле слева во всю высоту, остальное справа */
 function fitStage(){
-  stage.classList.remove('land');const kids=[...stage.children];kids.forEach(k=>{k.classList.remove('main');k.style.zoom='';k.style.gridRow=''});
+  stage.classList.remove('land','fdown');const kids=[...stage.children];kids.forEach(k=>{k.classList.remove('main');k.style.zoom='';k.style.gridRow=''});
   stage.querySelectorAll('canvas.cv').forEach(c=>{if(c.dataset.w0!==undefined){c.style.width=c.dataset.w0;c.style.minWidth=c.dataset.m0;delete c.dataset.w0}});
   if(!cur||$('#view').hidden||!kids.length)return;
   // поле — самый крупный элемент, но не ряд кнопок, строка статуса или экранные кнопки
@@ -1114,6 +1171,14 @@ function fitStage(){
   let main=null,ba=0;cand.forEach(k=>{const r=k.getBoundingClientRect(),s=r.width*r.height;if(s>ba){ba=s;main=k}});
   if(!main||main.classList.contains('ctab')||main.classList.contains('nofit'))return;
   const isCv=main.tagName==='CANVAS',setW=w=>{main.dataset.w0=main.style.width;main.dataset.m0=main.style.minWidth;main.style.minWidth='0';main.style.width=Math.floor(w)+'px'};
+  // во весь экран: поле — самое крупное, что помещается; в ландшафте экранные кнопки лежат поверх поля
+  if(isFull()){const fl=innerWidth>innerHeight;stage.classList.toggle('fland',fl);if(!isCv)return;
+    const cs=getComputedStyle(stage),gap=parseFloat(cs.rowGap)||8,oth=kids.filter(k=>k!==main&&!(fl&&k.classList.contains('tpad')));
+    const H=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-oth.reduce((s,k)=>s+k.getBoundingClientRect().height+gap,0),Wd=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    let w=Math.min(Wd,H*main.width/main.height);
+    // ландшафт: если сбоку от поля не хватает места под кнопки панели, опускаем поле под них
+    let dn=false;if(fl){const pw=$('#view .bar').getBoundingClientRect().right+6;if((stage.clientWidth-w)/2<pw){dn=true;w=Math.min(w,Math.max(H*.75,H-58)*main.width/main.height)}}stage.classList.toggle('fdown',dn);
+    setW(Math.max(120,w));return}
   const land=devMode==='phone'&&innerWidth>innerHeight&&innerHeight<=520;
   if(land){if(kids.length>1){stage.classList.add('land');main.style.gridRow='1 / span '+(kids.length-1)}main.classList.add('main');
     const sw=kids.length>1?Math.max(...kids.filter(k=>k!==main).map(k=>k.getBoundingClientRect().width)):0;
@@ -1129,6 +1194,14 @@ function fitStage(){
   if(over<=2)return;
   const r=main.getBoundingClientRect(),k=Math.max(.6,(r.height-over)/r.height);
   if(isCv)setW(r.width*k);else if(!main.querySelector('canvas'))main.style.zoom=k.toFixed(3)}
+/* «Во весь экран» (игры с full:true): поле на всё окно, панель — кнопки в углу; store 'full', по умолчанию включено */
+let fullPref=store.get('full',true),fullFs=false;
+function isFull(){return !!(cur&&cur.full&&fullPref&&!$('#view').hidden)}
+function applyFull(){const on=isFull(),h=document.documentElement;h.classList.toggle('full',on);if(!on)stage.classList.remove('fland');
+  const b=$('#ovl');if(b){b.hidden=!(cur&&cur.full&&!$('#view').hidden);b.classList.toggle('on',fullPref)}
+  // на мониторе «во весь экран» разворачивает и окно браузера, при выходе из игры возвращаем как было
+  if(devMode==='monitor'){if(on&&!document.fullscreenElement&&document.fullscreenEnabled&&(!navigator.userActivation||navigator.userActivation.isActive)){fullFs=true;goFull()}
+    else if(!on&&fullFs){fullFs=false;if(document.fullscreenElement){try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}}}
 let fitQ=0;const fitSoon=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitStage()})};
 new MutationObserver(fitSoon).observe(stage,{childList:true});
 addEventListener('resize',fitSoon);
@@ -1144,7 +1217,7 @@ function gameCrash(e){if(!cur||$('#view').hidden)return;try{console.error(e)}cat
   ov.hidden=false;$('#ovt').textContent='Ошибка в игре';$('#ovs').textContent='«'+cur.name+'» остановлена из-за ошибки ('+String((e&&e.message)||e||'неизвестно').slice(0,140)+'). Другие игры работают.';$('#ovm').focus()}
 addEventListener('error',e=>gameCrash(e.error||e.message));
 addEventListener('unhandledrejection',e=>gameCrash(e.reason));
-function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';clearOpts();$('#view').hidden=true;document.documentElement.classList.remove('ingame');menuOpen(false);$('#netv').hidden=true;goHome()}
+function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';clearOpts();$('#view').hidden=true;document.documentElement.classList.remove('ingame');applyFull();menuOpen(false);$('#netv').hidden=true;goHome()}
 function goHome(){if(!window.__ready)return;if(devMode==='monitor'){phShow(false);$('#menu').hidden=true;$('#desk').hidden=false;renderDesk();drawWall()}else{$('#desk').hidden=true;$('#menu').hidden=true;phShow(true);renderPhone();drawWall()}}
 function renderMenu(){
   const tags=['Все',...new Set(games.map(g=>g.tag))];
@@ -1176,6 +1249,7 @@ moreBtn.onclick=e=>{e.stopPropagation();menuOpen(!barEl.classList.contains('open
 $('#bmenu').addEventListener('click',e=>{if(e.target.closest('.btn'))setTimeout(()=>menuOpen(false),120)});
 document.addEventListener('pointerdown',e=>{if(barEl.classList.contains('open')&&!e.target.closest('#view .bar'))menuOpen(false)},true);
 let autoFs=store.get('autofs',true);const afsBtn=$('#afs');const afsLabel=()=>{setBtn(afsBtn,'auto','Весь экран при запуске');afsBtn.classList.toggle('on',autoFs)};afsLabel();
+setBtn($('#ovl'),'fs','Игра во весь экран');$('#ovl').onclick=()=>{fullPref=!fullPref;store.set('full',fullPref);if(!cur)return;if(devMode==='monitor'&&!fullPref&&!$('#mopts').hidden){openGame(cur);return}applyFull();if(isFull())liftOpts();fitStage();dispatchEvent(new Event('resize'))};
 afsBtn.onclick=()=>{autoFs=!autoFs;store.set('autofs',autoFs);afsLabel();if(autoFs&&!document.fullscreenElement)goFull()};
 /* телефон: браузер не даёт открыть страницу сразу во весь экран, поэтому первое касание (например, пропуск заставки) разворачивает аркаду; pointerup, потому что касание считается действием пользователя только при отпускании */
 document.addEventListener('pointerup',function fs1(){document.removeEventListener('pointerup',fs1,true);if(devMode==='phone'&&autoFs)goFull()},true);
@@ -1569,7 +1643,7 @@ $('#shMode').onclick=()=>{phSheet(false);setMode('monitor')};
 $('#shClose').onclick=()=>phSheet(false);
 
 /* ========== 1. Змейка ========== */
-reg({id:'snake',name:'Змейка',tag:'Аркада',desc:'Собирай яблоки и расти. Не врезайся в стены и в собственный хвост.',hint:'Кнопки-стрелки под полем или проведи пальцем по полю · ‖ пауза · на клавиатуре: стрелки, P',start(a){
+reg({id:'snake',full:true,name:'Змейка',tag:'Аркада',desc:'Собирай яблоки и расти. Не врезайся в стены и в собственный хвост.',hint:'Кнопки-стрелки под полем или проведи пальцем по полю · ‖ пауза · на клавиатуре: стрелки, P',start(a){
   const N=20,S=20,W=N*S,{c,x}=a.canvas(W,W,390);
   let sn=[{x:8,y:10},{x:7,y:10},{x:6,y:10}],dir={x:1,y:0},q=[],food,score=0,acc=0,step=0.14,dead=false,paused=false,started=false;
   const place=()=>{do{food={x:rnd(N),y:rnd(N)}}while(sn.some(p=>p.x===food.x&&p.y===food.y))};place();
@@ -1647,7 +1721,7 @@ reg({id:'mines',name:'Сапёр',tag:'Головоломки',desc:'Откро�
 }});
 
 /* ========== 4. Блоки ========== */
-reg({id:'blocks',name:'Блоки',tag:'Аркада',desc:'Падающие фигуры. Собирай сплошные линии, и они исчезают.',hint:'◀ ▶ двигать (можно держать) · ⟳ повернуть · ▼ вниз · ⤓ уронить сразу · ‖ пауза',start(a){
+reg({id:'blocks',full:true,name:'Блоки',tag:'Аркада',desc:'Падающие фигуры. Собирай сплошные линии, и они исчезают.',hint:'◀ ▶ двигать (можно держать) · ⟳ повернуть · ▼ вниз · ⤓ уронить сразу · ‖ пауза',start(a){
   const W=10,H=20,S=24,CW=W*S+124,{x}=a.canvas(CW,H*S,330);
   const SH=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
   const COL=[C.cyan,C.amber,C.violet,C.green,C.pink,C.blue,C.orange];
@@ -1670,7 +1744,7 @@ reg({id:'blocks',name:'Блоки',tag:'Аркада',desc:'Падающие ф�
     else if(code==='ArrowDown'||code==='KeyS'){score++;a.score(score);drop()}
     else if(code==='ArrowUp'||code==='KeyW'||code==='KeyX'||code==='KeyZ'){const m=code==='KeyZ'?rotL(p.m):rot(p.m);for(const k of[0,-1,1,-2,2])if(fits(m,p.x+k,p.y)){p.m=m;p.x+=k;break}}
     else if(code==='Space'){let d=0;while(fits(p.m,p.x,p.y+1)){p.y++;d++}score+=d*2;lock()}});
-  a.pad([{t:'⟲',code:'KeyZ',lab:'Повернуть против часовой'},{t:'◀',code:'ArrowLeft',rep:85,lab:'Влево'},{t:'▼',code:'ArrowDown',rep:55,lab:'Вниз'},{t:'▶',code:'ArrowRight',rep:85,lab:'Вправо'},{t:'⟳',code:'ArrowUp',lab:'Повернуть'},{t:'⤓',code:'Space',lab:'Уронить'},{t:'‖',code:'KeyP',small:true,lab:'Пауза'}]);
+  a.pad([{t:'⟲',code:'KeyZ',s:'r',lab:'Повернуть против часовой'},{t:'◀',code:'ArrowLeft',rep:85,lab:'Влево'},{t:'▼',code:'ArrowDown',rep:55,lab:'Вниз'},{t:'▶',code:'ArrowRight',rep:85,lab:'Вправо'},{t:'⟳',code:'ArrowUp',s:'r',lab:'Повернуть'},{t:'⤓',code:'Space',s:'r',lab:'Уронить'},{t:'‖',code:'KeyP',small:true,s:'r',lab:'Пауза'}]);
   const cell=(X,Y,col,ghost)=>{if(ghost){x.strokeStyle=col;x.globalAlpha=.45;x.lineWidth=2;x.strokeRect(X+2,Y+2,S-4,S-4);x.globalAlpha=1;return}x.fillStyle=col;rr(x,X+1,Y+1,S-2,S-2,4);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(X+3,Y+3,S-6,4)};
   a.loop(dt=>{
     if(!dead&&!paused){acc+=dt;if(acc>=speed())drop()}
@@ -1689,7 +1763,7 @@ reg({id:'blocks',name:'Блоки',tag:'Аркада',desc:'Падающие ф�
 }});
 
 /* ========== 5. Арканоид ========== */
-reg({id:'breakout',name:'Кирпичи',tag:'Аркада',desc:'Отбивай мяч платформой и разбей все кирпичи. С каждым уровнем мяч быстрее.',hint:'Веди пальцем по полю, платформа поедет следом · коснись поля, чтобы запустить мяч',start(a){
+reg({id:'breakout',full:true,name:'Кирпичи',tag:'Аркада',desc:'Отбивай мяч платформой и разбей все кирпичи. С каждым уровнем мяч быстрее.',hint:'Веди пальцем по полю, платформа поедет следом · коснись поля, чтобы запустить мяч',start(a){
   const W=480,H=360,R=6,PY=H-26,{c,x}=a.canvas(W,H);
   const RC=[C.pink,C.orange,C.amber,C.green,C.cyan];
   let pw=84,px=W/2,ball={x:W/2,y:PY-R,vx:0,vy:0},stuck=true,lives=3,score=0,level=1,speed=290,bricks=[],dead=false;
@@ -1720,7 +1794,7 @@ reg({id:'breakout',name:'Кирпичи',tag:'Аркада',desc:'Отбивай
 }});
 
 /* ========== 6. Пинг-понг ========== */
-reg({id:'pong',name:'Пинг-понг',tag:'Против компьютера',net:{key:'pong.mode',val:'net'},desc:'Теннис до 7 очков против компьютера или по сети. Удар краем ракетки даёт острый угол.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем вверх-вниз по полю, твоя ракетка поедет следом · по сети создатель игры слева (голубая)',start(a){
+reg({id:'pong',full:true,name:'Пинг-понг',tag:'Против компьютера',net:{key:'pong.mode',val:'net'},desc:'Теннис до 7 очков против компьютера или по сети. Удар краем ракетки даёт острый угол.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем вверх-вниз по полю, твоя ракетка поедет следом · по сети создатель игры слева (голубая)',start(a){
   const mode=store.get('pong.mode','ai'),net=mode==='net';
   const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('pong.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
@@ -1856,7 +1930,7 @@ reg({id:'p15',name:'Пятнашки',tag:'Головоломки',desc:'Рас�
 }});
 
 /* ========== 11. Полёт ========== */
-reg({id:'flight',name:'Полёт',tag:'Аркада',desc:'Взмахивай крыльями и пролетай в просветы между колоннами.',hint:'Касайся поля, чтобы взмахнуть крыльями',start(a){
+reg({id:'flight',full:true,name:'Полёт',tag:'Аркада',desc:'Взмахивай крыльями и пролетай в просветы между колоннами.',hint:'Касайся поля, чтобы взмахнуть крыльями',start(a){
   const W=360,H=480,BX=90,BR=13,GAP=145,PW=58,GR=H-24,{c,x}=a.canvas(W,H);
   let y=H/2,vy=0,pipes=[],t=0,started=false,dead=false,score=0,bob=0;
   const flap=()=>{if(dead)return;started=true;vy=-400;beep(720,.04,'triangle')};
@@ -1883,7 +1957,7 @@ reg({id:'flight',name:'Полёт',tag:'Аркада',desc:'Взмахивай �
 }});
 
 /* ========== 12. Прыгун ========== */
-reg({id:'runner',name:'Прыгун',tag:'Аркада',desc:'Бег без конца. Перепрыгивай препятствия, скорость всё растёт.',hint:'Коснись поля, чтобы прыгнуть · держи палец дольше, чтобы прыгнуть выше',start(a){
+reg({id:'runner',full:true,name:'Прыгун',tag:'Аркада',desc:'Бег без конца. Перепрыгивай препятствия, скорость всё растёт.',hint:'Коснись поля, чтобы прыгнуть · держи палец дольше, чтобы прыгнуть выше',start(a){
   const W=600,H=220,GR=180,{c,x}=a.canvas(W,H);
   const pl={x:70,y:GR-34,w:24,h:34,vy:0,on:true};let obs=[],spd=300,dist=0,next=1,started=false,dead=false,run=0,holdPtr=false;
   const jump=()=>{if(dead)return;started=true;if(pl.on){pl.vy=-640;pl.on=false;beep(520,.05,'triangle')}};
@@ -1962,9 +2036,9 @@ reg({id:'mole',name:'Крот',tag:'Реакция',desc:'30 секунд: бе�
 }});
 
 /* ========== 17. Метеориты ========== */
-reg({id:'meteors',name:'Метеориты',tag:'Аркада',desc:'Корабль в поле метеоритов. Стреляй, крупные камни раскалываются на мелкие.',hint:'Держи кнопки: ⟲ ⟳ поворот · ▲ двигатель · ● огонь (можно нажимать несколько сразу) · края экрана переходят друг в друга',start(a){
+reg({id:'meteors',full:true,name:'Метеориты',tag:'Аркада',desc:'Корабль в поле метеоритов. Стреляй, крупные камни раскалываются на мелкие.',hint:'Держи кнопки: ⟲ ⟳ поворот · ▲ двигатель · ● огонь (можно нажимать несколько сразу) · края экрана переходят друг в друга',start(a){
   const W=520,H=400,RAD=[0,11,20,36],PTS=[0,100,50,20],{x}=a.canvas(W,H,330);
-  a.pad([{t:'⟲',code:'ArrowLeft',hold:true,lab:'Поворот влево'},{t:'⟳',code:'ArrowRight',hold:true,lab:'Поворот вправо'},{t:'▲',code:'ArrowUp',hold:true,lab:'Двигатель'},{t:'●',code:'Space',hold:true,lab:'Огонь'}]);
+  a.pad([{t:'⟲',code:'ArrowLeft',hold:true,lab:'Поворот влево'},{t:'⟳',code:'ArrowRight',hold:true,lab:'Поворот вправо'},{t:'▲',code:'ArrowUp',hold:true,s:'r',lab:'Двигатель'},{t:'●',code:'Space',hold:true,s:'r',lab:'Огонь'}]);
   let ship={x:W/2,y:H/2,a:-Math.PI/2,vx:0,vy:0,inv:2},bul=[],rocks=[],lives=3,score=0,wave=0,cd=0,dead=false,tm=0;
   const stars=[...Array(50)].map(()=>[Math.random()*W,Math.random()*H,Math.random()]);
   const wrap=o=>{o.x=(o.x+W)%W;o.y=(o.y+H)%H};
@@ -2421,8 +2495,8 @@ function platformer(a,cfg){
   const VW=480,VH=ROWS*T16,{x}=a.canvas(VW,VH,340);
   const pad=[{t:'◀',code:'ArrowLeft',hold:true,lab:'Влево'},{t:'▶',code:'ArrowRight',hold:true,lab:'Вправо'}];
   if(cfg.roll)pad.push({t:'▼',code:'ArrowDown',hold:true,lab:'Свернуться'});
-  pad.push({t:'⤒ Прыжок',code:'Space',hold:true,lab:'Прыжок'},{t:'‖',code:'KeyP',small:true,lab:'Пауза'});
-  const padEl=a.pad(pad);padEl.children[cfg.roll?3:2].style.minWidth='150px';
+  pad.push({t:'⤒ Прыжок',code:'Space',hold:true,s:'r',lab:'Прыжок'},{t:'‖',code:'KeyP',small:true,s:'r',lab:'Пауза'});
+  const padEl=a.pad(pad);padEl.querySelectorAll('button')[cfg.roll?3:2].style.minWidth='150px';
   let paused=false;a.key(code=>{if(code==='KeyP')paused=!paused});
   const held=(...c)=>c.some(k=>a.down.has(k));
   const L=()=>held('ArrowLeft','KeyA'),R=()=>held('ArrowRight','KeyD'),J=()=>held('Space','ArrowUp','KeyW'),D=()=>held('ArrowDown','KeyS');
@@ -2771,7 +2845,7 @@ reg({id:'gomoku',name:'Гомоку',tag:'Настольные',net:{key:'gm.mod
 }});
 
 /* ========== 25. Аэрохоккей ========== */
-reg({id:'hockey',name:'Аэрохоккей',tag:'Против компьютера',net:{key:'ah.mode',val:'net'},desc:'Отбивай шайбу битой и забей в ворота соперника. Игра до 7 голов против компьютера или по сети.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем по своей половине поля, бита поедет следом и ударит по шайбе · на клавиатуре: стрелки · по сети у каждого своя бита слева',start(a){
+reg({id:'hockey',full:true,name:'Аэрохоккей',tag:'Против компьютера',net:{key:'ah.mode',val:'net'},desc:'Отбивай шайбу битой и забей в ворота соперника. Игра до 7 голов против компьютера или по сети.',scoreLabel:'Вы : ИИ',bestLabel:'Побед',hint:'Веди пальцем по своей половине поля, бита поедет следом и ударит по шайбе · на клавиатуре: стрелки · по сети у каждого своя бита слева',start(a){
   const mode=store.get('ah.mode','ai'),net=mode==='net';
   const row=a.el('div','row');[['ai','Против компьютера'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('ah.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
@@ -3624,7 +3698,7 @@ const KEYS1={u:['KeyW'],d:['KeyS'],l:['KeyA'],r:['KeyD'],f:['Space','KeyF']},KEY
 const keyVec=(down,K)=>{const h=k=>K[k].some(c=>down.has(c));return{dx:(h('r')?1:0)-(h('l')?1:0),dy:(h('d')?1:0)-(h('u')?1:0),f:h('f')}};
 
 /* ========== 31. Танчики ========== */
-reg({id:'tanks',name:'Танчики',tag:'Вдвоём',net:{key:'tk.mode',val:'net'},desc:'Два танка на арене с ящиками и бронёй. Снаряд отскакивает от брони один раз, ящики разбиваются. Кто первым подобьёт соперника 5 раз, тот победил.',scoreLabel:'Голубой : Розовый',bestLabel:'Побед',hint:'У каждого игрока свой край экрана: вверху джойстик (веди пальцем), внизу «Огонь» · клавиатура: WASD и пробел, стрелки и Enter · по сети твой танк управляется с левого края',start(a){
+reg({id:'tanks',full:true,name:'Танчики',tag:'Вдвоём',net:{key:'tk.mode',val:'net'},desc:'Два танка на арене с ящиками и бронёй. Снаряд отскакивает от брони один раз, ящики разбиваются. Кто первым подобьёт соперника 5 раз, тот победил.',scoreLabel:'Голубой : Розовый',bestLabel:'Побед',hint:'У каждого игрока свой край экрана: вверху джойстик (веди пальцем), внизу «Огонь» · клавиатура: WASD и пробел, стрелки и Enter · по сети твой танк управляется с левого края',start(a){
   const mode=store.get('tk.mode','two'),net=mode==='net';
   const row=a.el('div','row');[['two','Вдвоём на одном экране'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('tk.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
@@ -3685,7 +3759,7 @@ reg({id:'tanks',name:'Танчики',tag:'Вдвоём',net:{key:'tk.mode',val:
 }});
 
 /* ========== 32. Бомбер ========== */
-reg({id:'bomber',name:'Бомбер',tag:'Вдвоём',net:{key:'bm.mode',val:'net'},desc:'Лабиринт из колонн и ящиков. Ставь бомбы, взрывай ящики, собирай усилители и поймай соперника в огонь. Раунды до трёх побед.',scoreLabel:'Голубой : Розовый',bestLabel:'Побед',hint:'У каждого игрока свой край экрана: вверху джойстик, внизу «Бомба» · усилители: ● ещё бомба, ✦ дальше огонь, » быстрее · клавиатура: WASD и пробел, стрелки и Enter',start(a){
+reg({id:'bomber',full:true,name:'Бомбер',tag:'Вдвоём',net:{key:'bm.mode',val:'net'},desc:'Лабиринт из колонн и ящиков. Ставь бомбы, взрывай ящики, собирай усилители и поймай соперника в огонь. Раунды до трёх побед.',scoreLabel:'Голубой : Розовый',bestLabel:'Побед',hint:'У каждого игрока свой край экрана: вверху джойстик, внизу «Бомба» · усилители: ● ещё бомба, ✦ дальше огонь, » быстрее · клавиатура: WASD и пробел, стрелки и Enter',start(a){
   const mode=store.get('bm.mode','two'),net=mode==='net';
   const row=a.el('div','row');[['two','Вдвоём на одном экране'],['net','По сети']].forEach(([m,l])=>a.opt(l,row,()=>{store.set('bm.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
@@ -3759,7 +3833,7 @@ reg({id:'bomber',name:'Бомбер',tag:'Вдвоём',net:{key:'bm.mode',val:'
 }});
 
 /* ========== 33. Пинбол ========== */
-reg({id:'pinball',name:'Пинбол',tag:'Аркада',desc:'Стол с бамперами, рогатками, мишенями, вертушкой и ловушкой. Сбей мишени слева — ловушка запустит мультибол; зажги три верхние дорожки — растёт множитель. Три шарика на игру.',
+reg({id:'pinball',full:true,name:'Пинбол',tag:'Аркада',desc:'Стол с бамперами, рогатками, мишенями, вертушкой и ловушкой. Сбей мишени слева — ловушка запустит мультибол; зажги три верхние дорожки — растёт множитель. Три шарика на игру.',
  hint:'Касание слева от середины — левый флиппер, справа — правый (можно обоими) · запуск: держи палец и отпусти · флипперы переключают огни верхних дорожек · сбей 3 мишени слева и попади в ловушку — мультибол · зажги 3 мишени справа — лишний шарик · клавиатура: ← → или Z /, пробел — запуск',start(a){
   const W=320,H=560,BR=6,{c,x}=a.canvas(W,H,120);
   const segs=[],add=(x1,y1,x2,y2,o)=>{const s=Object.assign({x1,y1,x2,y2,k:0,h:0},o);segs.push(s);return s};
@@ -3885,9 +3959,9 @@ reg({id:'pinball',name:'Пинбол',tag:'Аркада',desc:'Стол с ба�
 }});
 
 /* ========== 34. Тир ========== */
-reg({id:'shoot',name:'Тир',tag:'Реакция',desc:'Минута в тире: сбивай мишени, бутылки и летающие тарелки. Красные мишени с крестом не трогай. Попадания подряд увеличивают множитель.',hint:'Касайся мишеней, чтобы выстрелить · в обойме 8 патронов: «Перезарядить» или касание при пустой обойме · клавиатура: R — перезарядка',start(a){
+reg({id:'shoot',full:true,name:'Тир',tag:'Реакция',desc:'Минута в тире: сбивай мишени, бутылки и летающие тарелки. Красные мишени с крестом не трогай. Попадания подряд увеличивают множитель.',hint:'Касайся мишеней, чтобы выстрелить · в обойме 8 патронов: «Перезарядить» или касание при пустой обойме · клавиатура: R — перезарядка',start(a){
   const W=480,H=320,{c,x}=a.canvas(W,H,250);
-  a.pad([{t:'⟳ Перезарядить',code:'KeyR'}]);
+  a.pad([{t:'⟳ Перезарядить',code:'KeyR',s:'r'}]);
   let T=[],time=60,score=0,ammo=8,reload=0,combo=0,over=false,spawnT=0,flashes=[],aim=null,started=false;
   const ROWS=[{y:110,dir:1,sp:70},{y:180,dir:-1,sp:95},{y:250,dir:1,sp:120}];
   function spawn(){const ri=rnd(3),R=ROWS[ri],k=Math.random();let t;
@@ -3927,14 +4001,14 @@ reg({id:'shoot',name:'Тир',tag:'Реакция',desc:'Минута в тир�
 }});
 
 /* ========== 35. Три полосы ========== */
-reg({id:'lanes',name:'Три полосы',tag:'Аркада',desc:'Бег по дороге в три полосы навстречу препятствиям. Перескакивай низкие барьеры, подныривай под высокие, обходи стены и собирай монеты.',fmt:v=>v+' м',scoreLabel:'Метры',bestLabel:'Рекорд',hint:'Проведи пальцем по полю: влево/вправо — сменить полосу, вверх — прыжок, вниз — подкат · кнопки под полем делают то же · клавиатура: стрелки или WASD',start(a){
+reg({id:'lanes',full:true,name:'Три полосы',tag:'Аркада',desc:'Бег по дороге в три полосы навстречу препятствиям. Перескакивай низкие барьеры, подныривай под высокие, обходи стены и собирай монеты.',fmt:v=>v+' м',scoreLabel:'Метры',bestLabel:'Рекорд',hint:'Проведи пальцем по полю: влево/вправо — сменить полосу, вверх — прыжок, вниз — подкат · кнопки под полем делают то же · клавиатура: стрелки или WASD',start(a){
   const W=320,H=460,HOR=130,BOT=420,K=.11,{c,x}=a.canvas(W,H,320);
   let lane=1,lx=1,jump=0,slide=0,speed=12,dist=0,coins=0,O=[],over=false,spawnZ=0,started=false,t=0;
   const act=code=>{if(over)return;started=true;
     if(code==='ArrowLeft'||code==='KeyA'){if(lane>0){lane--;beep(500,.03)}}else if(code==='ArrowRight'||code==='KeyD'){if(lane<2){lane++;beep(500,.03)}}
     else if(code==='ArrowUp'||code==='KeyW'||code==='Space'){if(jump<=0&&slide<=0){jump=.62;beep(640,.05,'triangle')}}else if(code==='ArrowDown'||code==='KeyS'){if(jump>0)jump=Math.min(jump,.12);slide=.62;beep(300,.05)}};
   a.key(act);a.swipe(c,act);a.on(c,'pointerdown',()=>{if(!started)started=true});
-  a.pad([{t:'◀',code:'ArrowLeft'},{t:'▲',code:'ArrowUp'},{t:'▼',code:'ArrowDown'},{t:'▶',code:'ArrowRight'}]);
+  a.pad([{t:'◀',code:'ArrowLeft'},{t:'▲',code:'ArrowUp',s:'r'},{t:'▼',code:'ArrowDown',s:'r'},{t:'▶',code:'ArrowRight'}]);
   const proj=(lx,z,h)=>{const s=1/(1+z*K),y=HOR+(BOT-HOR)*s;return{x:W/2+(lx-1)*92*s,y:y-h*150*s,s}};
   function spawn(){const z=58;const free=rnd(3),kinds=['low','high','wall'];const n=Math.random()<.5?1:2;let used=[free];
     for(let k=0;k<n;k++){let l;do l=rnd(3);while(used.includes(l));used.push(l);O.push({l,z,k:kinds[rnd(dist>300?3:2)]})}
@@ -4015,7 +4089,7 @@ reg({id:'td',name:'Оборона',tag:'Головоломки',desc:'Tower defe
 }});
 
 /* ========== 37. Звёздный прыгун ========== */
-reg({id:'jumper',name:'Звёздный прыгун',tag:'Платформеры',desc:'Космонавт Тоша бежит по островам: прыгай жукам на головы, бей бонус-блоки снизу и доберись до флага. Три уровня.',hint:'◀ ▶ бег · ⤒ прыжок (держи дольше, чтобы прыгнуть выше) · прыгай на врагов сверху · 50 звёзд дают жизнь',start(a){
+reg({id:'jumper',full:true,name:'Звёздный прыгун',tag:'Платформеры',desc:'Космонавт Тоша бежит по островам: прыгай жукам на головы, бей бонус-блоки снизу и доберись до флага. Три уровня.',hint:'◀ ▶ бег · ⤒ прыжок (держи дольше, чтобы прыгнуть выше) · прыгай на врагов сверху · 50 звёзд дают жизнь',start(a){
   const day={sky:['#3d7bd9','#a9dcff'],hill:'#79c37a',hill2:'#4f9f5a',dirt:'#8a5a34',dirt2:'#6d4426',grass:'#5fcf6a',grass2:'#3f9e4a',brick:'#b8663f',brick2:'#7d3f22',plat:'#e9d7b0',clouds:true};
   const cave={sky:['#1b1838','#3a2f66'],hill:'#2a2552',hill2:'#211d44',dirt:'#4b4470',dirt2:'#383259',grass:'#8f86d6',grass2:'#6a62b0',brick:'#5a4f8c',brick2:'#3c3466',plat:'#b8b0e8'};
   const sky={sky:['#ff9fb2','#ffe1b8'],hill:'#ffd0dc',hill2:'#f7b8c9',dirt:'#c98a6a',dirt2:'#a86d50',grass:'#fff4f8',grass2:'#e8cfe0',brick:'#d68fb0',brick2:'#a86686',plat:'#ffffff',clouds:true};
@@ -4060,7 +4134,7 @@ reg({id:'jumper',name:'Звёздный прыгун',tag:'Платформер�
 }});
 
 /* ========== 38. Броня ========== */
-reg({id:'armadillo',name:'Броня',tag:'Платформеры',desc:'Броненосец на скорости: разгоняйся, катись шаром по склонам, взлетай на пружинах. Кристаллы защищают от ударов. Два длинных уровня.',hint:'◀ ▶ разгон · ⤒ прыжок шаром · ▼ на бегу — свернуться и катиться · в шаре бьёшь врагов · без кристаллов удар отнимает жизнь',start(a){
+reg({id:'armadillo',full:true,name:'Броня',tag:'Платформеры',desc:'Броненосец на скорости: разгоняйся, катись шаром по склонам, взлетай на пружинах. Кристаллы защищают от ударов. Два длинных уровня.',hint:'◀ ▶ разгон · ⤒ прыжок шаром · ▼ на бегу — свернуться и катиться · в шаре бьёшь врагов · без кристаллов удар отнимает жизнь',start(a){
   const canyon={sky:['#ff8f5e','#ffd59a'],hill:'#e07b54',hill2:'#c4603f',dirt:'#b8643f',dirt2:'#8f4a2c',grass:'#f2c46b',grass2:'#d49a45',brick:'#8a4b8f',brick2:'#5f2f66',plat:'#ffe8c2',mesa:true};
   const factory={sky:['#0f3a4a','#1f6f7a'],hill:'#155563',hill2:'#0d4250',dirt:'#3c4a5c',dirt2:'#2a3545',grass:'#5ad6e6',grass2:'#2f9fb0',brick:'#6b7a90',brick2:'#465366',plat:'#c9f3f8'};
   const levels=[
@@ -4096,12 +4170,16 @@ reg({id:'armadillo',name:'Броня',tag:'Платформеры',desc:'Бро�
 
 
 /* ========== 39. Бездна (RPG-подземелье) ========== */
-reg({id:'rpg',name:'Бездна',tag:'RPG',desc:'Подземелье без конца: четыре мира, восемь боссов, таланты, кузнец, святилища и тайные комнаты. Осколки бездны остаются и после смерти.',fmt:v=>'этаж '+v,scoreLabel:'Этаж',bestLabel:'Глубже всего',hint:'Джойстик слева: ходьба · справа: атака (держи), два навыка, рывок, зелья, действие и сумка · клавиатура: WASD, пробел — атака, K и L — навыки, Shift — рывок, 1 и 2 — зелья, E — действие, I — сумка, T — таланты',start(a){
+reg({id:'rpg',full:true,name:'Бездна',tag:'RPG',desc:'Подземелье без конца: четыре мира, восемь боссов, таланты, кузнец, святилища и тайные комнаты. Осколки бездны остаются и после смерти.',fmt:v=>'этаж '+v,scoreLabel:'Этаж',bestLabel:'Глубже всего',hint:'Джойстик слева: ходьба · справа: атака (держи), два навыка, рывок, зелья, действие и сумка · клавиатура: WASD, пробел — атака, K и L — навыки, Shift — рывок, 1 и 2 — зелья, E — действие, I — сумка, T — таланты',start(a){
   const phone=devMode==='phone';
   const root=a.el('div','rpg '+(phone?'phone':'monitor'));
   const L=a.el('div','rpg-l',root),M=a.el('div','rpg-m',root),R=a.el('div','rpg-r',root);
-  const VW=480,VH=320,TS=24,cv=document.createElement('canvas'),dpr=Math.max(window.devicePixelRatio||1,1.5);
+  let VW=480,VH=320,hudY=0,vKey='';const TS=24,cv=document.createElement('canvas'),dpr=Math.max(window.devicePixelRatio||1,1.5);
   cv.width=VW*dpr;cv.height=VH*dpr;M.appendChild(cv);const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  // во весь экран картинка занимает всё окно: видимая часть подземелья подстраивается под его форму, а сверху остаётся место под кнопки панели
+  function fitView(){const full=document.documentElement.classList.contains('full'),r=full?M.getBoundingClientRect():null;let w=480,h=320,k=dpr;
+    if(full&&r.width>60&&r.height>60){const s=Math.min(2,Math.max(.8,Math.min(r.width,r.height)/320));w=Math.round(r.width/s);h=Math.round(r.height/s);k=r.width*Math.max(window.devicePixelRatio||1,1)/w}
+    hudY=full?Math.ceil(58*h/Math.max(1,r?r.height:h)):0;const key=w+'x'+h+'@'+k.toFixed(3);if(key===vKey)return;vKey=key;VW=w;VH=h;cv.width=Math.round(w*k);cv.height=Math.round(h*k);x.setTransform(k,0,0,k,0,0)}
   const panel=a.el('div','rpg-ov',M);panel.hidden=true;
   /* ---------- data ---------- */
   // sk / sk2: [название, мана, перезарядка, короткая подпись для кнопки]
@@ -4543,7 +4621,8 @@ reg({id:'rpg',name:'Бездна',tag:'RPG',desc:'Подземелье без к
     if(P.cls==='hunt'){x.arc(9,0,8,-1.2,1.2)}else if(P.cls==='necro'){x.moveTo(6,4);x.lineTo(20,4);x.moveTo(20,4);x.quadraticCurveTo(22,-6,12,-8)}else{x.moveTo(6,4);x.lineTo(20,4)}x.stroke();
     if(P.cls==='mage'){x.fillStyle='#a99bff';x.beginPath();x.arc(21,4,3,0,7);x.fill()}x.restore()}
   function bar(X,Y,w,h,v,col,label){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(X,Y,w,h);x.fillStyle=col;x.fillRect(X,Y,w*Math.max(0,Math.min(1,v)),h);if(label){x.fillStyle='#fff';x.font='bold 9px Rubik,Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(label,X+w/2,Y+h/2+.5)}}
-  function drawHud(now){if(!P)return;
+  function drawHud(now){if(!P)return;x.save();x.translate(0,hudY);drawHud1(now);x.restore()}
+  function drawHud1(now){
     bar(8,8,130,11,P.hp/P.mhp,'#e8455f',Math.ceil(P.hp)+' / '+P.mhp);if(P.shield>0){x.fillStyle='rgba(127,224,200,.7)';x.fillRect(8,8,130*Math.min(1,P.shield/P.mhp),3)}
     bar(8,21,130,9,P.mp/P.mmp,'#4f7be8',Math.floor(P.mp)+' / '+P.mmp);bar(8,32,130,4,P.xp/xpNeed(P.lvl),'#ffd166');
     x.fillStyle='#eeedf7';x.font='11px Rubik,Ubuntu,sans-serif';x.textAlign='left';x.textBaseline='top';x.fillText(CLS[P.cls].name+' · ур. '+P.lvl+(freePts()>0?' · ★ талант':''),8,40);
@@ -4672,7 +4751,7 @@ reg({id:'rpg',name:'Бездна',tag:'RPG',desc:'Подземелье без к
     if(sv.fl){restore(sv);recalc();P.hp=Math.max(1,Math.min(P.mhp,sv.hp==null?P.mhp:sv.hp));P.mp=Math.min(P.mmp,sv.mp==null?P.mmp:sv.mp);closePanel();explore();updAction();say('Этаж '+floor+' · '+world().n)}
     else{recalc();P.hp=P.mhp;P.mp=P.mmp;begin()}}
   function begin(){genFloor();closePanel();updAction()}
-  a.loop(dt=>{if(!paused&&!over&&P&&map)update(dt);if(P&&map){const C=CLS[P.cls],cd=1-P.st.cdr/100;bSk.c.style.height=(Math.max(0,skCd)/(C.sk[2]*cd)*100)+'%';bSk2.c.style.height=(Math.max(0,sk2Cd)/(C.sk2[2]*cd)*100)+'%';bDash.c.style.height=(Math.max(0,dashCd)/dashMax*100)+'%'}draw()});
+  a.loop(dt=>{fitView();if(!paused&&!over&&P&&map)update(dt);if(P&&map){const C=CLS[P.cls],cd=1-P.st.cdr/100;bSk.c.style.height=(Math.max(0,skCd)/(C.sk[2]*cd)*100)+'%';bSk2.c.style.height=(Math.max(0,sk2Cd)/(C.sk2[2]*cd)*100)+'%';bDash.c.style.height=(Math.max(0,dashCd)/dashMax*100)+'%'}draw()});
   // сохранение: каждые 4 с, при сворачивании вкладки и при выходе из игры
   a.every(4000,()=>{if(!paused&&!over)save()});
   a.on(document,'visibilitychange',()=>{if(document.hidden)save()});

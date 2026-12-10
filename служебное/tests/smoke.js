@@ -11,7 +11,7 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
  for(let k=0;k<12;k++){ if(padBtns.length&&await p.isHidden('#ov')){await padBtns[k%padBtns.length].tap()} const t=await p.$('#stage canvas, #stage .tiles button, #stage .c4 button, #stage .mines button, #stage .simon button, #stage .mole button, #stage .sudoku div, #stage .flood button, #stage .g2048, #stage .rvb button.tg, #stage .ctab .pcard, #stage .dhand .pcard.ok');
    if(t&&await p.isHidden('#ov')){const bb=await t.boundingBox();if(bb)await p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2)} await p.waitForTimeout(60)}
  if(name==='Сапёр'){await hold('#stage .mines button:nth-child(81)',600);console.log('  long-press flag:',JSON.stringify(await p.textContent('#stage .mines button:nth-child(81)')))}
- if(name==='Метеориты'){await hold('.tpad button:nth-child(3)',400)}
+ if(name==='Метеориты'){await hold('.tpad button >> nth=2',400)}
  if(name==='Реверси'){await p.waitForTimeout(700);const n=await p.$$eval('.rvb .rv',x=>x.length);console.log('  reversi pieces after moves:',n);if(n<6)errs.push('reversi: ходы не сделаны')}
  if(name==='Нарды'){await p.waitForTimeout(1500);const d=await p.evaluate(()=>cur.dbg());console.log('  nardy:',d.phase,'turn',d.turn,'white off',d.w,'black head',d.p.split(',')[12]);
    for(let t=0;t<60;t++){const s=await p.evaluate(()=>cur.dbg());if(!s.mine){await p.waitForTimeout(300);continue}if(s.phase==='roll'){await p.tap('#stage .row .btn:has-text("Бросить")');continue}

@@ -1,5 +1,5 @@
 // Запуск: node служебное/tests/layout.js — каждая игра помещается в экран монитора (1366×768) и телефона (Pixel 7 и 360×720, портрет и ландшафт):
-// поле и кнопки не уходят за нижний край и под панель задач, нет горизонтальной прокрутки, кнопки панели телефона не меньше 44 px.
+// поле и кнопки не уходят за нижний край и под панель задач (игры «во весь экран» — за край окна), нет горизонтальной прокрутки, кнопки панели телефона не меньше 44 px.
 const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium,devices}=require('playwright');
 const MODES=[['монитор',{viewport:{width:1366,height:768},hasTouch:true},'monitor'],['телефон',{...devices['Pixel 7'],deviceScaleFactor:1},'phone'],['телефон, ландшафт',{...devices['Pixel 7 landscape'],deviceScaleFactor:1},'phone'],
@@ -15,7 +15,7 @@ for(const [label,opt,mode] of MODES){const ctx=await b.newContext(opt);await ctx
   for(const id of ids){await p.evaluate(id=>openGame(games.find(g=>g.id===id)),id);await p.waitForTimeout(350);
     const r=await p.evaluate(m=>{const vh=innerHeight,tb=m==='monitor'?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||60):0;
       const view=document.querySelector('#view').getBoundingClientRect(),st=document.querySelector('#stage').getBoundingClientRect();
-      const bottom=m==='monitor'?view.bottom:st.bottom,small=m==='phone'?[...document.querySelectorAll('#view .bar .btn')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&(q.width<44||q.height<44)}).map(e=>e.title||e.textContent):[];
+      const full=document.documentElement.classList.contains('full'),bottom=full?Math.max(...[...document.querySelectorAll('#stage>*')].map(e=>e.getBoundingClientRect().bottom))-tb:m==='monitor'?view.bottom:st.bottom,small=m==='phone'||full?[...document.querySelectorAll('#view .bar .btn')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&(q.width<44||q.height<44)}).map(e=>e.title||e.textContent):[];
       return{over:Math.round(bottom-(vh-tb)),h:document.documentElement.scrollWidth>innerWidth+1,small}},mode);
     // карточные столы (Косынка, Паук) подгоняются сами и могут выступать на пару пикселей
     const tol=['klondike','spider'].includes(id)?8:2;const pr=[];
@@ -24,6 +24,17 @@ for(const [label,opt,mode] of MODES){const ctx=await b.newContext(opt);await ctx
   // домашний экран / рабочий стол после всех игр: длинный список «Продолжить» не должен расширять страницу
   {const w=await p.evaluate(()=>{toMenu();return document.documentElement.scrollWidth-innerWidth});if(w>1)errs.push(label+' · домашний экран шире окна на '+w+' px')}
   console.log(label+': проверено игр',ids.length,'· с проблемами',bad);await ctx.close()}
+// «Во весь экран» (игры с full:true): поле на всё окно, кнопки поверх поля; переключатель в меню ⋯ возвращает обычный вид
+for(const [label,vp] of [['телефон 720×290',{width:720,height:290}],['телефон 360×720',{width:360,height:720}]]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(label+' · во весь экран: '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ for(const id of ['rpg','blocks']){await p.evaluate(id=>openGame(games.find(g=>g.id===id)),id);await p.waitForTimeout(400);
+  const r=await p.evaluate(()=>{const c=document.querySelector('#stage canvas').getBoundingClientRect(),pad=document.querySelector('.tpad,.rpg-r').getBoundingClientRect();
+    return{full:document.documentElement.classList.contains('full'),area:c.width*c.height/(innerWidth*innerHeight),over:pad.top<c.bottom&&pad.bottom>c.top&&pad.left<c.right&&pad.right>c.left}});
+  if(!r.full)errs.push(label+' · '+id+': не во весь экран');if(r.area<(id==='rpg'?.95:.25))errs.push(label+' · '+id+': поле занимает только '+Math.round(r.area*100)+'% окна');
+  if(vp.width>vp.height&&!r.over)errs.push(label+' · '+id+': кнопки не поверх поля');console.log(label+' · '+id+' во весь экран: поле',Math.round(r.area*100)+'% окна, кнопки поверх поля:',r.over)}
+ await p.click('#more');await p.click('#ovl');await p.waitForTimeout(200);const off=await p.evaluate(()=>!document.documentElement.classList.contains('full')&&!!document.querySelector('#view .hint'));
+ await p.click('#more');await p.click('#ovl');const on=await p.evaluate(()=>document.documentElement.classList.contains('full'));if(!off||!on)errs.push(label+': переключатель «Игра во весь экран» не работает');
+ await p.evaluate(()=>toMenu());if(await p.evaluate(()=>document.documentElement.classList.contains('full')))errs.push(label+': после выхода в меню остался полноэкранный вид');await ctx.close()}
 // screen.html: показывает размер окна и открывает аркаду в рамке в нужном режиме
 {const ctx=await b.newContext({viewport:{width:1366,height:768}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('screen.html: '+e.message));
  await p.goto('file://'+path.resolve(__dirname,'..','screen.html'));await p.waitForTimeout(1200);const vp=(await p.textContent('#vp')).replace(/\s/g,'');const disp=(await p.textContent('#disp')).replace(/\s/g,'');
