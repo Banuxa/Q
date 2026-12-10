@@ -20,6 +20,8 @@ await run('god',1);
 // этажи 1–25: лестница достижима, миры меняются, боссы на каждом пятом
 const worlds=new Set();for(let f=1;f<=25;f++){await run('setFloor',f);const s=await d();worlds.add(s.world);if(!s.reach)errs.push(mode+': этаж '+f+' — лестница недостижима');if((f%5===0)!==s.boss)errs.push(mode+': этаж '+f+' — босс '+s.boss);
   if(f%5===0){const b0=await run('bossHalf');await run('step',60);const b1=await run('boss');if(b1&&b1.ph!==2)errs.push(mode+': этаж '+f+' — босс не перешёл во вторую фазу')}}
+// босс убит — лестница открыта, полоска босса пропадает (раньше босс считался «миньоном» и лестница не открывалась)
+for(const f of [5,10]){await run('setFloor',f);await run('kill');const s=await d();if(!s.stairsOn||s.boss)errs.push(mode+': этаж '+f+' — после убийства босса лестница закрыта');}
 console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
 // тайная комната и святилище
 let found=false;for(let t=0;t<15&&!found;t++){await run('setFloor',3);if(await run('toCrack')){await run('step',1);const s=await d();if(s.act==='crack'){await p.keyboard.press('KeyE');await run('step',1);const s2=await d();found=s2.act!=='crack'}}}
