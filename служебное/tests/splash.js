@@ -8,14 +8,18 @@ let p=await open('');if(await p.$('#splash'))fail('заставка показа
 // 2. полный показ сам по себе
 for(const vp of [{width:1366,height:768},{width:360,height:720},{width:720,height:290}]){
   p=await open('?splash=1',vp);const t0=Date.now();
-  const word=await p.textContent('.sp-word'),by=await p.textContent('.sp-by');
-  if(word!=='ARCADE')fail('логотип: '+word);if(!/Created by\s*BenClod/.test(by))fail('подпись: '+by);
+  const word=await p.evaluate(()=>[...document.querySelectorAll('.sp-word span')].map(e=>e.textContent).join('')),by=await p.textContent('.sp-by');
+  if(word!=='ARCADE')fail('логотип: '+word);
+  const ver=await p.evaluate(()=>window.ARC_VER),vt=await p.textContent('.sp-ver'),beta=await p.textContent('.sp-beta');
+  if(!/^\d+\.\d+\.\d+$/.test(ver||''))fail('нет версии ARC_VER: '+ver);if(!vt.includes(ver))fail('на заставке нет версии: '+vt);if(beta!=='БЕТА')fail('нет пометки бета: '+beta);if(!/Created by\s*BenClod/.test(by))fail('подпись: '+by);
   await p.waitForTimeout(1600);const bb=await p.locator('.sp-word').boundingBox();
   if(!bb||bb.x<0||bb.x+bb.width>vp.width)fail('логотип не помещается в '+vp.width+'×'+vp.height+': '+JSON.stringify(bb));
   await p.waitForSelector('#splash.sp-2',{timeout:4000});const msg=await p.textContent('.sp-msg');
-  if(!/проверять обновления/.test(msg))fail('текст: '+msg);
+  if(!/проверять обновления/.test(msg))fail('текст: '+msg);if(!msg.includes(ver))fail('во втором экране нет версии: '+msg);
+  const bt=await p.locator('.sp-beta').boundingBox();if(!bt||bt.x<0||bt.x+bt.width>vp.width||bt.y<0)fail('метка БЕТА за краем: '+JSON.stringify(bt));
   await p.waitForSelector('#splash',{state:'detached',timeout:6000});
   const home=await p.evaluate(()=>!document.querySelector('#desk').hidden||!document.querySelector('#phome').hidden);
+  const tag=await p.evaluate(()=>[...document.querySelectorAll('.ver-tag .js-ver')].map(e=>e.textContent));if(!tag.length||tag.some(t=>t!==ver))fail('версия в меню: '+tag);
   if(!home)fail('после заставки нет меню');
   console.log(`${vp.width}×${vp.height}: заставка шла ${((Date.now()-t0)/1000).toFixed(1)} с, логотип ${Math.round(bb.width)}×${Math.round(bb.height)}, меню открыто: ${home}`);
 }
