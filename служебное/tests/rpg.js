@@ -1,0 +1,53 @@
+// «Бездна»: все классы и навыки, этажи 1–25 проходимы, боссы с фазами, тайные комнаты, святилища,
+// сохранение посреди этажа (здоровье не восстанавливается), регенерация в бою, таланты, сумка, осколки после смерти.
+// Запуск: node служебное/tests/rpg.js
+const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];
+for(const mode of ['monitor','phone']){
+const ctx=await b.newContext(mode==='monitor'?{viewport:{width:1366,height:768},hasTouch:true}:{viewport:{width:720,height:290},isMobile:true,hasTouch:true});
+await ctx.addInitScript(m=>{try{localStorage.setItem('arc.mode',JSON.stringify(m))}catch(e){}},mode);
+const p=await ctx.newPage();p.on('pageerror',e=>errs.push(mode+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+const open=()=>p.evaluate(()=>openGame(games.find(g=>g.id==='rpg')));const d=()=>p.evaluate(()=>cur.dbg());const run=(f,...x)=>p.evaluate(([f,x])=>cur.dbgDo[f](...x),[f,x]);
+await p.evaluate(()=>{store.set('rpg.save',null);store.set('rpg.meta',null)});await open();await p.waitForTimeout(200);
+const locked=await p.locator('.rp-class:has-text("Некромант")').isDisabled();if(!locked)errs.push(mode+': некромант открыт без осколков');
+for(const cls of ['Воин','Маг','Охотник']){await open();await p.waitForTimeout(150);await p.click('.rp-class:has-text("'+cls+'")');await p.waitForTimeout(150);
+  let s=await d();if(s.paused||s.floor!==1||!s.reach)errs.push(mode+' '+cls+': этаж не начался '+JSON.stringify(s));
+  await p.keyboard.down('Space');for(let i=0;i<6;i++){await p.keyboard.press('KeyD');await p.keyboard.press('KeyK');await p.keyboard.press('KeyL');await p.keyboard.press('ShiftLeft');await p.waitForTimeout(120)}await p.keyboard.up('Space');
+  for(const sel of ['.rb.skill2','.rb.dash','.rb.skill']){await p.tap(sel)}
+  await run('step',200);s=await d();console.log(mode,cls,'после боя: здоровье',Math.round(s.hp)+'/'+s.mhp,'врагов',s.ents,'ур.',s.lvl)}
+await run('god',1);
+// этажи 1–25: лестница достижима, миры меняются, боссы на каждом пятом
+const worlds=new Set();for(let f=1;f<=25;f++){await run('setFloor',f);const s=await d();worlds.add(s.world);if(!s.reach)errs.push(mode+': этаж '+f+' — лестница недостижима');if((f%5===0)!==s.boss)errs.push(mode+': этаж '+f+' — босс '+s.boss);
+  if(f%5===0){const b0=await run('bossHalf');await run('step',60);const b1=await run('boss');if(b1&&b1.ph!==2)errs.push(mode+': этаж '+f+' — босс не перешёл во вторую фазу')}}
+console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
+// тайная комната и святилище
+let found=false;for(let t=0;t<15&&!found;t++){await run('setFloor',3);if(await run('toCrack')){await run('step',1);const s=await d();if(s.act==='crack'){await p.keyboard.press('KeyE');await run('step',1);const s2=await d();found=s2.act!=='crack'}}}
+if(!found)errs.push(mode+': тайную комнату не удалось открыть');
+let sh=null;for(let t=0;t<15&&!sh;t++){await run('setFloor',4);sh=await run('toShrine');if(sh){await run('step',1);const s=await d();if(s.act!=='shrine'){sh=null;continue}await p.keyboard.press('KeyE');await run('step',1);if((await d()).act==='shrine')errs.push(mode+': святилище не сработало')}}
+console.log(mode,'тайная комната:',found,'| святилище:',sh);
+await run('god',0);
+// регенерация: в бою в 5 раз медленнее
+await run('setFloor',6);await run('kill');await run('full');await run('hurt',60);const h0=await run('hp');await run('combat',99);await run('step',40);const h1=await run('hp');await run('combat',0);await run('step',40);const h2=await run('hp');
+console.log(mode,'регенерация за 2 с: в бою',(h1-h0).toFixed(2),'вне боя',(h2-h1).toFixed(2));if(!(h2-h1>(h1-h0)*3))errs.push(mode+': регенерация в бою не замедляется');
+// сохранение посреди этажа: здоровье и враги те же
+await run('setFloor',7);await run('full');await run('hurt',50);const s0=await d();await p.evaluate(()=>{toMenu()});await open();await p.waitForTimeout(150);await p.click('.rpg-ov .btn:has-text("Продолжить")');await p.waitForTimeout(150);const s1=await d();
+console.log(mode,'продолжение: этаж',s0.floor,'->',s1.floor,'здоровье',Math.ceil(s0.hp),'->',Math.ceil(s1.hp),'врагов',s0.ents,'->',s1.ents);
+if(s1.floor!==s0.floor||Math.abs(s1.hp-Math.ceil(s0.hp))>4||s1.hp>=s1.mhp||s1.ents!==s0.ents)errs.push(mode+': после «Продолжить» этаж, здоровье или враги изменились');
+// таланты
+await run('xp',3000);let s=await d();if(s.free<1)errs.push(mode+': нет очков таланта');await p.keyboard.press('KeyT');await p.waitForTimeout(80);await p.click('.rp-tn >> nth=0');await p.click('.rpg-ov .btn:has-text("Изучить")');s=await d();
+console.log(mode,'таланты:',JSON.stringify(s.tal),'свободно',s.free);if(!Object.keys(s.tal).length)errs.push(mode+': талант не изучен');await p.click('.rpg-ov .btn:has-text("Закрыть")');
+// сумка: хлам продаётся одной кнопкой, быстрая продажа
+await run('gear',30);await run('give',12,1);s=await d();const g0=s.gold,n0=s.inv;await p.keyboard.press('KeyI');await p.waitForTimeout(80);const jb=p.locator('.rpg-ov .btn:has-text("Продать хлам")');if(await jb.isEnabled())await jb.click();s=await d();
+console.log(mode,'продать хлам: вещей',n0,'->',s.inv,'золото',g0,'->',s.gold);if(s.inv>=n0||s.gold<=g0)errs.push(mode+': «Продать хлам» не сработал');
+await run('give',3,1);await p.click('.rpg-ov .btn:has-text("Быстрая продажа")');const q0=await d();await p.click('.rp-cell.q >> nth=-1');const q1=await d();
+console.log(mode,'быстрая продажа: вещей',q0.inv,'->',q1.inv);if(q1.inv!==q0.inv-1||q1.gold<=q0.gold)errs.push(mode+': быстрая продажа не сработала');await p.click('.rpg-ov .btn:has-text("Закрыть")');
+// смерть: осколки, сохранение стёрто, некромант открывается в алтаре
+await run('hurt',1e6);s=await d();console.log(mode,'смерть: осколков',s.meta.sh,'|',await p.textContent('#ovs'));if(!s.over||s.meta.sh<=0)errs.push(mode+': за смерть не дали осколков');
+await p.evaluate(()=>{const m=store.get('rpg.meta',{});m.sh=200;store.set('rpg.meta',m)});await open();await p.waitForTimeout(150);if(await p.locator('.rpg-ov .btn:has-text("Продолжить")').count())errs.push(mode+': после смерти осталось сохранение');
+await p.click('.rpg-ov .btn:has-text("Алтарь")');await p.click('.rpg-ov .btn:has-text("Открыть за")');await p.click('.rp-offer:has-text("Крепость") .btn');await p.click('.rpg-ov .btn:has-text("Назад")');
+await p.click('.rp-class:has-text("Некромант")');await p.waitForTimeout(100);await p.keyboard.press('KeyK');await p.keyboard.press('KeyK');await run('step',2);await p.keyboard.press('KeyL');s=await d();
+console.log(mode,'некромант: скелетов',s.allies,'| усиления',JSON.stringify(s.meta.up));if(s.cls!=='necro'||s.allies<1)errs.push(mode+': некромант не поднял скелета');if(!s.meta.up.hp)errs.push(mode+': усиление в алтаре не купилось');
+await run('step',200);
+await ctx.close()}
+await b.close();console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Бездна: всё работает');process.exitCode=errs.length?1:0})();
