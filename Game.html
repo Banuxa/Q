@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.14.2';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.14.3';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1381,6 +1381,8 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .wkr{display:flex;gap:4px;width:100%;justify-content:center}
 .row.wkb .btn.wk{flex:1 1 0;min-width:0;max-width:44px;min-height:46px;padding:0;font-size:18px;font-family:var(--display);text-transform:uppercase}
 .row.wkb .btn.wk.wide{flex:1.7 1 0;max-width:76px;font-family:inherit;font-size:22px;text-transform:none}
+/* узкий портрет (360 px): клавиатура почти во всю ширину и промежутки 3 px — клавиши шире для пальца */
+@media (max-width:420px) and (orientation:portrait){.row.wkb{width:calc(100vw - 8px);gap:5px}.wkr{gap:3px}.row.wkb .btn.wk{border-radius:7px}}
 .btn.wk.k0{background:#14162b;color:#6c6f9e;border-color:#14162b}
 .btn.wk.k1{background:#d9a53a;color:#1c1400;border-color:#d9a53a}
 .btn.wk.k2{background:#3fae68;color:#06180c;border-color:#3fae68}

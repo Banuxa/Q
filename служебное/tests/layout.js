@@ -43,6 +43,11 @@ for(const vp of [{width:720,height:290},{width:640,height:290},{width:863,height
    return{c,out:Math.max(e.bottom,m.bottom)-innerHeight,ovl:m.left<e.right&&m.top<e.bottom,right:document.documentElement.scrollWidth-innerWidth}});
  if(r.c<23)errs.push('морской бой '+vp.width+'×'+vp.height+': клетки поля противника '+r.c.toFixed(1)+' px');if(r.out>0||r.right>1)errs.push('морской бой '+vp.width+'×'+vp.height+': поле не помещается в окно');
  if(r.ovl)errs.push('морской бой '+vp.width+'×'+vp.height+': миниатюра своего флота наезжает на поле противника');console.log('морской бой '+vp.width+'×'+vp.height+': клетки',r.c.toFixed(1),'px');await ctx.close()}
+// «Слова» на узком телефоне (360×720): клавиши экранной клавиатуры не уже 26 px и клавиатура в окне
+{const ctx=await b.newContext({viewport:{width:360,height:720},isMobile:true,hasTouch:true});await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('слова 360×720: '+e.message));
+ await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);await p.evaluate(()=>openGame(games.find(g=>g.id==='words')));await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>{const k=[...document.querySelectorAll('.btn.wk:not(.wide)')].map(e=>e.getBoundingClientRect());return{w:Math.min(...k.map(q=>q.width)),l:Math.min(...k.map(q=>q.left)),r:Math.max(...k.map(q=>q.right)),sw:document.documentElement.scrollWidth-innerWidth}});
+ if(r.w<25.5)errs.push('слова 360×720: клавиши '+r.w.toFixed(1)+' px');if(r.l<0||r.r>360||r.sw>1)errs.push('слова 360×720: клавиатура не помещается в окно');console.log('слова 360×720: клавиши',r.w.toFixed(1),'px');await ctx.close()}
 // screen.html: показывает размер окна и открывает аркаду в рамке в нужном режиме
 {const ctx=await b.newContext({viewport:{width:1366,height:768}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('screen.html: '+e.message));
  await p.goto('file://'+path.resolve(__dirname,'..','screen.html'));await p.waitForTimeout(1200);const vp=(await p.textContent('#vp')).replace(/\s/g,'');const disp=(await p.textContent('#disp')).replace(/\s/g,'');
