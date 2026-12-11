@@ -60,8 +60,13 @@ console.log(mode,'продать хлам: вещей',n0,'->',s.inv,'золот
 await run('give',3,1);await p.click('.rpg-ov .btn:has-text("Быстрая продажа")');const q0=await d();await p.click('.rp-cell.q >> nth=-1');const q1=await d();
 console.log(mode,'быстрая продажа: вещей',q0.inv,'->',q1.inv);if(q1.inv!==q0.inv-1||q1.gold<=q0.gold)errs.push(mode+': быстрая продажа не сработала');await p.click('.rpg-ov .btn:has-text("Закрыть")');
 // смерть: осколки, сохранение стёрто, некромант открывается в алтаре
-await run('hurt',1e6);s=await d();console.log(mode,'смерть: осколков',s.meta.sh,'|',await p.textContent('#ovs'));if(!s.over||s.meta.sh<=0)errs.push(mode+': за смерть не дали осколков');
+await run('hurt',1e6);await run('hurt',1e6);s=await d();console.log(mode,'смерть: осколков',s.meta.sh,'|',await p.textContent('#ovs'));if(!s.over||s.meta.sh<=0)errs.push(mode+': за смерть не дали осколков');
 await p.evaluate(()=>{const m=store.get('rpg.meta',{});m.sh=200;store.set('rpg.meta',m)});await open();await p.waitForTimeout(150);if(await p.locator('.rpg-ov .btn:has-text("Продолжить")').count())errs.push(mode+': после смерти осталось сохранение');
+// летопись и кодекс: забег записан, кто убил — виден, свершения и бестиарий открываются
+{const last=await p.textContent('.rpg-ov');if(!/Прошлый раз: .*убил: /.test(last))errs.push(mode+': на старте нет строки о прошлом забеге');
+ await p.click('.rpg-ov .btn:has-text("Летопись")');const lg=await p.locator('.rp-offer').count();await p.click('.rpg-ov .btn:has-text("Назад")');
+ await p.click('.rpg-ov .btn:has-text("Кодекс")');const ach=await p.locator('.rp-offer:not(.rp-off)').count();await p.click('.rpg-ov .btn:has-text("Бестиарий")');const kn=await p.locator('.rp-offer:not(.rp-off)').count();await p.click('.rpg-ov .btn:has-text("Находки")');await p.click('.rpg-ov .btn:has-text("Назад")');
+ console.log(mode,'летопись: строк',lg,'| свершений',ach,'| известных врагов',kn);if(lg<2||ach<1||kn<1)errs.push(mode+': летопись или кодекс пустые')}
 await p.click('.rpg-ov .btn:has-text("Алтарь")');await p.click('.rpg-ov .btn:has-text("Открыть за")');await p.click('.rp-offer:has-text("Крепость") .btn');await p.click('.rpg-ov .btn:has-text("Назад")');
 await p.click('.rp-class:has-text("Некромант")');await p.waitForTimeout(100);await p.keyboard.press('KeyK');await p.keyboard.press('KeyK');await run('step',2);await p.keyboard.press('KeyL');s=await d();
 console.log(mode,'некромант: скелетов',s.allies,'| усиления',JSON.stringify(s.meta.up));if(s.cls!=='necro'||s.allies<1)errs.push(mode+': некромант не поднял скелета');if(!s.meta.up.hp)errs.push(mode+': усиление в алтаре не купилось');

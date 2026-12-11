@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.17.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.18.0';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1105,6 +1105,68 @@ const UK={
 "здоровье ":"здоров’я ",
 "Заточка: ":"Заточування: ",
 "Точно? Свойства сменятся":"Точно? Властивості зміняться",
+" осколков":" уламків",
+" осколков)":" уламків)",
+". За каждое свершение — осколки бездны.":". За кожне звершення — уламки безодні.",
+"Без зелий":"Без зілля",
+"Бестиарий":"Бестіарій",
+"Богач":"Багатій",
+"Быстрые ноги":"Швидкі ноги",
+"Воспользуйся 20 святилищами":"Скористайся 20 святилищами",
+"Глубже":"Глибше",
+"Гроза элиты":"Гроза еліти",
+"Дойди до 10-го этажа":"Дійди до 10-го поверху",
+"Дойди до 25-го этажа":"Дійди до 25-го поверху",
+"Дойди до 5-го этажа быстрее 6 минут":"Дійди до 5-го поверху швидше ніж за 6 хвилин",
+"Дойди до 5-го этажа каждым классом":"Дійди до 5-го поверху кожним класом",
+"Достигни 20-го уровня":"Досягни 20-го рівня",
+"Заточи вещь до +5":"Заточи річ до +5",
+"Здесь появятся твои забеги — после первой смерти в бездне.":"Тут з’являться твої забіги — після першої смерті в безодні.",
+"Избранник бездны":"Обранець безодні",
+"Искатель тайн":"Шукач таємниць",
+"Летопись":"Літопис",
+"Лучшее по классам":"Найкраще за класами",
+"Мастер на все руки":"Майстер на всі руки",
+"Найди легендарную вещь":"Знайди легендарну річ",
+"Накопи 5000 золота":"Накопич 5000 золота",
+"Находки":"Знахідки",
+"Не верь сундукам":"Не вір скриням",
+"Опытный":"Досвідчений",
+"Открой 5 тайных комнат":"Відкрий 5 таємних кімнат",
+"Паломник":"Прочанин",
+"Первая кровь бездны":"Перша кров безодні",
+"Победи босса 20-го этажа":"Перемож боса 20-го поверху",
+"Победи босса, не выпив на его этаже ни одного зелья":"Перемож боса, не випивши на його поверсі жодного зілля",
+"Победи любого босса":"Перемож будь-якого боса",
+"Победи мимика":"Перемож міміка",
+"Подмастерье":"Підмайстер",
+"Получено: ":"Отримано: ",
+"Последние забеги":"Останні забіги",
+"Продай 100 вещей":"Продай 100 речей",
+"Проклятый":"Проклятий",
+"Прошлый раз: ":"Минулого разу: ",
+"Свершение: ":"Звершення: ",
+"Свершения":"Звершення",
+"Сквозь четыре мира":"Крізь чотири світи",
+"Собери 5 даров за один забег":"Збери 5 дарів за один забіг",
+"Спустись на 3 проклятых этажа за один забег":"Спустися на 3 прокляті поверхи за один забіг",
+"Старьёвщик":"Лахмітник",
+"Тысяча":"Тисяча",
+"Убей 1000 врагов":"Убий 1000 ворогів",
+"Убей 50 элитных врагов":"Убий 50 елітних ворогів",
+"бездна":"безодня",
+"босс · ещё не побеждён":"бос · ще не переможений",
+"босс · побеждён: ":"бос · переможений: ",
+"боссов: ":"босів: ",
+"дар бездны · ещё не получен":"дар безодні · ще не отриманий",
+"дары: ":"дари: ",
+"ещё не встречен":"ще не зустрічався",
+"ещё не найдено":"ще не знайдено",
+"забегов: ":"забігів: ",
+"легендарное свойство":"легендарна властивість",
+"свершений: ":"звершень: ",
+"убил: ":"убив: ",
+"ур. ":"рів. ",
 "Сейчас надето: ":"Зараз вдягнено: ",
 "Выпить":"Випити",
 "Снять":"Зняти",
@@ -1689,6 +1751,7 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .rp-tn small{color:var(--dim);font-size:11px}.rp-tn.have{border-color:#86e39c}.rp-tn.lock{opacity:.5}.rp-tn.sel{outline:2px solid var(--amber);outline-offset:1px}
 .rp-class:disabled{opacity:.5;cursor:default}
 .rpg .rb.nomp{filter:grayscale(.7);opacity:.55}
+.rp-offer.rp-off{opacity:.55}
 .rp-class.sel{border-color:var(--amber);outline:2px solid var(--amber);outline-offset:1px}.rp-gl{color:#ffd166}
 .rb.bag{grid-area:bag}
 .rb .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.55);pointer-events:none}
@@ -5462,6 +5525,21 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   const mcost=r=>[10,20,35,55,80][r]||999,NECRO_COST=40;
   const meta=Object.assign({sh:0,up:{},necro:false,runs:0},store.get('rpg.meta',{})||{});meta.up=meta.up||{};
   const mu=k=>meta.up[k]||0,saveMeta=()=>store.set('rpg.meta',meta);
+  // свершения: разовые цели между забегами, награда — осколки; счётчики и кодекс (кто убит, что найдено) — в rpg.meta
+  for(const k of ['ach','cnt','kills','bk','legs','gseen','cls5'])meta[k]=meta[k]||{};
+  const ACH=[['boss1',ru('Первая кровь бездны'),ru('Победи любого босса'),10],['world4',ru('Сквозь четыре мира'),ru('Победи босса 20-го этажа'),30],
+    ['fl10',ru('Глубже'),ru('Дойди до 10-го этажа'),10],['fl25','Бездонно',ru('Дойди до 25-го этажа'),30],['fast',ru('Быстрые ноги'),ru('Дойди до 5-го этажа быстрее 6 минут'),15],
+    ['nopot',ru('Без зелий'),ru('Победи босса, не выпив на его этаже ни одного зелья'),15],['secret5',ru('Искатель тайн'),ru('Открой 5 тайных комнат'),10],
+    ['elite50',ru('Гроза элиты'),ru('Убей 50 элитных врагов'),15],['kill1000',ru('Тысяча'),ru('Убей 1000 врагов'),20],['mimic',ru('Не верь сундукам'),ru('Победи мимика'),5],
+    ['leg','Легенда',ru('Найди легендарную вещь'),10],['gift5',ru('Избранник бездны'),ru('Собери 5 даров за один забег'),20],['curse3',ru('Проклятый'),ru('Спустись на 3 проклятых этажа за один забег'),15],
+    ['shrine20',ru('Паломник'),ru('Воспользуйся 20 святилищами'),10],['lvl20',ru('Опытный'),ru('Достигни 20-го уровня'),15],['allcls',ru('Мастер на все руки'),ru('Дойди до 5-го этажа каждым классом'),25],
+    ['rich',ru('Богач'),ru('Накопи 5000 золота'),10],['smith5',ru('Подмастерье'),ru('Заточи вещь до +5'),10],['sell100',ru('Старьёвщик'),ru('Продай 100 вещей'),10]];
+  function ach(id){if(meta.ach[id])return;const A=ACH.find(q=>q[0]===id);if(!A)return;meta.ach[id]=1;meta.sh+=A[3];saveMeta();if(P){(P.na=P.na||[]).push(id)}
+    say(ru('Свершение: ')+A[1]+' (+'+A[3]+ru(' осколков)'));msgT=4;beep(784,.12,'triangle',.06);a.after(140,()=>beep(1175,.22,'triangle',.06))}
+  function cnt(k,n,lim,id){meta.cnt[k]=(meta.cnt[k]||0)+(n||1);if(lim&&meta.cnt[k]>=lim)ach(id)}
+  const fmtT=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
+  const runLine=r=>(CLS[r.cls]?CLS[r.cls].name:'?')+', '+ru('этаж ')+r.fl+', '+ru('ур. ')+r.lvl+' · '+ru('убил: ')+r.by+' · '+fmtT(r.t);
+
   const WORLDS=[{n:ru('Склепы'),fl:['#24213a','#211e36'],fd:'#2c2946',wl:'#3d3760',wt:'#4f4880',wd:'#2e2a4a',pool:['skel','skel','bat','archer','ghost']},
     {n:ru('Грибные пещеры'),fl:['#1e2a21','#1b261e'],fd:'#2b4030',wl:'#3b4a30',wt:'#566a3f',wd:'#2a3622',pool:['slime','spider','spider','bat','archer','bomber','shaman']},
     {n:'Горнило',fl:['#2b1a17','#271714'],fd:'#4a2216',wl:'#5a2a20',wt:'#7d3d27',wd:'#3a1a14',pool:['imp','imp','golem','bomber','skel','knight']},
@@ -5509,7 +5587,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   let burns=[],burnT=0,stairs2=null;
   let paused=true,over=false,atkCd=0,skCd=0,sk2Cd=0,dashCd=0,dashMax=1.2,joy={x:0,y:0},atkHeld=false,msgT=0,msg='',hurtFlash=0,shake=0,T=0,flow=null,ffT=0,ffX=-1,ffY=-1,combat=0;
   const mmC=document.createElement('canvas'),mmX=mmC.getContext('2d');
-  function newHero(cls){P={cls,r:9,lvl:1,xp:0,gold:0,gifts:[],curse:null,eq:{weapon:null,helm:null,armor:null,ring:null,amulet:null},inv:[],tal:{},bk:0,buf:{},x:0,y:0,face:0,hp:1,mp:1};
+  function newHero(cls){P={cls,r:9,lvl:1,xp:0,gold:0,gifts:[],curse:null,rs:{t:0,k:0,lg:0,cu:0},eq:{weapon:null,helm:null,armor:null,ring:null,amulet:null},inv:[],tal:{},bk:0,buf:{},x:0,y:0,face:0,hp:1,mp:1};
     P.eq.weapon=genItem(1,'weapon',0);P.inv.push(potion('potion',3+mu('pot')),potion('mpot',2));recalc();P.hp=P.mhp;P.mp=P.mmp}
   function baseStats(){const C=CLS[P.cls];return{dmin:C.dmin+(P.lvl-1)*.7,dmax:C.dmax+(P.lvl-1)*1.1,arm:0,hp:C.hp+C.hpL*(P.lvl-1),mp:C.mp+C.mpL*(P.lvl-1),dmg:mu('dmg')*4,crit:5,critD:80,aspd:0,spd:0,leech:C.leech||0,kheal:0,regen:.4,mregen:C.mreg,
     hpP:mu('hp')*5,sk1:0,sk2:0,cdr:0,dashCd:0,dashL:0,pierce:0,arrows:0,chill:0,thorns:0,second:0,allies:0,allyDmg:0,harvest:0,pot:0,leg:{}}}
@@ -5523,7 +5601,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   const dps=s=>avgDmg(s)*(1+s.crit/100*s.critD/100)*CLS[P.cls].aps*(1+s.aspd/100);
   const xpNeed=l=>Math.round(40*Math.pow(l,1.55));
   const spent=()=>Object.values(P.tal||{}).reduce((q,v)=>q+v,0),freePts=()=>P.lvl-1-spent();
-  function gainXp(v){P.xp+=Math.round(v*(1+mu('xp')*.06)*(P.curse==='swarm'?1.5:1));while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;recalc();P.hp=P.mhp;P.mp=P.mmp;say(ru('Уровень ')+P.lvl+ru('! Очко таланта — в сумке'));tip('tal',ru('Коснись ★ в углу экрана, чтобы выбрать талант'));float(P.x,P.y-20,ru('Уровень ')+P.lvl,'#ffd166',1.6);beep(660,.1,'triangle',.07);a.after(120,()=>beep(880,.2,'triangle',.07));updBtns()}}
+  function gainXp(v){P.xp+=Math.round(v*(1+mu('xp')*.06)*(P.curse==='swarm'?1.5:1));while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;recalc();if(P.lvl>=20)ach('lvl20');P.hp=P.mhp;P.mp=P.mmp;say(ru('Уровень ')+P.lvl+ru('! Очко таланта — в сумке'));tip('tal',ru('Коснись ★ в углу экрана, чтобы выбрать талант'));float(P.x,P.y-20,ru('Уровень ')+P.lvl,'#ffd166',1.6);beep(660,.1,'triangle',.07);a.after(120,()=>beep(880,.2,'triangle',.07));updBtns()}}
   function say(t){msg=t;msgT=2.6;msgTip=false}
   // подсказки новичку: каждая один раз (store rpg.tips), только вне боя и когда нет другого сообщения; под автотестом не показываются
   const tipsSeen=store.get('rpg.tips',{})||{},tipQ=[];let msgTip=false;
@@ -5590,6 +5668,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     if(floor>=2||Math.random()<.5)secretRoom();
     if(bf){boss=mkBoss((far.cx+.5)*TS,(far.cy+.5)*TS);ents.push(boss);say(ru('Здесь логово босса: ')+boss.name)}
     else if(floor%5===1)say(W.n+(circle()>1?ru(' · круг ')+circle():'')+ru(' · этаж ')+floor);else say(ru('Этаж ')+floor);
+    P.potFl=0;if(floor>=10)ach('fl10');if(floor>=25)ach('fl25');if(floor===5&&P.rs.t<360)ach('fast');if(floor>=5){meta.cls5[P.cls]=1;if(Object.keys(CLS).every(k=>meta.cls5[k]))ach('allcls')}if(cu&&++P.rs.cu>=3)ach('curse3');
     if(cu){say(ru('Проклятие: ')+MUT[cu][0]+' — '+MUT[cu][1]+'. '+ru('Награда: ')+MUT[cu][2]);msgT=5}
     T=0;flow=null;ffX=-1;mmReset();a.score(floor);explore();save()}
   /* ---------- enemies ---------- */
@@ -5645,8 +5724,9 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const s=P.st;
     if(e.split&&e.r>8&&!e.noXp){for(let i=0;i<2;i++){const q=mkEnemy('slime',e.x+(i?6:-6),e.y);q.r=7;q.hp=q.mhp=Math.round(e.mhp*.35);q.xp=Math.round(e.xp*.3);q.split=0;q.aggro=true;q.minion=e.minion;ents.push(q)}}
     if(e.bomber&&!e.noXp)blast(e.x,e.y,50,e.dmg);
-    if(e.mods&&e.mods.bomb){const X=e.x,Y=e.y,dm=e.dmg*1.2;pend.push({x:X,y:Y,r:60,t:.8,max:.8,col:'#ff6f3c',bad:1,fn:()=>{fx.push({x:X,y:Y,t:.35,k:'ring',r:60,col:'#ff6f3c'});shake=.2;if(Math.hypot(P.x-X,P.y-Y)<60+P.r)hurt(dm,null)}})}
+    if(e.mods&&e.mods.bomb){const X=e.x,Y=e.y,dm=e.dmg*1.2,nm=e.name;pend.push({x:X,y:Y,r:60,t:.8,max:.8,col:'#ff6f3c',bad:1,fn:()=>{fx.push({x:X,y:Y,t:.35,k:'ring',r:60,col:'#ff6f3c'});shake=.2;if(Math.hypot(P.x-X,P.y-Y)<60+P.r)hurt(dm,null,nm)}})}
     if(e.noXp)return;
+    P.rs.k++;meta.kills[e.boss?'boss':e.t]=(meta.kills[e.boss?'boss':e.t]||0)+1;cnt('kill',1,1000,'kill1000');if(e.elite)cnt('elite',1,50,'elite50');if(e.mimic)ach('mimic');
     if(s.kheal)heal(s.kheal);if(has('pact'))heal(P.mhp*.02);if(has('rush'))dashCd=0;if(s.leg.boom)blast(e.x,e.y,60,avgDmg(s)*.4,'#ff9b5e');if(s.leg.vamp)heal(P.mhp*.04);if(s.leg.haste)P.hasteT=3;if(s.harvest)P.mp=Math.min(P.mmp,P.mp+s.harvest);
     const at=(dx,dy)=>spot(e.x+dx,e.y+dy,e.x,e.y),gk=goldK();
     if(mn){if(Math.random()<.2)drops.push({...at(0,0),gold:Math.max(1,Math.round((1+rnd(3)+floor)*gk))});return}
@@ -5654,8 +5734,8 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     if(Math.random()<.11)drops.push({...at(8,4),item:potion(Math.random()<.6?'potion':'mpot')});
     const ic=e.boss?3:e.elite||e.mimic?1:Math.random()<(P.curse==='dark'?.25:.14)?1:0;
     for(let i=0;i<ic;i++)drops.push({...at((Math.random()-.5)*30,(Math.random()-.5)*30),item:genItem(floor+(e.boss?2:0),null,e.boss?(i===0&&Math.random()<.4?3:2):e.elite||e.mimic?1:0)});
-    if(e.boss){boss=null;stairsOn=true;P.bk=(P.bk||0)+1;{const an=Math.atan2(P.y-e.y,P.x-e.x),g=spot(e.x+Math.cos(an)*52,e.y+Math.sin(an)*52,e.x,e.y);shrines.push({x:g.x,y:g.y,k:'gift',used:0})}float(e.x,e.y-34,ru('Дар бездны'),'#ffd166',3);say(ru('Босс повержен! Лестница вниз открыта'));if(floor%5===0){say(ru('Мир пройден! Лестница ведёт в новый мир: ')+WORLDS[(Math.floor(floor/5))%4].n);msgT=6}a.best(floor);for(const o of ents)if(o.minion&&!o.dead){o.noXp=1;o.dead=true}save()}}
-  function hurt(dmg,src){if(over||P.iframe>0||P.dashT>0||P.god)return;const s=P.st;let v=dmg*armK()/(armK()+s.arm);if(has('glass'))v*=1.25;if(P.cry>0)v*=.7;v=Math.max(1,Math.round(v));combat=4;
+    if(e.boss){boss=null;stairsOn=true;P.bk=(P.bk||0)+1;meta.bk[e.name]=(meta.bk[e.name]||0)+1;ach('boss1');if(floor>=20)ach('world4');if(!P.potFl)ach('nopot');{const an=Math.atan2(P.y-e.y,P.x-e.x),g=spot(e.x+Math.cos(an)*52,e.y+Math.sin(an)*52,e.x,e.y);shrines.push({x:g.x,y:g.y,k:'gift',used:0})}float(e.x,e.y-34,ru('Дар бездны'),'#ffd166',3);say(ru('Босс повержен! Лестница вниз открыта'));if(floor%5===0){say(ru('Мир пройден! Лестница ведёт в новый мир: ')+WORLDS[(Math.floor(floor/5))%4].n);msgT=6}a.best(floor);for(const o of ents)if(o.minion&&!o.dead){o.noXp=1;o.dead=true}save()}}
+  function hurt(dmg,src,by){if(over||P.iframe>0||P.dashT>0||P.god)return;P.lastBy=by||(src&&src.name)||P.lastBy;const s=P.st;let v=dmg*armK()/(armK()+s.arm);if(has('glass'))v*=1.25;if(P.cry>0)v*=.7;v=Math.max(1,Math.round(v));combat=4;
     if(P.shield>0){const ab=Math.min(P.shield,v);P.shield-=ab;v-=ab;if(v<=0){P.iframe=.15;float(P.x,P.y-16,'щит','#7fe0c8');return}}
     if(has('mshield')){const m=Math.min(P.mp,Math.round(v*.3));P.mp-=m;v-=m}P.hp-=v;P.iframe=.25;hurtFlash=.25;float(P.x,P.y-16,'-'+v,'#ff6f91');sfx('hurt');if(src&&src.boss||v>P.mhp*.12)hitStop(60);
     if(src&&!src.dead&&(s.thorns||s.leg.thorns))hitEnemy(src,{v:Math.max(1,Math.round(v*(s.thorns+(s.leg.thorns?25:0))/100+s.arm*.3*s.thorns/15)),cr:false,chain:1},0,0,true);
@@ -5667,11 +5747,12 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   // броня: чем глубже, тем больше её нужно для той же защиты (иначе глубже играть легче)
   const armK=()=>60+10*floor;
   function die(){over=true;P.hp=0;store.set('rpg.save',null);a.best(floor);const sh=floor*2+(P.bk||0)*6+Math.floor(P.lvl/2);meta.sh+=sh;meta.runs=(meta.runs||0)+1;saveMeta();beep(90,.8,'sawtooth',.08);
-    a.over(ru('Ты пал'),ru('Этаж ')+floor+ru(' · уровень ')+P.lvl+' · '+CLS[P.cls].name+ru(' · осколков бездны: +')+sh+ru(' (всего ')+meta.sh+')')}
+    const by=P.lastBy||ru('бездна'),lg=store.get('rpg.log',[])||[];lg.unshift({d:Date.now(),cls:P.cls,fl:floor,lvl:P.lvl,by,t:Math.round(P.rs.t),k:P.rs.k,lg:P.rs.lg,bk:P.bk||0,g:P.gifts.slice()});store.set('rpg.log',lg.slice(0,30));
+    a.over(ru('Ты пал'),ru('Этаж ')+floor+ru(' · уровень ')+P.lvl+' · '+CLS[P.cls].name+' · '+ru('убил: ')+by+' · '+fmtT(P.rs.t)+ru(' · осколков бездны: +')+sh+ru(' (всего ')+meta.sh+')'+(P.na&&P.na.length?' · '+ru('свершений: ')+P.na.length:''))}
   function invAdd(it){if(!it.n&&it.slot&&SLOTS.includes(it.slot)&&better(it))tip('up',ru('▲ в сумке — вещь лучше надетой'));if(it.n){const s=P.inv.find(o=>o.slot===it.slot&&o.n);if(s){s.n+=it.n;return true}}if(P.inv.length>=24)return false;P.inv.push(it);return true}
   function usePotion(pt){const s=P.inv.find(o=>o.slot===pt&&o.n);if(!s){say(pt==='potion'?ru('Нет зелий здоровья'):ru('Нет зелий маны'));return}
     if(pt==='potion'){if(P.hp>=P.mhp)return;heal(P.mhp*(.5+P.st.pot/100)*(has('pact')?.5:1));float(P.x,P.y-20,ru('+здоровье'),'#86e39c')}else{if(P.mp>=P.mmp)return;P.mp=Math.min(P.mmp,P.mp+P.mmp*.6);float(P.x,P.y-20,'+мана','#6fa8ff')}
-    s.n--;if(!s.n)P.inv.splice(P.inv.indexOf(s),1);beep(520,.12,'sine',.06);updBtns()}
+    s.n--;P.potFl=1;if(!s.n)P.inv.splice(P.inv.indexOf(s),1);beep(520,.12,'sine',.06);updBtns()}
   /* ---------- звук ударов: слои шума и тона с изменением частоты; не больше 12 слоёв сразу, один и тот же звук — не чаще раза в 40 мс ---------- */
   let nzB=null,voices=0;const sfxLast={};
   const SFX={swing:[['n',1500,600,.07,.03,'bandpass']],hit:[['n',1800,1100,.06,.05,'bandpass'],['sine',220,120,.07,.04]],
@@ -5716,7 +5797,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     for(const e of ents)if(!e.dead&&Math.hypot(e.x-X,e.y-Y)<R+e.r)hitEnemy(e,d,90,Math.atan2(e.y-Y,e.x-X))}
   function dash(){if(dashCd>0||P.dashT>0||paused||over)return;const [jx,jy]=joyVec(),m=Math.hypot(jx,jy),an=m>.15?Math.atan2(jy,jx):P.face,s=P.st,sp=430*(1+.25*s.dashL);
     P.dashT=.18;P.dvx=Math.cos(an)*sp;P.dvy=Math.sin(an)*sp;P.face=an;dashMax=1.2*(1-s.dashCd/100);dashCd=dashMax;P.iframe=Math.max(P.iframe||0,.3);beep(400,.06,'triangle',.04)}
-  function enemyShoot(e,an,spec,mult){proj.push({x:e.x,y:e.y,vx:Math.cos(an)*spec.sp,vy:Math.sin(an)*spec.sp,r:spec.r,col:spec.col,fire:spec.fire,mine:false,dmg:e.dmg*(mult||1),life:2.5})}
+  function enemyShoot(e,an,spec,mult){proj.push({by:e.name,x:e.x,y:e.y,vx:Math.cos(an)*spec.sp,vy:Math.sin(an)*spec.sp,r:spec.r,col:spec.col,fire:spec.fire,mine:false,dmg:e.dmg*(mult||1),life:2.5})}
   /* ---------- enemy AI ---------- */
   function chase(e,tx,ty,an,sp,dt,direct){let mx=Math.cos(an),my=Math.sin(an);
     if(e.phase){e.x=clamp(e.x+mx*sp*dt,TS,(MW-1)*TS);e.y=clamp(e.y+my*sp*dt,TS,(MH-1)*TS);return}
@@ -5726,7 +5807,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     if(e.erratic){mx+=Math.sin(e.wob*5)*.9;my+=Math.cos(e.wob*4)*.9}
     e.hitWall=false;move(e,mx*sp*dt,my*sp*dt);if(e.hitWall){const sd=Math.sin(e.wob)>0?1:-1;move(e,-my*sd*sp*dt,mx*sd*sp*dt)}}
   function explode(e){e.noXp=1;e.dead=true;fx.push({x:e.x,y:e.y,t:.35,k:'ring',r:60,col:'#ffb547'});shake=.2;sfx('blast');
-    if(Math.hypot(P.x-e.x,P.y-e.y)<60+P.r)hurt(e.dmg,null);for(const o of ents)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<60+o.r){o.hp-=e.dmg;if(o.hp<=0)killEnemy(o)}}
+    if(Math.hypot(P.x-e.x,P.y-e.y)<60+P.r)hurt(e.dmg,null,e.name);for(const o of ents)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<60+o.r){o.hp-=e.dmg;if(o.hp<=0)killEnemy(o)}}
   function bossAI(e,dt,an){
     if(e.ph===1&&e.hp<e.mhp/2){e.ph=2;e.ab=e.ab.concat(e.ab2);e.abT=Math.min(e.abT,1);say(e.name+ru(' в ярости!'));shake=.4;fx.push({x:e.x,y:e.y,t:.5,k:'ring',r:90,col:'#ff5b3a'});sfx('roar',1.3);hitStop(150);e.intro=1;bossBan={t:2,n:e.name+ru(' в ярости!'),s:ru('Вторая фаза: атакует чаще'),col:'#ff2f5a'}}
     if(e.spiral>0){e.spiral-=dt;e.spT=(e.spT||0)-dt;if(e.spT<=0){const n=e.ph>1?3:2;e.spT=.1;e.spA=(e.spA||0)+.38;for(let i=0;i<n;i++)enemyShoot(e,e.spA+i*Math.PI*2/n,{sp:150,col:e.col,r:5},.55)}}
@@ -5756,7 +5837,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     allies=allies.filter(al=>al.hp>0&&al.life>0)}
   const trapUp=t=>(T+t.ph)%2.4<.8,trapWarn=t=>(T+t.ph)%2.4>1.9;
   /* ---------- update ---------- */
-  function update(dt){const C=CLS[P.cls],s=P.st;T+=dt;
+  function update(dt){const C=CLS[P.cls],s=P.st;T+=dt;P.rs.t+=dt;
     P.iframe=Math.max(0,(P.iframe||0)-dt);P.slow=Math.max(0,(P.slow||0)-dt);P.hasteT=Math.max(0,(P.hasteT||0)-dt);P.cry=Math.max(0,(P.cry||0)-dt);P.trapCd=(P.trapCd||0)-dt;P.spCd=(P.spCd||0)-dt;dashCd-=dt;combat-=dt;
     if(P.shieldT>0){P.shieldT-=dt;if(P.shieldT<=0)P.shield=0}
     const [jx,jy]=joyVec(),m=Math.hypot(jx,jy);
@@ -5767,8 +5848,8 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     // в бою здоровье восстанавливается в 5 раз медленнее, мана — в 2 раза: лечат зелья, вампиризм и святилища
     P.hp=Math.min(P.mhp,P.hp+s.regen*(combat>0?.2:1)*dt);P.mp=Math.min(P.mmp,P.mp+s.mregen*(combat>0?.5:1)*(P.curse==='silence'?0:1)*dt);hurtFlash-=dt;msgT-=dt;shake=Math.max(0,shake-dt);
     const ptx=Math.floor(P.x/TS),pty=Math.floor(P.y/TS);
-    for(const t of traps)if(t.tx===ptx&&t.ty===pty&&trapUp(t)&&P.trapCd<=0){P.trapCd=.8;hurt(8*(1+.22*(floor-1)),null)}
-    for(const h of hazards){h.t-=dt;h.tick=(h.tick||0)-dt;if(h.tick<=0&&Math.hypot(P.x-h.x,P.y-h.y)<h.r+P.r-2){h.tick=.5;hurt(h.dmg,null)}}hazards=hazards.filter(h=>h.t>0);
+    for(const t of traps)if(t.tx===ptx&&t.ty===pty&&trapUp(t)&&P.trapCd<=0){P.trapCd=.8;hurt(8*(1+.22*(floor-1)),null,ru('Шипы'))}
+    for(const h of hazards){h.t-=dt;h.tick=(h.tick||0)-dt;if(h.tick<=0&&Math.hypot(P.x-h.x,P.y-h.y)<h.r+P.r-2){h.tick=.5;hurt(h.dmg,null,ru('Огонь'))}}hazards=hazards.filter(h=>h.t>0);
     for(const b of burns)b.t-=dt;burns=burns.filter(b=>b.t>0);if(burns.length&&(burnT-=dt)<=0){burnT=.4;const bd=Math.max(1,Math.round(avgDmg(s)*.4));for(const e of ents)if(!e.dead&&!e.dormant&&burns.some(b=>Math.hypot(e.x-b.x,e.y-b.y)<b.r+e.r))hitEnemy(e,{v:bd,cr:false,chain:1},0,0,true)}
     for(const q of pend){q.t-=dt;if(q.t<=0)q.fn()}pend=pend.filter(q=>q.t>0);
     ffT-=dt;if(ffT<=0||ptx!==ffX||pty!==ffY){flow=bfs(ptx,pty,flow);ffT=.5;ffX=ptx;ffY=pty}
@@ -5801,13 +5882,13 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     for(const p of proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
       if(wall(Math.floor(p.x/TS),Math.floor(p.y/TS))){p.life=0;if(p.fire)hazards.push({x:p.x-p.vx*.03,y:p.y-p.vy*.03,r:16,t:2.5,dmg:p.dmg*.4});continue}
       if(p.mine){for(const e of ents)if(!e.dead&&!e.dormant&&p.hit.indexOf(e)<0&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+p.r){hitEnemy(e,p.dmg,40,Math.atan2(p.vy,p.vx));p.hit.push(e);if(p.pierce>0){p.pierce--;p.dmg={v:Math.max(1,Math.round(p.dmg.v*(p.big?1:.8))),cr:p.dmg.cr}}else{p.life=0;break}}}
-      else if(Math.hypot(P.x-p.x,P.y-p.y)<P.r+p.r){hurt(p.dmg,null);p.life=0;if(p.fire)hazards.push({x:P.x,y:P.y,r:16,t:2,dmg:p.dmg*.4})}
+      else if(Math.hypot(P.x-p.x,P.y-p.y)<P.r+p.r){hurt(p.dmg,null,p.by);p.life=0;if(p.fire)hazards.push({x:P.x,y:P.y,r:16,t:2,dmg:p.dmg*.4})}
       else if(p.fire&&p.life<=0)hazards.push({x:p.x,y:p.y,r:16,t:2.5,dmg:p.dmg*.4})}
     for(const p of proj)if(p.boomEnd&&p.life<=0&&!p.boomed){p.boomed=1;blast(p.x-p.vx*.02,p.y-p.vy*.02,70,avgDmg(s)*1.6,'#ff9b5e')}
     proj=proj.filter(p=>p.life>0);
     for(const d of drops){if(d.gold){const q=Math.hypot(P.x-d.x,P.y-d.y);if(q<60&&q>1){const k=Math.min(q,320*dt)/q;d.x+=(P.x-d.x)*k;d.y+=(P.y-d.y)*k}}if(Math.hypot(d.x-P.x,d.y-P.y)>20)continue;
-      if(d.gold){P.gold+=d.gold;float(d.x,d.y,'+'+d.gold+' зол.','#ffd166');beep(1200,.04,'square',.03);d.taken=1}
-      else if(invAdd(d.item)){d.taken=1;float(d.x,d.y,dispName(d.item),d.item.n?'#86e39c':RCOL[d.item.rar],1.2);beep(d.item.rar>=2?880:640,.08,'triangle',.05);updBtns()}
+      if(d.gold){P.gold+=d.gold;if(P.gold>=5000)ach('rich');float(d.x,d.y,'+'+d.gold+' зол.','#ffd166');beep(1200,.04,'square',.03);d.taken=1}
+      else if(invAdd(d.item)){d.taken=1;if(d.item.rar===3){P.rs.lg++;meta.legs[d.item.leg]=1;ach('leg')}float(d.x,d.y,dispName(d.item),d.item.n?'#86e39c':RCOL[d.item.rar],1.2);beep(d.item.rar>=2?880:640,.08,'triangle',.05);updBtns()}
       else if(!d.full){d.full=1;say(ru('Сумка полна: продай что-нибудь'))}}
     drops=drops.filter(d=>!d.taken);
     for(const f of fx){f.t-=dt;if(f.vx){f.x+=f.vx*dt;f.y+=f.vy*dt}}fx=fx.filter(f=>f.t>0);
@@ -5835,14 +5916,14 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     else if(act.k==='shrine'){const sr=act.sr,[n,d,col]=SHR[sr.k];
       if(sr.k==='blood'){if(P.hp<=P.mhp*.3){say(ru('Слишком мало здоровья для алтаря'));return}P.hp-=P.mhp*.25;drops.push({x:sr.x,y:sr.y+24,item:genItem(floor+1,null,2)})}
       else if(sr.k==='fount'){P.hp=P.mhp;P.mp=P.mmp}else{P.buf[sr.k]=1;recalc()}
-      sr.used=1;say(n+': '+d);fx.push({x:sr.x,y:sr.y,t:.5,k:'ring',r:50,col});beep(760,.25,'sine',.06)}
-    else if(act.k==='crack'){const c=act.c;map[c.ty*MW+c.tx]=1;hid.fill(0);bake();explore();flow=null;ffX=-1;shake=.2;beep(120,.25,'square',.06);say(ru('Тайная комната!'));
+      sr.used=1;cnt('shrine',1,20,'shrine20');say(n+': '+d);fx.push({x:sr.x,y:sr.y,t:.5,k:'ring',r:50,col});beep(760,.25,'sine',.06)}
+    else if(act.k==='crack'){const c=act.c;map[c.ty*MW+c.tx]=1;hid.fill(0);bake();explore();flow=null;ffX=-1;shake=.2;beep(120,.25,'square',.06);say(ru('Тайная комната!'));cnt('secret',1,5,'secret5');
       for(let i=0;i<10;i++)fx.push({x:(c.tx+.5)*TS,y:(c.ty+.5)*TS,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:.5,k:'p',col:world().wt})}
     else if(act.k==='shop')openShop();else if(act.k==='smith')openSmith();updAction()}
   /* ---------- save ---------- */
   const plain=o=>{const r={};for(const k in o)if(k!=='cast'&&k!=='hitWall')r[k]=o[k];return r};
-  function save(){if(!P||over||!map)return;
-    store.set('rpg.save',{v:2,cls:P.cls,lvl:P.lvl,xp:P.xp,gold:P.gold,eq:P.eq,inv:P.inv,tal:P.tal,bk:P.bk,buf:P.buf,gifts:P.gifts,curse:P.curse,hp:Math.ceil(P.hp),mp:Math.floor(P.mp),floor,uid,
+  function save(){if(!P||over||!map)return;saveMeta();
+    store.set('rpg.save',{v:2,cls:P.cls,lvl:P.lvl,xp:P.xp,gold:P.gold,eq:P.eq,inv:P.inv,tal:P.tal,bk:P.bk,buf:P.buf,gifts:P.gifts,curse:P.curse,rs:P.rs,hp:Math.ceil(P.hp),mp:Math.floor(P.mp),floor,uid,
       fl:{map:Array.from(map).join(''),seen:Array.from(seen).join(''),hid:Array.from(hid).join(''),px:P.x,py:P.y,stairs,stairs2,stairsOn,ents:ents.filter(e=>!e.dead).map(plain),chests,drops:drops.filter(d=>!d.taken),traps,shrines,cracks,merchant,smith,shopItems,sw:P.swUsed,ph:P.phUsed}})}
   function restore(sv){const f=sv.fl,u=s=>Uint8Array.from(s,c=>c.charCodeAt(0)-48);MW=58;MH=42;map=u(f.map);seen=u(f.seen);hid=f.hid?u(f.hid):new Uint8Array(MW*MH);
     stairs=f.stairs;stairs2=f.stairs2||null;burns=[];stairsOn=f.stairsOn;ents=f.ents||[];ents.forEach(e=>{e.dash=0;e.wind=0;e.aim=0});boss=ents.find(e=>e.boss)||null;if(!boss&&floor%5===0)stairsOn=true;chests=f.chests||[];drops=f.drops||[];traps=f.traps||[];shrines=f.shrines||[];cracks=f.cracks||[];
@@ -6112,13 +6193,13 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     head('Сумка',h=>{const n=freePts();a.btn(ru('Таланты')+(n>0?' ★'+n:''),h,()=>openTal(),n>0?'on':'')});
     const tools=a.el('div','row rp-act',panel);
     const junk=P.inv.filter(it=>!it.n&&it.rar<=1&&!better(it)),jv=junk.reduce((q,it)=>q+sellVal(it),0);
-    const bj=a.btn(ru('Продать хлам')+(junk.length?' ('+junk.length+' шт., '+jv+' зол.)':''),tools,()=>{for(const it of junk)P.inv.splice(P.inv.indexOf(it),1);P.gold+=jv;beep(1100,.08,'square',.04);say(ru('Продано вещей: ')+junk.length+' за '+jv+' зол.');updBtns();openBag()});bj.disabled=!junk.length;
+    const bj=a.btn(ru('Продать хлам')+(junk.length?' ('+junk.length+' шт., '+jv+' зол.)':''),tools,()=>{for(const it of junk)P.inv.splice(P.inv.indexOf(it),1);P.gold+=jv;cnt('sell',junk.length,100,'sell100');beep(1100,.08,'square',.04);say(ru('Продано вещей: ')+junk.length+' за '+jv+' зол.');updBtns();openBag()});bj.disabled=!junk.length;
     a.btn(quick?ru('Быстрая продажа: вкл'):ru('Быстрая продажа'),tools,()=>{quick=!quick;openBag()},quick?'on':'');
     const body=a.el('div','rp-body',panel),eq=a.el('div','rp-eq',body),inv=a.el('div','rp-inv',body),info=a.el('div','rp-info',panel);
     for(const s of SLOTS){const it=P.eq[s],b=a.el('button','rp-slot'+(sel&&sel.eq===s?' sel':''),eq);b.type='button';a.el('small','',b,SLN[s]);const n=a.el('span','',b,it?dispName(it):ru('— пусто —'));if(it)n.style.color=RCOL[it.rar];b.onclick=()=>openBag({eq:s})}
     for(let i=0;i<24;i++){const it=P.inv[i],b=a.el('button','rp-cell'+(sel&&sel.i===i?' sel':'')+(quick&&it?' q':''),inv);b.type='button';
       if(it){b.textContent=ICON[it.slot]+(it.n?it.n:'');b.style.color=it.n?(it.slot==='potion'?'#ff6f91':'#6fa8ff'):RCOL[it.rar];if(!it.n&&it.rar){b.style.borderColor=RCOL[it.rar];if(it.rar===3)b.classList.add('leg')}if(!it.n&&better(it))a.el('i','up',b,'▲');
-        b.onclick=()=>{if(quick){const v=sellVal(it);if(it.n&&it.n>1)it.n--;else P.inv.splice(i,1);P.gold+=v;float(P.x,P.y-20,'+'+v+' зол.','#ffd166');beep(1100,.05,'square',.04);updBtns();openBag()}else openBag({i})}}else b.disabled=true}
+        b.onclick=()=>{if(quick){const v=sellVal(it);if(it.n&&it.n>1)it.n--;else P.inv.splice(i,1);P.gold+=v;cnt('sell',1,100,'sell100');float(P.x,P.y-20,'+'+v+' зол.','#ffd166');beep(1100,.05,'square',.04);updBtns();openBag()}else openBag({i})}}else b.disabled=true}
     const it=sel?(sel.eq?P.eq[sel.eq]:P.inv[sel.i]):null;
     if(!it){a.el('b','',info,CLS[P.cls].name+ru(', уровень ')+P.lvl+ru(' · опыт ')+P.xp+' / '+xpNeed(P.lvl));const ul=a.el('div','rp-stats',info);for(const [k,v] of statLines()){const r=a.el('div','',ul);a.el('span','',r,k);a.el('b','',r,v)}
       if(P.gifts.length)a.el('p','rp-tip rp-gl',info,ru('Дары бездны: ')+P.gifts.map(k=>GIFT[k][0]).join(', '));
@@ -6135,7 +6216,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     else if(sel.eq)a.btn(ru('Снять'),row,()=>{if(P.inv.length>=24){say(ru('Сумка полна'));return}P.inv.push(it);P.eq[sel.eq]=null;recalc();openBag()});
     else a.btn(ru('Надеть'),row,()=>{const old=P.eq[it.slot];P.eq[it.slot]=it;P.inv.splice(sel.i,1);if(old)P.inv.push(old);recalc();beep(600,.06,'triangle',.05);openBag()},'on');
     const val=sellVal(it);
-    a.btn(ru('Продать за ')+val+' зол.',row,()=>{if(sel.eq){P.eq[sel.eq]=null;recalc()}else if(it.n&&it.n>1)it.n--;else P.inv.splice(sel.i,1);P.gold+=val;beep(1100,.05,'square',.04);updBtns();openBag(it.n&&it.n>0&&!sel.eq?sel:null)});
+    a.btn(ru('Продать за ')+val+' зол.',row,()=>{if(sel.eq){P.eq[sel.eq]=null;recalc()}else if(it.n&&it.n>1)it.n--;else P.inv.splice(sel.i,1);P.gold+=val;if(!it.n)cnt('sell',1,100,'sell100');beep(1100,.05,'square',.04);updBtns();openBag(it.n&&it.n>0&&!sel.eq?sel:null)});
     if(it.n&&it.n>1)a.btn(ru('Продать все (')+it.n*val+' зол.)',row,()=>{P.gold+=it.n*val;P.inv.splice(sel.i,1);beep(1100,.05,'square',.04);updBtns();openBag()})}
   function openTal(sel){paused=true;panel.hidden=false;panel.innerHTML='';const free=freePts();
     head(ru('Таланты'),h=>{a.el('span','',h,ru('Очков: ')+free);a.btn('Сумка',h,()=>openBag())});
@@ -6160,7 +6241,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const cl=a.el('div','rp-classes rp-gifts',panel);let pk=null;
     for(const k of sr.offer){const g=GIFT[k],b=a.el('button','rp-class',cl);b.type='button';const n=a.el('b','',b,g[0]);n.style.color=g[2]?CLS[P.cls].col:'#ffd166';a.el('span','',b,g[1]);
       b.onclick=()=>{pk=k;cl.querySelectorAll('.rp-class').forEach(q=>q.classList.toggle('sel',q===b));tb.disabled=false}}
-    const row=a.el('div','row rp-act',panel),tb=a.btn(ru('Взять дар'),row,()=>{if(!pk)return;P.gifts.push(pk);sr.used=1;recalc();say(ru('Дар бездны: ')+GIFT[pk][0]);beep(660,.12,'triangle',.06);a.after(130,()=>beep(990,.25,'triangle',.06));closePanel()},'on');tb.disabled=true}
+    const row=a.el('div','row rp-act',panel),tb=a.btn(ru('Взять дар'),row,()=>{if(!pk)return;P.gifts.push(pk);meta.gseen[pk]=1;if(P.gifts.length>=5)ach('gift5');sr.used=1;recalc();say(ru('Дар бездны: ')+GIFT[pk][0]);beep(660,.12,'triangle',.06);a.after(130,()=>beep(990,.25,'triangle',.06));closePanel()},'on');tb.disabled=true}
   // опасный спуск: показываем проклятие и награду до того, как игрок решит
   function openFork(){if(!stairs2)return;const m=MUT[stairs2.k];paused=true;panel.hidden=false;panel.innerHTML='';
     const h=a.el('div','rp-head',panel);a.el('b','',h,ru('Опасный спуск'));a.btn('Назад',h,closePanel);
@@ -6185,7 +6266,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const list=a.el('div','rp-shop',panel),items=SLOTS.filter(k=>P.eq[k]).map(k=>P.eq[k]).concat(P.inv.filter(it=>!it.n));
     if(!items.length)a.el('p','rp-tip',panel,ru('Нечего улучшать.'));
     for(const it of items){const r=a.el('div','rp-offer',list),d=a.el('div','',r);const nm=a.el('b','',d,dispName(it)+(SLOTS.some(k=>P.eq[k]===it)?ru(' (надето)'):''));nm.style.color=RCOL[it.rar];a.el('small','',d,itemLines(it).slice(1).join(' · '));if((it.up||0)<5){const pv=a.el('small','',d,ru('Заточка: ')+upPrev(it));pv.style.color='#86e39c'}
-      const uc=upCost(it),b1=a.btn((it.up||0)>=5?ru('Заточено до +5'):ru('Заточить за ')+uc,r,()=>{if(P.gold<uc){say(ru('Не хватает золота'));beep(140,.08);return}P.gold-=uc;it.up=(it.up||0)+1;recalc();beep(900,.1,'square',.05);openSmith()},'on');b1.disabled=(it.up||0)>=5;
+      const uc=upCost(it),b1=a.btn((it.up||0)>=5?ru('Заточено до +5'):ru('Заточить за ')+uc,r,()=>{if(P.gold<uc){say(ru('Не хватает золота'));beep(140,.08);return}P.gold-=uc;it.up=(it.up||0)+1;if(it.up>=5)ach('smith5');recalc();beep(900,.1,'square',.05);openSmith()},'on');b1.disabled=(it.up||0)>=5;
       const n=Object.keys(it.aff).length,rc=reCost(it);if(n){const sure=reArm===it;a.btn(sure?ru('Точно? Свойства сменятся'):ru('Перековать за ')+rc,r,()=>{if(reArm!==it){reArm=it;openSmith();return}reArm=null;if(P.gold<rc){say(ru('Не хватает золота'));beep(140,.08);return}P.gold-=rc;rollAff(it,n);recalc();beep(700,.1,'square',.05);openSmith()},sure?'on':'')}}}
   function openAltar(){paused=true;panel.hidden=false;panel.innerHTML='';const h=a.el('div','rp-head',panel);a.el('b','',h,ru('Алтарь осколков'));a.el('span','',h,ru('Осколков: ')+meta.sh);a.btn('Назад',h,startScreen);
     a.el('p','rp-tip',panel,ru('Осколки бездны дают после каждой смерти: 2 за этаж, 6 за босса и немного за уровень героя. Усиления действуют на всех героев.'));
@@ -6194,16 +6275,36 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
       const b=a.btn(r>=mx?'Максимум':ru('Купить за ')+c,row,()=>{if(meta.sh<c)return;meta.sh-=c;meta.up[k]=r+1;saveMeta();beep(760,.12,'triangle',.06);openAltar()},'on');b.disabled=r>=mx||meta.sh<c}
     if(!meta.necro){const row=a.el('div','rp-offer',list),dd=a.el('div','',row);a.el('b','',dd,ru('Класс «Некромант»'));a.el('small','',dd,CLS.necro.desc);
       const b=a.btn(ru('Открыть за ')+NECRO_COST,row,()=>{if(meta.sh<NECRO_COST)return;meta.sh-=NECRO_COST;meta.necro=true;saveMeta();beep(880,.2,'triangle',.07);openAltar()},'on');b.disabled=meta.sh<NECRO_COST}}
+  // летопись: последние 30 забегов и лучшее по классам
+  function openLog(){paused=true;panel.hidden=false;panel.innerHTML='';const h=a.el('div','rp-head',panel);a.el('b','',h,ru('Летопись'));a.btn('Назад',h,startScreen);
+    const lg=store.get('rpg.log',[])||[];if(!lg.length){a.el('p','rp-tip',panel,ru('Здесь появятся твои забеги — после первой смерти в бездне.'));return}
+    a.el('b','',panel,ru('Лучшее по классам'));const bl=a.el('div','rp-shop',panel);
+    for(const k in CLS){const rs=lg.filter(r=>r.cls===k);if(!rs.length)continue;const b=rs.reduce((q,r)=>r.fl>q.fl||r.fl===q.fl&&r.t<q.t?r:q),row=a.el('div','rp-offer',bl),d=a.el('div','',row);
+      const n=a.el('b','',d,CLS[k].name+' — '+ru('этаж ')+b.fl);n.style.color=CLS[k].col;a.el('small','',d,ru('забегов: ')+rs.length+' · '+ru('ур. ')+b.lvl+' · '+fmtT(b.t))}
+    a.el('b','',panel,ru('Последние забеги'));const ll=a.el('div','rp-shop',panel);
+    for(const r of lg){const row=a.el('div','rp-offer',ll),d=a.el('div','',row);a.el('b','',d,new Date(r.d).toLocaleDateString(LOC,{day:'numeric',month:'short'})+' · '+runLine(r));
+      const ex=[];if(r.bk)ex.push(ru('боссов: ')+r.bk);if(r.k)ex.push('убито: '+r.k);if(r.lg)ex.push('легендарок: '+r.lg);if(r.g&&r.g.length)ex.push(ru('дары: ')+r.g.map(k=>GIFT[k]?GIFT[k][0]:k).join(', '));if(ex.length)a.el('small','',d,ex.join(' · '))}}
+  // кодекс: свершения, бестиарий, находки
+  function openCodex(tab){paused=true;panel.hidden=false;panel.innerHTML='';const h=a.el('div','rp-head',panel);a.el('b','',h,'Кодекс');a.btn('Назад',h,startScreen);
+    const tr=a.el('div','row rp-act',panel);[ru('Свершения'),ru('Бестиарий'),ru('Находки')].forEach((t,i)=>a.btn(t,tr,()=>openCodex(i),i===tab?'on':''));
+    const L=a.el('div','rp-shop',panel),row=(t,s,on,col)=>{const r=a.el('div','rp-offer'+(on?'':' rp-off'),L),d=a.el('div','',r),b=a.el('b','',d,t);if(col)b.style.color=col;if(s)a.el('small','',d,s);return r};
+    if(tab===0){a.el('p','rp-tip',panel,ru('Получено: ')+Object.keys(meta.ach).length+' / '+ACH.length+ru('. За каждое свершение — осколки бездны.'));
+      for(const [id,n,d,r] of ACH){const ok=meta.ach[id];row((ok?'✓ ':'')+n,d+' · +'+r+ru(' осколков'),ok,ok?'#86e39c':'')}}
+    else if(tab===1){for(const t in ET){const n=meta.kills[t]||0;row(n?ET[t].name||ET[t].n:'???',n?'убито: '+n:ru('ещё не встречен'),n)}
+      for(const B of BOSSES){const n=meta.bk[B.n]||0;row(n?B.n:'???',n?ru('босс · побеждён: ')+n:ru('босс · ещё не побеждён'),n,n?B.col:'')}}
+    else{for(const k in LEGFX){const ok=meta.legs[k];row(ok?'★ '+LEGFX[k]:'???',ok?ru('легендарное свойство'):ru('ещё не найдено'),ok,ok?'#ff9b5e':'')}
+      for(const k in GIFT){const ok=meta.gseen[k];row(ok?GIFT[k][0]:'???',ok?GIFT[k][1]:ru('дар бездны · ещё не получен'),ok,ok?'#ffd166':'')}}}
   function startScreen(){paused=true;panel.hidden=false;panel.innerHTML='';const sv=store.get('rpg.save',null);
     a.el('h3','rp-title',panel,ru('Бездна'));a.el('p','rp-tip',panel,ru('Четыре мира по пять этажей, в конце каждого — босс. Ищи святилища и тайные комнаты за треснувшими стенами. После смерти остаются осколки бездны — на них в алтаре покупаются постоянные усиления.'));
+    {const lg=store.get('rpg.log',[])||[];if(lg[0]){const t=a.el('p','rp-tip',panel,ru('Прошлый раз: ')+runLine(lg[0]));t.style.color='#ffd166'}}
     const top=a.el('div','row',panel);
     if(sv&&CLS[sv.cls])a.btn(ru('Продолжить: ')+CLS[sv.cls].name+ru(', ур. ')+sv.lvl+ru(', этаж ')+sv.floor,top,()=>loadRun(sv),'on');
-    a.btn(ru('Алтарь осколков (')+meta.sh+')',top,openAltar);
+    a.btn(ru('Алтарь осколков (')+meta.sh+')',top,openAltar);a.btn(ru('Летопись'),top,openLog);a.btn('Кодекс'+' ('+Object.keys(meta.ach).length+'/'+ACH.length+')',top,()=>openCodex(0));
     a.el('b','',panel,sv?ru('Или новый герой (текущий забег пропадёт):'):ru('Выбери героя:'));const cl=a.el('div','rp-classes',panel);
     for(const k in CLS){const C=CLS[k],lk=C.lock&&!meta.necro,b=a.el('button','rp-class',cl);b.type='button';const n=a.el('b','',b,C.name);n.style.color=C.col;a.el('span','',b,lk?ru('Откроется в алтаре осколков за ')+NECRO_COST+'. '+C.desc:C.desc);
       if(lk)b.disabled=true;else b.onclick=()=>{floor=1;newHero(k);begin()}}}
   const newShell=()=>({x:0,y:0,r:9,face:0,hp:1,mp:1});
-  function loadRun(sv){P={...newShell(),cls:sv.cls,lvl:sv.lvl,xp:sv.xp,gold:sv.gold,eq:sv.eq,inv:sv.inv,tal:sv.tal||{},bk:sv.bk||0,buf:sv.buf||{},gifts:sv.gifts||[],curse:sv.curse||null};uid=sv.uid||1000;floor=sv.floor;over=false;
+  function loadRun(sv){P={...newShell(),cls:sv.cls,lvl:sv.lvl,xp:sv.xp,gold:sv.gold,eq:sv.eq,inv:sv.inv,tal:sv.tal||{},bk:sv.bk||0,buf:sv.buf||{},gifts:sv.gifts||[],curse:sv.curse||null,rs:sv.rs||{t:0,k:0,lg:0,cu:0}};uid=sv.uid||1000;floor=sv.floor;over=false;
     if(sv.fl){restore(sv);recalc();P.hp=Math.max(1,Math.min(P.mhp,sv.hp==null?P.mhp:sv.hp));P.mp=Math.min(P.mmp,sv.mp==null?P.mmp:sv.mp);closePanel();explore();updAction();say(ru('Этаж ')+floor+' · '+world().n)}
     else{recalc();P.hp=P.mhp;P.mp=P.mmp;begin()}}
   function begin(){genFloor();closePanel();updAction();tip('atk',ru('Держи «Атаку» — она сама целится'));tip('mana',ru('◆ на кнопке навыка — цена в мане'));tip('dash',ru('Во время рывка тебя не ранят'))}
