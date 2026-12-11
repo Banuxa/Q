@@ -52,6 +52,15 @@ for(const c of ['war','mage','hunt','necro']){await run('cls',c);await run('god'
  await run('setFloor',3);const ks=await run('streak');await run('setFloor',5);const cf=await run('bossCam');for(let i=0;i<30;i++)await run('step',1);const mn=await run('musTick');
  await run('openOpts');await p.click('.rpg-ov .btn:has-text("Выкл")');await run('close');
  console.log(mode,'серия',ks,'камера на босса',cf,'нот музыки',mn);if(ks<3||!cf)errs.push(mode+': серия убийств или камера на босса не работают')}
+// волна 7: события на этажах — арена из трёх волн, засада у сундука, пленник, игорный стол, раненый торговец
+{await run('setFloor',3);await run('ev','arena');await run('toEv');await run('step',3);let e=await run('evSt');const st1=e.st;
+ for(let i=0;i<8&&e.st<2;i++){await run('kill');await run('step',3);e=await run('evSt')}
+ await run('setFloor',3);await run('ev','bait');await run('toEv');await run('step',1);const n0=(await d()).ents;await p.keyboard.press('KeyE');await run('step',1);const n1=(await d()).ents;
+ await run('setFloor',3);await run('ev','pris');await run('toEv');await run('step',1);await p.keyboard.press('KeyE');await p.waitForTimeout(60);await p.click('.rpg-ov .btn:has-text("Взять в отряд")');const al=await run('allies');
+ await run('setFloor',3);await run('ev','gamble');await run('gold',5000);await run('toEv');await run('step',1);await p.keyboard.press('KeyE');await p.waitForTimeout(60);for(let i=0;i<3;i++){const b=p.locator('.rpg-ov .btn:has-text("Сыграть")');if(await b.count()&&await b.isEnabled())await b.click();await p.waitForTimeout(30)}const g=await run('evSt');
+ await run('setFloor',3);await run('ev','wmer');await run('pot');await run('toEv');await run('step',1);await p.keyboard.press('KeyE');await p.waitForTimeout(60);await p.click('.rpg-ov .btn:has-text("Отдать зелье")');const w=await run('evSt');
+ console.log(mode,'события: арена',st1,'->',JSON.stringify(e),'| засада',n0,'->',n1,'| союзник',al,'| стол',g.n,'| торговец',w.st);
+ if(st1!==1||e.st!==2||e.n!==3)errs.push(mode+': арена не прошла');if(n1<n0+4)errs.push(mode+': засада не случилась');if(al<1||g.n!==3||w.st!==1)errs.push(mode+': пленник, стол или торговец не работают')}
 await run('cls','hunt');await run('god',1);
 console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
 // тайная комната и святилище
