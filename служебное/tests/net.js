@@ -153,6 +153,21 @@ await A.tap('#back');await A.tap('.ph-app:has-text("Бомбер")');await A.tap
  const a2=await A.evaluate(()=>cur.dbg()),b2=await B.evaluate(()=>cur.dbg());
  console.log('Bomber after blast: host map',a2.map===a0.map?'same':'changed','| maps synced:',a2.map===b2.map,'| players alive A/B:',a2.P.map(q=>q[2]).join(),b2.P.map(q=>q[2]).join());
  if(a0.map!==b0.map||a1.BM!==1||b1.BM!==1||a2.map!==b2.map)errs.push('bomber: сетевая игра не работает')}
+/* Bezdna: network race — same dungeon for everyone, only floor and death are sent */
+await A.tap('#back');await A.tap('.ph-app:has-text("Бездна")');await wait(300);await A.tap('.btn:has-text("Гонка по сети")');await wait(1000);
+console.log('Bezdna on B:',await gname(B),'| lobby A/B:',await A.isVisible('.rp-class'),await B.isVisible('.rp-class'));
+if(process.env.SHOT3)await B.screenshot({path:process.env.SHOT3});await B.tap('.rp-class:has-text("Охотник")');await wait(200);await A.tap('.rp-class:has-text("Воин")');await wait(800);
+{const ra=await A.evaluate(()=>cur.dbgDo.race()),rb=await B.evaluate(()=>cur.dbgDo.race()),cb=await B.evaluate(()=>cur.dbg().cls);
+ console.log('race started A/B:',ra.ch,rb.ch,'| same seed:',ra.seed===rb.seed,'| same map:',ra.sig===rb.sig,'| B class',cb,'| standings on B',JSON.stringify(rb.st));
+ if(ra.ch!=='race'||rb.ch!=='race'||ra.seed!==rb.seed||ra.sig!==rb.sig||cb!=='hunt')errs.push('гонка: подземелье у игроков разное или гонка не началась');
+ await A.evaluate(()=>cur.dbgDo.setFloor(4));await wait(600);const rb2=await B.evaluate(()=>cur.dbgDo.race()),sb=await B.evaluate(()=>cur.dbgDo.setFloor(4)||cur.dbgDo.race().sig),sa=await A.evaluate(()=>cur.dbgDo.race().sig);
+ console.log('B sees A on floor',rb2.st[0]&&rb2.st[0].fl,'| floor 4 same map:',sa===sb);if(!(rb2.st[0]&&rb2.st[0].fl===4)||sa!==sb)errs.push('гонка: этаж соперника не дошёл или этажи разные');
+ await B.evaluate(()=>cur.dbgDo.die());await wait(600);const ra3=await A.evaluate(()=>cur.dbgDo.race());console.log('A sees B dead:',JSON.stringify(ra3.st[1]),'| race save kept off:',!ra3.save);
+ if(process.env.SHOT2)await A.screenshot({path:process.env.SHOT2});if(!(ra3.st[1]&&ra3.st[1].dead===1&&ra3.st[1].fl===4))errs.push('гонка: смерть соперника не дошла');
+ await A.evaluate(()=>cur.dbgDo.setFloor(10));await wait(800);const ta=await A.textContent('#ovt'),tb=await B.textContent('#ovt'),tx=await B.textContent('#ovs').catch(()=>'');
+ console.log('race over: A',ta,'| B',tb,'|',tx);if(!/Победа/.test(ta)||!/Аня/.test(tb))errs.push('гонка: итог не показан у обоих');
+ if(process.env.SHOT)await B.screenshot({path:process.env.SHOT})}
+await A.tap('#ovm');await wait(300);
 /* leave */
 await B.tap('#back');await wait(400);console.log('A toast after B left:',await A.textContent('#toast'));
 console.log('errors:',errs.join('\n')||'none');await b.close();process.exitCode=errs.length?1:0})();
