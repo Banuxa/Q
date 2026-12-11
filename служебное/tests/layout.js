@@ -36,9 +36,16 @@ for(const [label,vp] of [['телефон 720×290',{width:720,height:290}],['т
  await p.click('#more');await p.click('#ovl');const on=await p.evaluate(()=>document.documentElement.classList.contains('full'));if(!off||!on)errs.push(label+': переключатель «Игра во весь экран» не работает');
  await p.evaluate(()=>toMenu());if(await p.evaluate(()=>document.documentElement.classList.contains('full')))errs.push(label+': после выхода в меню остался полноэкранный вид');await ctx.close()}
 // «Морской бой» в ландшафте телефона: во время боя поле противника на всю высоту (клетки ≥ 23 px на 720×290), миниатюра своего флота рядом и всё в окне
-for(const vp of [{width:720,height:290},{width:640,height:290},{width:863,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360},{width:863,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('морской бой '+vp.width+'×'+vp.height+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
- await p.evaluate(()=>openGame(games.find(g=>g.id==='sea')));await p.waitForTimeout(400);await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('В бой!')).click());await p.waitForTimeout(300);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='sea')));await p.waitForTimeout(400);
+ // расстановка вручную: своё поле на всю высоту (клетки ≥ 21 px на 290 px высоты, ≥ 24 px на 360), всё в окне
+ await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('Расставить вручную')).click());await p.waitForTimeout(300);
+ const pl=await p.evaluate(()=>{const c=document.querySelector('.sea:not(.enemy) button').getBoundingClientRect().width,b=Math.max(...[...document.querySelectorAll('#stage *')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().bottom));return{c,out:b-innerHeight,right:document.documentElement.scrollWidth-innerWidth}});
+ if(pl.c<(vp.height<300?21:24))errs.push('морской бой '+vp.width+'×'+vp.height+': при расстановке клетки '+pl.c.toFixed(1)+' px');if(pl.out>0||pl.right>1)errs.push('морской бой '+vp.width+'×'+vp.height+': при расстановке не помещается в окно');
+ console.log('морской бой '+vp.width+'×'+vp.height+': расстановка, клетки',pl.c.toFixed(1),'px');
+ await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('↻ Случайно')).click());await p.waitForTimeout(200);
+ await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('В бой!')).click());await p.waitForTimeout(300);
  const r=await p.evaluate(()=>{const e=document.querySelector('.sea.enemy').getBoundingClientRect(),m=document.querySelector('.sea:not(.enemy)').getBoundingClientRect(),c=document.querySelector('.sea.enemy button').getBoundingClientRect().width;
    return{c,out:Math.max(e.bottom,m.bottom)-innerHeight,ovl:m.left<e.right&&m.top<e.bottom,right:document.documentElement.scrollWidth-innerWidth}});
  if(r.c<23)errs.push('морской бой '+vp.width+'×'+vp.height+': клетки поля противника '+r.c.toFixed(1)+' px');if(r.out>0||r.right>1)errs.push('морской бой '+vp.width+'×'+vp.height+': поле не помещается в окно');
