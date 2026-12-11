@@ -47,6 +47,11 @@ for(const c of ['war','mage','hunt','necro']){await run('cls',c);await run('god'
  await p.tap('.rb.skill');await run('step',20);await run('openMap');const mp=await p.locator('.rp-map').count();await run('close');
  await run('openOpts');await p.click('.rpg-ov .btn:has-text("Обычная")');await p.click('.rpg-ov .btn:has-text("Яркие")');await run('close');const back=await p.evaluate(()=>document.querySelector('.rpg').classList.contains('thumb'));
  console.log(mode,'раскладка:',JSON.stringify(th),'карта',mp,'обратно обычная',!back);if((th.full&&(!th.thumb||!th.bag||th.pots!==2))||mp!==1||back)errs.push(mode+': раскладка или карта не работают')}
+// волна 6: музыка, эффекты, серия убийств, наезд камеры на босса
+{await run('openOpts');await p.click('.rpg-ov .btn:has-text("Тихо")');await p.click('.rpg-ov .btn:has-text("Лёгкие")');await p.click('.rpg-ov .btn:has-text("Полные")');await run('close');
+ await run('setFloor',3);const ks=await run('streak');await run('setFloor',5);const cf=await run('bossCam');for(let i=0;i<30;i++)await run('step',1);const mn=await run('musTick');
+ await run('openOpts');await p.click('.rpg-ov .btn:has-text("Выкл")');await run('close');
+ console.log(mode,'серия',ks,'камера на босса',cf,'нот музыки',mn);if(ks<3||!cf)errs.push(mode+': серия убийств или камера на босса не работают')}
 await run('cls','hunt');await run('god',1);
 console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
 // тайная комната и святилище
