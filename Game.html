@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.14.3';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.15.0';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1028,6 +1028,9 @@ const UK={
 "урон в сек":"шкода за сек",
 "здоровье":"здоров’я",
 "Если надеть: ":"Якщо вдягнути: ",
+"Здоровье":"Здоров’я",
+"Хозяин мира «":"Володар світу «",
+"Вторая фаза: атакует чаще":"Друга фаза: атакує частіше",
 "Сейчас надето: ":"Зараз вдягнено: ",
 "Выпить":"Випити",
 "Снять":"Зняти",
@@ -1640,13 +1643,23 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .rp-head b{font-family:var(--display);font-size:20px;color:var(--amber);font-weight:400}
 .rp-head span{color:var(--amber);font-family:var(--mono)}
 .rp-head .btn{margin-left:auto;min-height:44px}
-.rp-body{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:10px}
+.rp-body{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,max-content);gap:10px}
 .rp-eq{display:grid;gap:6px;align-content:start}
 .rp-slot{display:grid;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--fg);cursor:pointer;min-height:44px}
 .rp-slot small{color:var(--dim);font-size:11px}
 .rp-slot span{font-size:13px}
-.rp-inv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-content:start}
-.rp-cell{aspect-ratio:1;min-height:38px;background:#151838;border:1px solid var(--line);border-radius:8px;font-size:17px;cursor:pointer;padding:0;font-family:"DejaVu Sans",sans-serif}
+.rp-inv{display:grid;grid-template-columns:repeat(6,minmax(0,56px));gap:6px;align-content:start}
+.rp-cell.leg{box-shadow:inset 0 0 0 1px #ff9b5e,0 0 8px rgba(255,155,94,.45)}
+/* карточка выбранной вещи прилипает к низу панели: кнопки «Надеть / Продать» всегда на экране */
+.rp-info.sheet{position:sticky;bottom:-12px;z-index:2;margin:0 -14px -12px;padding:10px 14px 12px;background:#15183c;border:0;border-top:2px solid var(--amber);border-radius:14px 14px 0 0;box-shadow:0 -10px 24px rgba(0,0,0,.65);max-height:60%;overflow:auto;flex:0 0 auto}
+.rp-dps{font-size:15px!important;font-weight:600}
+.rp-info.sheet>b:first-child{order:-2}.rp-info.sheet>.rp-act{order:-1}
+@media (max-height:520px) and (min-width:560px){
+ .rpg-ov:has(.rp-info.sheet){display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,44%);grid-auto-rows:min-content;column-gap:12px}
+ .rpg-ov:has(.rp-info.sheet)>:not(.rp-info){grid-column:1}
+ .rp-info.sheet{grid-column:2;grid-row:1/span 9;top:0;bottom:auto;margin:0;max-height:calc(100vh - 84px);border:1px solid var(--amber);border-radius:12px;align-self:start}
+}
+.rp-cell{aspect-ratio:1;min-height:38px;background:#151838;border:2px solid var(--line);border-radius:8px;font-size:17px;cursor:pointer;padding:0;font-family:"DejaVu Sans",sans-serif}
 .rp-cell:disabled{cursor:default;opacity:.45}
 .rp-slot.sel,.rp-cell.sel{outline:2px solid var(--amber);outline-offset:1px}
 .rp-info{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px}
@@ -1668,10 +1681,10 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .rp-offer small{color:var(--dim);font-size:12px}
 .rpg.phone .rpg-ov{padding:8px 10px;gap:8px}
 .rpg.phone .rpg-m{position:static}
-@media (orientation:landscape){.rpg.phone .rp-body{grid-template-columns:minmax(120px,1fr) 2fr}}
+@media (orientation:landscape){.rpg.phone .rp-body{grid-template-columns:minmax(120px,1fr) minmax(0,max-content)}}
 .rpg.phone .rp-classes{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .rpg.phone .rp-class{padding:9px 10px;font-size:12px;gap:4px}.rpg.phone .rp-class b{font-size:18px}
-@media (max-width:640px){.rp-body{grid-template-columns:1fr}}
+@media (max-width:640px){.rp-body{grid-template-columns:1fr}.rp-inv{order:-1}.rp-eq{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :root{--tbh:60px}
 #wall{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;display:none;pointer-events:none}
 [data-mode=monitor] #wall{display:block}
@@ -1920,7 +1933,9 @@ html.full #stage.fland>.tpad:has(.tps.r:empty)>.tps.l{max-width:none}
 html.full #stage>.rpg{position:absolute;inset:0;display:block;width:auto;max-width:none}
 html.full .rpg .rpg-m{position:absolute;inset:0;width:auto!important;min-width:0;margin:0}
 html.full .rpg canvas{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
-html.full .rpg-ov{border-radius:0;padding-top:62px}
+html.full .rpg .rpg-ov{border-radius:0;padding-top:62px}
+/* в ландшафте высоты мало: шапку панели сдвигаем вправо от кнопок «←» и «⋯», а не вниз */
+@media (max-height:520px){html.full .rpg .rpg-ov{padding-top:8px}html.full .rpg .rpg-ov>.rp-head:first-child{padding-left:190px}}
 html.full .rpg .rpg-l,html.full .rpg .rpg-r{position:absolute!important;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:3;min-width:0;max-width:none;gap:4px;order:0}
 html.full .rpg .rpg-l{left:max(12px,env(safe-area-inset-left,0px))}
 html.full .rpg .rpg-r{right:max(12px,env(safe-area-inset-right,0px))}
@@ -5375,7 +5390,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     {n:ru('Грибные пещеры'),fl:['#1e2a21','#1b261e'],fd:'#2b4030',wl:'#3b4a30',wt:'#566a3f',wd:'#2a3622',pool:['slime','spider','spider','bat','archer','bomber','shaman']},
     {n:'Горнило',fl:['#2b1a17','#271714'],fd:'#4a2216',wl:'#5a2a20',wt:'#7d3d27',wd:'#3a1a14',pool:['imp','imp','golem','bomber','skel','knight']},
     {n:ru('Сердце бездны'),fl:['#15162f','#12132a'],fd:'#2a2d66',wl:'#262a5c',wt:'#3c428f',wd:'#1a1c40',pool:['warlock','ghost','knight','shaman','golem','spider']}];
-  const MINF={archer:2,ghost:3};
+  const MINF={archer:2,ghost:3,golem:13,knight:13};
   const SHR={might:[ru('Святилище силы'),ru('+30% урона до конца этажа'),'#ff6f61'],speed:[ru('Святилище ветра'),ru('+25% к скорости бега и атаки до конца этажа'),'#9fe8ff'],
     fort:[ru('Святилище камня'),ru('+40 брони до конца этажа'),'#c9b98a'],fount:[ru('Фонтан жизни'),ru('здоровье и мана восстановлены'),'#6fa8ff'],
     blood:[ru('Алтарь крови'),ru('забирает четверть здоровья и даёт редкую вещь'),'#e8455f'],gold:[ru('Святилище удачи'),ru('+50% золота и чаще редкие вещи до конца этажа'),'#ffd166']};
@@ -5484,7 +5499,9 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     imp:{n:ru('Бес'),r:8,hp:20,dmg:8,sp:80,xp:15,col:'#ff7a3c',cd:2,ranged:{sp:200,col:'#ff7a3c',r:5,fire:1}},knight:{n:ru('Рыцарь бездны'),r:12,hp:70,dmg:14,sp:55,xp:34,col:'#7f83d8',cd:1.3,charger:1},
     mimic:{n:ru('Мимик'),r:11,hp:60,dmg:12,sp:90,xp:30,col:'#b07a2a',cd:1,mimic:1}};
   const EFL=['ranged','erratic','split','phase','slow','bomber','healer','charger','mimic'];
-  function mkEnemy(t,X,Y){const b=ET[t],k=1+.33*(floor-1),d=1+.22*(floor-1);
+  // здоровье врагов: Горнило и Сердце бездны мягче на входе (там враги сами по себе толще), каждый новый круг ×1,35 к здоровью и урону
+  const WHP=[1,1,.75,.8],circK=()=>Math.pow(1.35,circle()-1);
+  function mkEnemy(t,X,Y){const b=ET[t],ck=circK(),k=(1+.33*(floor-1))*WHP[Math.floor((floor-1)/5)%4]*ck,d=(1+.22*(floor-1))*ck;
     const e={t,x:X,y:Y,r:b.r,hp:Math.round(b.hp*k),mhp:Math.round(b.hp*k),dmg:b.dmg*d,sp:b.sp,xp:Math.round(b.xp*(1+.2*floor)),col:b.col,cd:Math.random(),cdMax:b.cd,name:b.n,kx:0,ky:0,frz:0,aggro:false,wob:Math.random()*6};
     for(const f of EFL)if(b[f])e[f]=b[f];return e}
   const EMOD={fast:ru('быстрый'),vamp:ru('вампир'),armor:'броня',frost:ru('ледяной'),bomb:ru('взрывной'),summ:ru('призыватель')};
@@ -5494,8 +5511,10 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     {n:ru('Матка слизи'),col:'#5fcf79',ab:['volley','summon'],ab2:['slam'],minion:'slime'},{n:ru('Паучья королева'),col:'#b0805a',ab:['charge','summon'],ab2:['volley'],minion:'spider'},
     {n:ru('Пламенный голем'),col:'#ff9b5e',ab:['charge','ring'],ab2:['spiral'],minion:'imp'},{n:ru('Владыка бесов'),col:'#ff5b3a',ab:['spiral','summon'],ab2:['teleport'],minion:'imp'},
     {n:ru('Королева теней'),col:'#a99bff',ab:['volley','ring','summon'],ab2:['teleport'],minion:'warlock'},{n:ru('Око бездны'),col:'#6fa8ff',ab:['spiral','slam','ring'],ab2:['summon'],minion:'ghost'}];
-  function mkBoss(X,Y){const k=Math.floor(floor/5),B=BOSSES[(Math.floor((floor-1)/5)%4)*2+((circle()-1)%2)],s=1+.7*(k-1)+.15*floor;
-    return{t:'boss',boss:true,x:X,y:Y,r:24,hp:Math.round(520*s),mhp:Math.round(520*s),dmg:14*(1+.25*(floor-1)),sp:58,xp:Math.round(400*s),col:B.col,cd:1,cdMax:1.3,name:B.n,ab:B.ab.slice(),ab2:B.ab2,minion:B.minion,abT:3,ph:1,kx:0,ky:0,frz:0,aggro:false,wob:0,dash:0}}
+  // босс: бой на 15–20 с — здоровье не меньше, чем у 18 средних врагов этого этажа; каждый круг ×1,35
+  function mkBoss(X,Y){const k=Math.floor(floor/5),B=BOSSES[(Math.floor((floor-1)/5)%4)*2+((circle()-1)%2)],ck=circK(),s=(1+.5*(k-1)+.15*floor)*ck;
+    const W=world(),avg=W.pool.reduce((q,t)=>q+ET[t].hp,0)/W.pool.length*(1+.33*(floor-1))*WHP[Math.floor((floor-1)/5)%4]*ck,bh=Math.round(Math.max(520*s,18*avg));
+    return{t:'boss',boss:true,x:X,y:Y,r:24,hp:bh,mhp:bh,dmg:14*(1+.25*(floor-1))*ck,sp:58,xp:Math.round(400*s),col:B.col,cd:1,cdMax:1.3,name:B.n,ab:B.ab.slice(),ab2:B.ab2,minion:B.minion,abT:3,ph:1,kx:0,ky:0,frz:0,aggro:false,wob:0,dash:0}}
   function summon(e,type,n){let have=0;for(const o of ents)if(o.minion&&!o.boss&&!o.dead)have++;n=Math.min(n,8-have);if(n<=0)return;
     for(let i=0;i<n;i++){const mm=mkEnemy(type,e.x+(Math.random()-.5)*60,e.y+(Math.random()-.5)*60);mm.aggro=true;mm.minion=1;if(!blocked(mm.x,mm.y,mm.r)){ents.push(mm);fx.push({x:mm.x,y:mm.y,t:.3,k:'ring',r:16,col:'#a99bff'})}}
     if(e.boss)say(e.name+ru(' призывает слуг'))}
@@ -5511,14 +5530,15 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const cr=Math.random()*100<s.crit;if(cr)v*=1+s.critD/100;return{v:Math.max(1,Math.round(v)),cr}}
   const goldK=()=>(1+mu('gold')*.1)*(P&&P.buf&&P.buf.gold?1.5:1);
   function hitEnemy(e,d,kb,ang,ally){if(e.dead)return;let v=d.v;if(e.mods&&e.mods.armor)v=Math.max(1,Math.round(v*.6));if(e.dormant){e.dormant=false;say(ru('Это мимик!'))}
-    const real=Math.min(v,Math.max(0,e.hp));e.hp-=v;e.aggro=true;combat=4;float(e.x,e.y-e.r-4,(d.cr?'✶':'')+v,d.cr?'#ffd166':ally?'#9fe8d0':'#fff');
+    const real=Math.min(v,Math.max(0,e.hp));e.hp-=v;e.aggro=true;combat=4;float(e.x,e.y-e.r-4,(d.cr?'✶':'')+v,d.cr?'#ffd166':ally?'#9fe8d0':'#fff');if(!d.chain){sfx(d.cr?'crit':MAT[e.t]||'hit',ally?.5:1);if(d.cr&&!ally)hitStop(45)}
     if(kb&&!e.boss){e.kx+=Math.cos(ang)*kb;e.ky+=Math.sin(ang)*kb}
     if(!ally){const s=P.st;if(s.leech)heal(real*s.leech/100);if(s.leg.frost||s.chill)e.slowT=2;if(s.leg.chain&&!d.chain&&Math.random()<.15)chain(e,d)}
     e.hf=performance.now()/1000;if(d.cr)shake=Math.max(shake,.12);fx.push({x:e.x,y:e.y,t:.15,k:'hit'});if(e.hp<=0)killEnemy(e)}
   function chain(e0,d){let from=e0;const done=new Set([e0]);for(let k=0;k<3;k++){let best=null,bd=130;for(const e of ents){if(e.dead||done.has(e))continue;const q=Math.hypot(e.x-from.x,e.y-from.y);if(q<bd){bd=q;best=e}}
     if(!best)break;fx.push({k:'bolt',x:from.x,y:from.y,x2:best.x,y2:best.y,t:.2});done.add(best);hitEnemy(best,{v:Math.max(1,Math.round(d.v*.5)),cr:false,chain:1},0,0);from=best}}
-  function blast(X,Y,r,dmg,col){fx.push({x:X,y:Y,t:.35,k:'ring',r,col:col||'#ffb547'});for(const o of ents)if(!o.dead&&!o.dormant&&Math.hypot(o.x-X,o.y-Y)<r+o.r)hitEnemy(o,{v:Math.max(1,Math.round(dmg)),cr:false,chain:1},80,Math.atan2(o.y-Y,o.x-X),true)}
-  function killEnemy(e){if(e.dead)return;e.dead=true;const mn=e.minion&&!e.boss;if(!e.noXp)gainXp(mn?Math.round(e.xp*.2):e.xp);beep(e.boss?120:260,e.boss?.6:.08,'sawtooth',.05);
+  function blast(X,Y,r,dmg,col){sfx('blast',.6);fx.push({x:X,y:Y,t:.35,k:'ring',r,col:col||'#ffb547'});for(const o of ents)if(!o.dead&&!o.dormant&&Math.hypot(o.x-X,o.y-Y)<r+o.r)hitEnemy(o,{v:Math.max(1,Math.round(dmg)),cr:false,chain:1},80,Math.atan2(o.y-Y,o.x-X),true)}
+  function killEnemy(e){if(e.dead)return;e.dead=true;const mn=e.minion&&!e.boss;if(!e.noXp)gainXp(mn?Math.round(e.xp*.2):e.xp);
+    if(e.boss){sfx('roar');hitStop(500);[523,659,784,1047].forEach((f,i)=>a.after(450+i*140,()=>beep(f,.28,'triangle',.06)))}else{sfx('kill',mn?.5:1);shake=Math.max(shake,.06);if(e.elite||e.mimic)hitStop(70)}
     stain(e);for(let i=0;i<(e.boss?40:14);i++)fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*240,vy:(Math.random()-.5)*240,t:.3+Math.random()*.4,s:1.5+Math.random()*3.5,k:'p',col:i%4?e.col:'#ffffff'});if(e.boss)shake=Math.max(shake,.5);
     const s=P.st;
     if(e.split&&e.r>8&&!e.noXp){for(let i=0;i<2;i++){const q=mkEnemy('slime',e.x+(i?6:-6),e.y);q.r=7;q.hp=q.mhp=Math.round(e.mhp*.35);q.xp=Math.round(e.xp*.3);q.split=0;q.aggro=true;q.minion=e.minion;ents.push(q)}}
@@ -5533,24 +5553,45 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const ic=e.boss?3:e.elite||e.mimic?1:Math.random()<.14?1:0;
     for(let i=0;i<ic;i++)drops.push({...at((Math.random()-.5)*30,(Math.random()-.5)*30),item:genItem(floor+(e.boss?2:0),null,e.boss?(i===0&&Math.random()<.4?3:2):e.elite||e.mimic?1:0)});
     if(e.boss){boss=null;stairsOn=true;P.bk=(P.bk||0)+1;say(ru('Босс повержен! Лестница вниз открыта'));if(floor%5===0){say(ru('Мир пройден! Лестница ведёт в новый мир: ')+WORLDS[(Math.floor(floor/5))%4].n);msgT=6}a.best(floor);for(const o of ents)if(o.minion&&!o.dead){o.noXp=1;o.dead=true}save()}}
-  function hurt(dmg,src){if(over||P.iframe>0||P.dashT>0||P.god)return;const s=P.st;let v=dmg*100/(100+s.arm);if(P.cry>0)v*=.7;v=Math.max(1,Math.round(v));combat=4;
+  function hurt(dmg,src){if(over||P.iframe>0||P.dashT>0||P.god)return;const s=P.st;let v=dmg*armK()/(armK()+s.arm);if(P.cry>0)v*=.7;v=Math.max(1,Math.round(v));combat=4;
     if(P.shield>0){const ab=Math.min(P.shield,v);P.shield-=ab;v-=ab;if(v<=0){P.iframe=.15;float(P.x,P.y-16,'щит','#7fe0c8');return}}
-    P.hp-=v;P.iframe=.25;hurtFlash=.25;float(P.x,P.y-16,'-'+v,'#ff6f91');beep(150,.08,'square',.04);
+    P.hp-=v;P.iframe=.25;hurtFlash=.25;float(P.x,P.y-16,'-'+v,'#ff6f91');sfx('hurt');if(src&&src.boss||v>P.mhp*.12)hitStop(60);
     if(src&&!src.dead&&(s.thorns||s.leg.thorns))hitEnemy(src,{v:Math.max(1,Math.round(v*(s.thorns+(s.leg.thorns?25:0))/100)),cr:false,chain:1},0,0,true);
     if(s.second&&!P.swUsed&&P.hp>0&&P.hp<P.mhp*.25){P.swUsed=1;heal(P.mhp*.4);say(ru('Второе дыхание!'));fx.push({x:P.x,y:P.y,t:.4,k:'ring',r:40,col:'#86e39c'})}
     if(P.hp<=0&&s.leg.phoenix&&!P.phUsed){P.phUsed=1;P.hp=P.mhp*.5;P.iframe=1.5;say(ru('Феникс возрождает тебя!'));fx.push({x:P.x,y:P.y,t:.5,k:'ring',r:70,col:'#ff9b5e'})}
     if(P.hp<=0)die()}
+  // броня: чем глубже, тем больше её нужно для той же защиты (иначе глубже играть легче)
+  const armK=()=>60+10*floor;
   function die(){over=true;P.hp=0;store.set('rpg.save',null);a.best(floor);const sh=floor*2+(P.bk||0)*6+Math.floor(P.lvl/2);meta.sh+=sh;meta.runs=(meta.runs||0)+1;saveMeta();beep(90,.8,'sawtooth',.08);
     a.over(ru('Ты пал'),ru('Этаж ')+floor+ru(' · уровень ')+P.lvl+' · '+CLS[P.cls].name+ru(' · осколков бездны: +')+sh+ru(' (всего ')+meta.sh+')')}
   function invAdd(it){if(it.n){const s=P.inv.find(o=>o.slot===it.slot&&o.n);if(s){s.n+=it.n;return true}}if(P.inv.length>=24)return false;P.inv.push(it);return true}
   function usePotion(pt){const s=P.inv.find(o=>o.slot===pt&&o.n);if(!s){say(pt==='potion'?ru('Нет зелий здоровья'):ru('Нет зелий маны'));return}
     if(pt==='potion'){if(P.hp>=P.mhp)return;heal(P.mhp*(.5+P.st.pot/100));float(P.x,P.y-20,ru('+здоровье'),'#86e39c')}else{if(P.mp>=P.mmp)return;P.mp=Math.min(P.mmp,P.mp+P.mmp*.6);float(P.x,P.y-20,'+мана','#6fa8ff')}
     s.n--;if(!s.n)P.inv.splice(P.inv.indexOf(s),1);beep(520,.12,'sine',.06);updBtns()}
+  /* ---------- звук ударов: слои шума и тона с изменением частоты; не больше 12 слоёв сразу, один и тот же звук — не чаще раза в 40 мс ---------- */
+  let nzB=null,voices=0;const sfxLast={};
+  const SFX={swing:[['n',1500,600,.07,.03,'bandpass']],hit:[['n',1800,1100,.06,.05,'bandpass'],['sine',220,120,.07,.04]],
+    bone:[['n',2600,2400,.04,.05,'highpass'],['square',900,520,.035,.018]],soft:[['sine',320,90,.1,.06],['n',600,250,.08,.04,'lowpass']],
+    ghost:[['triangle',1400,1900,.12,.03],['n',4000,3800,.06,.015,'highpass']],crit:[['n',3000,1400,.09,.06,'bandpass'],['triangle',760,330,.13,.05]],
+    kill:[['n',900,180,.2,.07,'lowpass'],['sine',170,55,.22,.06]],hurt:[['square',190,80,.13,.035],['n',700,250,.1,.05,'lowpass']],
+    blast:[['n',500,70,.45,.1,'lowpass'],['sine',95,35,.45,.08]],roar:[['sawtooth',120,48,1,.06],['n',320,110,.9,.08,'lowpass']],aim:[['sine',500,900,.25,.016]]};
+  const MAT={skel:'bone',golem:'bone',knight:'bone',mimic:'bone',boss:'bone',slime:'soft',spider:'soft',bat:'soft',ghost:'ghost'};
+  function sfx(k,vol){if(!sound||voices>=12)return;const n=performance.now();if(n-(sfxLast[k]||0)<40)return;sfxLast[k]=n;
+    try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+      if(!nzB){nzB=AC.createBuffer(1,AC.sampleRate/2|0,AC.sampleRate);const d=nzB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+      for(const [ty,f0,f1,d,v,ft] of SFX[k]){const g=AC.createGain();let src;
+        if(ty==='n'){src=AC.createBufferSource();src.buffer=nzB;const fl=AC.createBiquadFilter();fl.type=ft;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+d);src.connect(fl);fl.connect(g)}
+        else{src=AC.createOscillator();src.type=ty;src.frequency.setValueAtTime(f0,t);src.frequency.exponentialRampToValueAtTime(f1,t+d);src.connect(g)}
+        g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*(vol||1),t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(AC.destination);
+        voices++;src.onended=()=>{voices--;try{g.disconnect()}catch(e){}};src.start(t);src.stop(t+d+.03)}}catch(e){}}
+  // «отдача»: на миг замедляем игру (крит, убийство элиты, сильный удар по герою, босс); не чаще раза в 250 мс, под автотестом выключено
+  let hs=0,hsLast=0,bossBan=null,bossG=1;
+  function hitStop(ms){if(navigator.webdriver)return;const n=performance.now();if(n-hsLast<250)return;hsLast=n;hs=Math.max(hs,ms/1000)}
   /* ---------- combat ---------- */
   function joyVec(){let jx=joy.x,jy=joy.y;if(a.down.has('KeyA')||a.down.has('ArrowLeft'))jx-=1;if(a.down.has('KeyD')||a.down.has('ArrowRight'))jx+=1;if(a.down.has('KeyW')||a.down.has('ArrowUp'))jy-=1;if(a.down.has('KeyS')||a.down.has('ArrowDown'))jy+=1;return[jx,jy]}
   function shoot(an,spec,dmg,extra){proj.push(Object.assign({x:P.x+Math.cos(an)*10,y:P.y+Math.sin(an)*10,vx:Math.cos(an)*spec.sp,vy:Math.sin(an)*spec.sp,r:spec.r,col:spec.col,arrow:spec.arrow,mine:true,dmg,life:1.2,pierce:P.cls==='hunt'?P.st.pierce:0,hit:[]},extra||{}))}
   function attack(){const C=CLS[P.cls],tg=nearest(C.melee?C.range+30:C.range);if(tg)P.face=Math.atan2(tg.y-P.y,tg.x-P.x);
-    if(C.melee){fx.push({x:P.x,y:P.y,a:P.face,t:.18,k:'slash'});beep(240,.05,'triangle',.04);
+    if(C.melee){fx.push({x:P.x,y:P.y,a:P.face,t:.18,k:'slash'});sfx('swing');
       for(const e of ents){if(e.dead)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d>C.range+e.r)continue;let da=Math.abs(((Math.atan2(e.y-P.y,e.x-P.x)-P.face)+Math.PI*3)%(Math.PI*2)-Math.PI);if(da<1||d<e.r+12)hitEnemy(e,rollDmg(),60,P.face)}}
     else{shoot(P.face,C.proj,rollDmg());beep(P.cls==='hunt'?700:520,.04,'triangle',.035)}}
   function spend(i){const C=CLS[P.cls],sk=i?C.sk2:C.sk;if((i?sk2Cd:skCd)>0)return false;if(P.mp<sk[1]){say(ru('Не хватает маны'));beep(140,.08);return false}P.mp-=sk[1];const cd=sk[2]*(1-P.st.cdr/100);if(i)sk2Cd=cd;else skCd=cd;return true}
@@ -5579,14 +5620,14 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
       if(best<0)return;if(bx!==cx||by!==cy){const ax=(bx+.5)*TS-e.x,ay=(by+.5)*TS-e.y,l=Math.hypot(ax,ay)||1;mx=ax/l;my=ay/l}}
     if(e.erratic){mx+=Math.sin(e.wob*5)*.9;my+=Math.cos(e.wob*4)*.9}
     e.hitWall=false;move(e,mx*sp*dt,my*sp*dt);if(e.hitWall){const sd=Math.sin(e.wob)>0?1:-1;move(e,-my*sd*sp*dt,mx*sd*sp*dt)}}
-  function explode(e){e.noXp=1;e.dead=true;fx.push({x:e.x,y:e.y,t:.35,k:'ring',r:60,col:'#ffb547'});shake=.2;beep(90,.3,'sawtooth',.07);
+  function explode(e){e.noXp=1;e.dead=true;fx.push({x:e.x,y:e.y,t:.35,k:'ring',r:60,col:'#ffb547'});shake=.2;sfx('blast');
     if(Math.hypot(P.x-e.x,P.y-e.y)<60+P.r)hurt(e.dmg,null);for(const o of ents)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<60+o.r){o.hp-=e.dmg;if(o.hp<=0)killEnemy(o)}}
   function bossAI(e,dt,an){
-    if(e.ph===1&&e.hp<e.mhp/2){e.ph=2;e.ab=e.ab.concat(e.ab2);e.abT=Math.min(e.abT,1);say(e.name+ru(' в ярости!'));shake=.4;fx.push({x:e.x,y:e.y,t:.5,k:'ring',r:90,col:'#ff5b3a'});beep(80,.5,'sawtooth',.07)}
+    if(e.ph===1&&e.hp<e.mhp/2){e.ph=2;e.ab=e.ab.concat(e.ab2);e.abT=Math.min(e.abT,1);say(e.name+ru(' в ярости!'));shake=.4;fx.push({x:e.x,y:e.y,t:.5,k:'ring',r:90,col:'#ff5b3a'});sfx('roar',1.3);hitStop(150);e.intro=1;bossBan={t:2,n:e.name+ru(' в ярости!'),s:ru('Вторая фаза: атакует чаще'),col:'#ff2f5a'}}
     if(e.spiral>0){e.spiral-=dt;e.spT=(e.spT||0)-dt;if(e.spT<=0){const n=e.ph>1?3:2;e.spT=.1;e.spA=(e.spA||0)+.38;for(let i=0;i<n;i++)enemyShoot(e,e.spA+i*Math.PI*2/n,{sp:150,col:e.col,r:5},.55)}}
     if(e.dash>0){e.dash-=dt;move(e,e.dvx*dt,e.dvy*dt);if(Math.hypot(P.x-e.x,P.y-e.y)<e.r+P.r+4&&e.cd<=0){hurt(e.dmg*1.5,e);e.cd=.8;shake=.3}return true}
     if(e.cast){e.cast.t-=dt;if(e.cast.t<=0){const c=e.cast;e.cast=null;bossDo(e,c)}return true}
-    e.abT-=dt;if(e.abT<=0){const ab=pick(e.ab);e.abT=(3.2+Math.random()*1.5)*(e.ph>1?.7:1);const c={ab,t:ab==='slam'?.9:ab==='charge'?.75:.6,max:0,a:an};c.max=c.t;
+    e.abT-=dt;if(e.abT<=0){const ab=pick(e.ab);e.abT=(3.2+Math.random()*1.5)*(e.ph>1?.6:1);const c={ab,t:ab==='slam'?.9:ab==='charge'?.75:.6,max:0,a:an};c.max=c.t;
       if(ab==='slam'){c.pts=[{x:P.x,y:P.y}];for(let i=0;i<2;i++)c.pts.push({x:P.x+(Math.random()-.5)*150,y:P.y+(Math.random()-.5)*150})}
       e.cast=c;return true}
     return false}
@@ -5596,7 +5637,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     else if(ab==='summon')summon(e,e.minion,3);
     else if(ab==='charge'){e.dash=.7;e.dvx=Math.cos(c.a)*330;e.dvy=Math.sin(c.a)*330;say(e.name+ru(' бросается вперёд!'))}
     else if(ab==='spiral')e.spiral=2.2;
-    else if(ab==='slam'){shake=.25;beep(70,.3,'sawtooth',.07);for(const p of c.pts){fx.push({x:p.x,y:p.y,t:.35,k:'ring',r:44,col:e.col});if(Math.hypot(P.x-p.x,P.y-p.y)<44+P.r)hurt(e.dmg*1.2,e)}}
+    else if(ab==='slam'){shake=.25;sfx('blast',.8);for(const p of c.pts){fx.push({x:p.x,y:p.y,t:.35,k:'ring',r:44,col:e.col});if(Math.hypot(P.x-p.x,P.y-p.y)<44+P.r)hurt(e.dmg*1.2,e)}}
     else if(ab==='teleport'){for(let t=0;t<30;t++){const q=Math.random()*7,r=90+Math.random()*60,X=P.x+Math.cos(q)*r,Y=P.y+Math.sin(q)*r;if(!blocked(X,Y,e.r)){for(let i=0;i<12;i++)fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,t:.4,k:'p',col:e.col});e.x=X;e.y=Y;break}}e.abT=Math.min(e.abT,1.2)}}
   function updAllies(dt){const s=P.st;for(const al of allies){al.life-=dt;al.cd-=dt;al.wob+=dt;
       const dp=Math.hypot(P.x-al.x,P.y-al.y);if(dp>400){const p0=spot(P.x+10,P.y+10,P.x,P.y);al.x=p0.x;al.y=p0.y}
@@ -5643,11 +5684,12 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
       if(e.charger&&(e.chT=(e.chT==null?2:e.chT)-dt)<=0&&!tgA&&d<220&&d>50&&see){e.chT=4+Math.random()*2;e.wind=.6;e.wa=an;continue}
       if(e.healer){e.hT=(e.hT==null?3:e.hT)-dt;if(e.hT<=0){e.hT=3.5;let n=0;for(const o of ents)if(!o.dead&&o!==e&&o.hp<o.mhp&&Math.hypot(o.x-e.x,o.y-e.y)<130){o.hp=Math.min(o.mhp,o.hp+o.mhp*.25);n++;float(o.x,o.y-o.r-4,'+','#86e39c')}if(n)fx.push({x:e.x,y:e.y,t:.4,k:'ring',r:130,col:'#86e39c'})}}
       if(e.mods&&e.mods.summ){e.sT=(e.sT==null?5:e.sT)-dt;if(e.sT<=0){e.sT=9;summon(e,'skel',2)}}
-      if((e.ranged||e.healer)&&see&&!tgA){if(d>150)move(e,Math.cos(an)*sp*dt,Math.sin(an)*sp*dt);else if(d<110)move(e,-Math.cos(an)*sp*dt,-Math.sin(an)*sp*dt);if(e.ranged&&e.cd<=0){e.cd=e.cdMax;enemyShoot(e,an,e.ranged)}continue}
+      if((e.ranged||e.healer)&&see&&!tgA){if(d>150)move(e,Math.cos(an)*sp*dt,Math.sin(an)*sp*dt);else if(d<110)move(e,-Math.cos(an)*sp*dt,-Math.sin(an)*sp*dt);if(e.ranged){if(e.aim>0){e.aim-=dt;if(e.aim<=0)enemyShoot(e,an,e.ranged)}else if(e.cd<=0){e.cd=e.cdMax;e.aim=.28;if(d<300)sfx('aim')}}continue}
       if(e.bomber&&!tgA&&d<42){e.fuse=.8;continue}
       if(d>e.r+(tgA?tgA.r:P.r)+2)chase(e,tx,ty,an,sp,dt,see||tgA);
       else if(e.cd<=0){e.cd=e.cdMax;if(tgA){tgA.hp-=e.dmg*.6;fx.push({x:tgA.x,y:tgA.y,t:.15,k:'hit'})}else{hurt(e.dmg,e);if(e.slow||e.mods&&e.mods.frost)P.slow=1.5;if(e.mods&&e.mods.vamp)e.hp=Math.min(e.mhp,e.hp+e.dmg);fx.push({x:P.x,y:P.y,t:.15,k:'hit'})}}}
     for(const e of ents)if(!e.dead&&!e.dormant)for(const o of ents){if(o===e||o.dead)continue;const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy),mn=e.r+o.r;if(d>0&&d<mn){const pu=(mn-d)/2;if(e.phase){e.x+=dx/d*pu;e.y+=dy/d*pu}else move(e,dx/d*pu,dy/d*pu)}}
+    if(boss&&boss.aggro&&!boss.intro&&!boss.dead){boss.intro=1;bossG=1;bossBan={t:2.6,n:boss.name,s:ru('Хозяин мира «')+world().n+'»',col:'#ff5b3a'};sfx('roar');shake=Math.max(shake,.3)}
     ents=ents.filter(e=>!e.dead);
     for(const p of proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
       if(wall(Math.floor(p.x/TS),Math.floor(p.y/TS))){p.life=0;if(p.fire)hazards.push({x:p.x-p.vx*.03,y:p.y-p.vy*.03,r:16,t:2.5,dmg:p.dmg*.4});continue}
@@ -5690,7 +5732,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     store.set('rpg.save',{v:2,cls:P.cls,lvl:P.lvl,xp:P.xp,gold:P.gold,eq:P.eq,inv:P.inv,tal:P.tal,bk:P.bk,buf:P.buf,hp:Math.ceil(P.hp),mp:Math.floor(P.mp),floor,uid,
       fl:{map:Array.from(map).join(''),seen:Array.from(seen).join(''),hid:Array.from(hid).join(''),px:P.x,py:P.y,stairs,stairsOn,ents:ents.filter(e=>!e.dead).map(plain),chests,drops:drops.filter(d=>!d.taken),traps,shrines,cracks,merchant,smith,shopItems,sw:P.swUsed,ph:P.phUsed}})}
   function restore(sv){const f=sv.fl,u=s=>Uint8Array.from(s,c=>c.charCodeAt(0)-48);MW=58;MH=42;map=u(f.map);seen=u(f.seen);hid=f.hid?u(f.hid):new Uint8Array(MW*MH);
-    stairs=f.stairs;stairsOn=f.stairsOn;ents=f.ents||[];ents.forEach(e=>{e.dash=0;e.wind=0});boss=ents.find(e=>e.boss)||null;if(!boss&&floor%5===0)stairsOn=true;chests=f.chests||[];drops=f.drops||[];traps=f.traps||[];shrines=f.shrines||[];cracks=f.cracks||[];
+    stairs=f.stairs;stairsOn=f.stairsOn;ents=f.ents||[];ents.forEach(e=>{e.dash=0;e.wind=0;e.aim=0});boss=ents.find(e=>e.boss)||null;if(!boss&&floor%5===0)stairsOn=true;chests=f.chests||[];drops=f.drops||[];traps=f.traps||[];shrines=f.shrines||[];cracks=f.cracks||[];
     merchant=f.merchant;smith=f.smith;shopItems=f.shopItems;proj=[];fx=[];texts=[];hazards=[];pend=[];allies=[];P.x=f.px;P.y=f.py;P.swUsed=f.sw;P.phUsed=f.ph;T=0;flow=null;ffX=-1;mmReset();a.score(floor)}
   /* ---------- графика: запечённый этаж, туман войны, свет и тьма, частицы ---------- */
   // Пол и стены рисуются один раз на этаж в canvas bkC (в 2 раза подробнее), туман — canvas «пиксель на клетку» fgC (растягивается с размытием),
@@ -5813,7 +5855,12 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     L.globalCompositeOperation='source-over';L.globalAlpha=1;L.drawImage(fgC,0,0,MW,MH,-cx/LQ,-cy/LQ,MW*TS/LQ,MH*TS/LQ);vignette(lw,lh);L.drawImage(vgC,0,0,lw,lh);
     const lowHp=P.hp/P.mhp<.3&&!over,ra=Math.max(hurtFlash>0?hurtFlash*3:0,lowHp?.35+.25*Math.sin(now*5):0);if(ra>0){L.globalAlpha=Math.min(1,ra);L.drawImage(vrC,0,0,lw,lh);L.globalAlpha=1}
     x.drawImage(lgC,cx,cy,lw*LQ,lh*LQ);
-    for(const p of proj){x.fillStyle=p.col;if(p.arrow){x.save();x.translate(p.x,p.y);x.rotate(Math.atan2(p.vy,p.vx));const k=p.big?1.6:1;x.globalAlpha=.3;x.fillRect(-16*k,-.5*k,10*k,1*k);x.globalAlpha=1;x.fillRect(-7*k,-1*k,12*k,2*k);x.fillStyle='#fff';x.fillRect(4*k,-2*k,3*k,4*k);x.restore()}else{x.globalAlpha=.35;x.beginPath();x.arc(p.x-p.vx*.02,p.y-p.vy*.02,p.r+1,0,7);x.fill();x.globalAlpha=1;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(p.x,p.y,p.r*.45,0,7);x.fill()}}
+    // снаряды: свои — вытянутые по полёту, чужие — круглые с тёмной обводкой, красной каймой и хвостом (их видно на любом полу)
+    for(const p of proj){x.fillStyle=p.col;if(p.arrow){x.save();x.translate(p.x,p.y);x.rotate(Math.atan2(p.vy,p.vx));const k=p.big?1.6:1;x.globalAlpha=.3;x.fillRect(-16*k,-.5*k,10*k,1*k);x.globalAlpha=1;x.fillRect(-7*k,-1*k,12*k,2*k);x.fillStyle='#fff';x.fillRect(4*k,-2*k,3*k,4*k);x.restore()}
+      else if(p.mine){x.save();x.translate(p.x,p.y);x.rotate(Math.atan2(p.vy,p.vx));x.globalAlpha=.35;x.beginPath();x.ellipse(-p.r*1.3,0,p.r*2.2,p.r*.7,0,0,7);x.fill();x.globalAlpha=1;x.beginPath();x.ellipse(0,0,p.r*1.5,p.r*.8,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.ellipse(p.r*.3,0,p.r*.7,p.r*.35,0,0,7);x.fill();x.restore()}
+      else{for(let i=3;i>0;i--){x.globalAlpha=.12*(4-i);x.beginPath();x.arc(p.x-p.vx*.018*i,p.y-p.vy*.018*i,p.r*(1-i*.15),0,7);x.fill()}x.globalAlpha=1;
+        x.fillStyle='#1a0006';x.beginPath();x.arc(p.x,p.y,p.r+1.5,0,7);x.fill();x.strokeStyle='rgba(255,70,70,.9)';x.lineWidth=1.2;x.beginPath();x.arc(p.x,p.y,p.r+2.4,0,7);x.stroke();
+        x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.r*.5,0,7);x.fill()}}
     // цветное свечение поверх тьмы
     x.globalCompositeOperation='lighter';const gl=(c,X,Y,r,al)=>{x.globalAlpha=al;x.drawImage(glow(c),X-r,Y-r,r*2,r*2)};
     for(const l of lv)gl(l.c,l.x,l.y+l.oy*.6,l.r*.55*l.k,l.flame?.32:.26);gl('#ffcf9a',P.x,P.y,110*fk,.07);
@@ -5830,10 +5877,10 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     drawMotes(now,dt,cx,cy);
     x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';for(const t of texts){const k=t.life/t.max,s=k>.85?1+(k-.85)*4:1;x.globalAlpha=Math.min(1,k*2);x.font='bold '+Math.round(11*s)+'px Rubik,Ubuntu,sans-serif';x.strokeStyle='rgba(0,0,0,.85)';x.lineWidth=3;x.strokeText(t.t,t.x,t.y);x.fillStyle=t.col;x.fillText(t.t,t.x,t.y)}x.globalAlpha=1;
     x.restore();
-    hpG=Math.max(P.hp/P.mhp,hpG-dt*.35);drawHud(now)}
+    hpG=Math.max(P.hp/P.mhp,hpG-dt*.35);if(boss)bossG=Math.max(boss.hp/boss.mhp,bossG-dt*.25);if(bossBan&&(bossBan.t-=dt)<=0)bossBan=null;drawHud(now)}
   // предупреждения: куда ударит босс, рывок рыцаря, фитиль подрывника
   function drawTele(e,now){
-    if(e.cast){const c=e.cast,k=1-c.t/c.max;x.globalAlpha=.35+.3*k;
+    if(e.cast){const c=e.cast,k=1-c.t/c.max;x.globalAlpha=c.t<.2?(Math.sin(now*40)>0?.95:.5):.35+.3*k;
       if(c.ab==='ring'||c.ab==='spiral'){x.strokeStyle=e.col;x.lineWidth=3;x.beginPath();x.arc(e.x,e.y,e.r+8+k*30,0,7);x.stroke()}
       else if(c.ab==='volley'){x.strokeStyle='#ff6f61';x.lineWidth=2;const an=Math.atan2(P.y-e.y,P.x-e.x);for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(e.x,e.y);x.lineTo(e.x+Math.cos(an+i*.18)*180,e.y+Math.sin(an+i*.18)*180);x.stroke()}}
       else if(c.ab==='charge'){x.save();x.translate(e.x,e.y);x.rotate(c.a);x.fillStyle='#ff5b3a';x.fillRect(0,-e.r,230*k+20,e.r*2);x.restore()}
@@ -5842,6 +5889,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
       else if(c.ab==='teleport'){x.fillStyle=e.col;x.beginPath();x.arc(e.x,e.y,e.r+10*k,0,7);x.fill()}
       x.globalAlpha=1}
     if(e.wind>0){x.save();x.translate(e.x,e.y);x.rotate(e.wa);x.fillStyle='rgba(255,91,58,.35)';x.fillRect(0,-e.r,170,e.r*2);x.restore()}
+    if(e.aim>0&&e.ranged){const k=1-e.aim/.28,an=Math.atan2(P.y-e.y,P.x-e.x);x.fillStyle=e.ranged.col;x.globalAlpha=.5+.5*k;x.beginPath();x.arc(e.x+Math.cos(an)*(e.r+3),e.y+Math.sin(an)*(e.r+3),1.5+3*k,0,7);x.fill();x.globalAlpha=1}
     if(e.fuse>0){x.strokeStyle='#ff5b3a';x.globalAlpha=Math.sin(now*30)>0?.8:.3;x.lineWidth=2;x.beginPath();x.arc(e.x,e.y,60,0,7);x.stroke();x.globalAlpha=1}}
   function drawEnemy(e,now){const fr=e.frz>0,bob=Math.sin(e.wob*6)*1.2,hf=now-(e.hf||0)<.09;if(e.t!=='ghost'){x.fillStyle='rgba(0,0,0,.33)';x.beginPath();x.ellipse(e.x,e.y+e.r*.85+(e.t==='bat'?5:0),e.r*(e.t==='bat'?.55:.95),e.r*.32,0,0,7);x.fill()}x.save();x.translate(e.x,e.y+bob);if(hf)x.scale(1.14,.88);
     if(e.elite||e.boss){x.fillStyle=e.boss?'rgba(255,90,60,.25)':'rgba(111,168,255,.3)';x.beginPath();x.arc(0,0,e.r+5,0,7);x.fill()}
@@ -5895,8 +5943,10 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     for(const sr of shrines)if(!sr.used&&seen[Math.floor(sr.y/TS)*MW+Math.floor(sr.x/TS)]){x.fillStyle=SHR[sr.k][2];x.fillRect(mx+sr.x/TS*sc-1,my+sr.y/TS*sc-1,2,2)}
     x.fillStyle='#86e39c';x.fillRect(mx+P.x/TS*sc-1.5,my+P.y/TS*sc-1.5,3,3);
     x.fillStyle='#eeedf7';x.textAlign='right';x.fillText(ru('Этаж ')+floor,VW-8,my+mh+6);x.fillStyle='#7f83b5';x.font='10px Rubik,Ubuntu,sans-serif';x.fillText(world().n,VW-8,my+mh+19);
-    if(boss&&boss.aggro&&!boss.dead){bar(VW/2-110,8,220,10,boss.hp/boss.mhp,boss.ph>1?'#ff2f5a':'#ff5b3a');x.fillStyle='#fff';x.textAlign='center';x.font='bold 11px Rubik,Ubuntu,sans-serif';x.fillText(boss.name,VW/2,22)}
+    if(boss&&boss.aggro&&!boss.dead){bar(VW/2-110,8,220,10,boss.hp/boss.mhp,boss.ph>1?'#ff2f5a':'#ff5b3a',null,bossG);x.fillStyle='#fff';x.textAlign='center';x.font='bold 11px Rubik,Ubuntu,sans-serif';x.fillText(boss.name,VW/2,22)}
     if(msgT>0){x.globalAlpha=Math.min(1,msgT);x.font='12px Rubik,Ubuntu,sans-serif';const w=Math.max(300,x.measureText(msg).width+20);x.fillStyle='rgba(7,8,15,.7)';x.fillRect(VW/2-w/2,VH-54,w,22);x.fillStyle='#ffd166';x.textAlign='center';x.textBaseline='middle';x.fillText(msg,VW/2,VH-43);x.globalAlpha=1}
+    if(bossBan){const k=bossBan.t,y0=VH*.3;x.globalAlpha=Math.max(0,Math.min(1,k*2,(2.6-k)*5));x.fillStyle='rgba(7,8,15,.62)';x.fillRect(0,y0-28,VW,54);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+      x.font='24px "Russo One",Rubik,sans-serif';{const w=x.measureText(bossBan.n).width;if(w>VW-16)x.font=Math.floor(24*(VW-16)/w)+'px "Russo One",Rubik,sans-serif'}x.lineWidth=4;x.strokeStyle='#000';x.strokeText(bossBan.n,VW/2,y0-6);x.fillStyle=bossBan.col;x.fillText(bossBan.n,VW/2,y0-6);x.font='12px Rubik,Ubuntu,sans-serif';x.fillStyle='#ffd166';x.fillText(bossBan.s,VW/2,y0+15);x.globalAlpha=1}
     if(paused&&panel.hidden){x.fillStyle='rgba(7,8,15,.5)';x.fillRect(0,0,VW,VH)}}
   /* ---------- controls ---------- */
   const st=a.el('div','rpg-stick',L),kn=a.el('div','rpg-knob',st);a.el('div','rpg-cap',L,'Ходьба');
@@ -5926,7 +5976,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   /* ---------- panels ---------- */
   function closePanel(){panel.hidden=true;panel.innerHTML='';paused=!P||!map;updBtns();save()}
   function head(title,extra){const h=a.el('div','rp-head',panel);a.el('b','',h,title);a.el('span','',h,'Золото: '+P.gold);if(extra)extra(h);a.btn(ru('Закрыть'),h,closePanel);return h}
-  function statLines(){const s=P.st;return[[ru('Урон'),Math.round(avgDmg(s)*s.dmin/((s.dmin+s.dmax)/2))+'–'+Math.round(avgDmg(s)*s.dmax/((s.dmin+s.dmax)/2))],[ru('Урон в секунду'),Math.round(dps(s))],['Броня',Math.round(s.arm)+' (−'+Math.round(100-10000/(100+s.arm))+ru('% урона)')],['Крит',s.crit+'% (×'+(1+s.critD/100).toFixed(2)+')'],[ru('Скорость атаки'),'+'+s.aspd+'%'],[ru('Скорость бега'),'+'+s.spd+'%'],[ru('Вампиризм'),s.leech+'%'],[ru('Регенерация'),(Math.round(s.regen*10)/10)+' / '+(Math.round(s.mregen*10)/10)+ru(' в сек (в бою здоровье — в 5 раз медленнее, мана — в 2)')]]}
+  function statLines(){const s=P.st;return[[ru('Урон'),Math.round(avgDmg(s)*s.dmin/((s.dmin+s.dmax)/2))+'–'+Math.round(avgDmg(s)*s.dmax/((s.dmin+s.dmax)/2))],[ru('Урон в секунду'),Math.round(dps(s))],['Броня',Math.round(s.arm)+' (−'+Math.round(100*s.arm/(s.arm+armK()))+ru('% урона)')],['Крит',s.crit+'% (×'+(1+s.critD/100).toFixed(2)+')'],[ru('Скорость атаки'),'+'+s.aspd+'%'],[ru('Скорость бега'),'+'+s.spd+'%'],[ru('Вампиризм'),s.leech+'%'],[ru('Регенерация'),(Math.round(s.regen*10)/10)+' / '+(Math.round(s.mregen*10)/10)+ru(' в сек (в бою здоровье — в 5 раз медленнее, мана — в 2)')]]}
   function itemLines(it){if(it.n)return[it.slot==='potion'?ru('Восстанавливает ')+Math.round(50+P.st.pot)+ru('% здоровья'):ru('Восстанавливает 60% маны'),ru('В стопке: ')+it.n];const u=1+.12*(it.up||0),l=[RAR[it.rar]+' · '+SLN[it.slot]+ru(' · ур. ')+it.il+(it.up?ru(' · заточка +')+it.up:'')];
     if(it.dmin)l.push((it.slot==='ring'?ru('Урон: +'):ru('Урон: '))+Math.round(it.dmin*u)+'–'+Math.round(it.dmax*u));if(it.arm)l.push('Броня: '+Math.round(it.arm*u));if(it.hpB)l.push(ru('Здоровье: +')+Math.round(it.hpB*u));
     for(const k in it.aff)l.push(AFF[k][0].replace('{v}',it.aff[k]));if(it.leg)l.push('★ '+LEGFX[it.leg]);return l}
@@ -5935,7 +5985,10 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   function sortInv(){const o=s=>s==='potion'?0:s==='mpot'?1:2+SLOTS.indexOf(s);P.inv.sort((p,q)=>o(p.slot)-o(q.slot)||(q.rar||0)-(p.rar||0)||(q.il||0)-(p.il||0))}
   function better(it){const s2=statsFor({...P.eq,[it.slot]:it}),s=P.st;return dps(s2)-dps(s)+(s2.hp-s.hp)*.15+(s2.arm-s.arm)*.4>0}
   let quick=false;
-  function openBag(sel){paused=true;panel.hidden=false;panel.innerHTML='';sortInv();
+  // сумка перестраивается целиком при каждом касании — прокрутку сохраняем, карточка вещи — «шторка», прилипающая к низу (в ландшафте — справа)
+  function openBag(sel){const sc=panel.hidden?0:panel.scrollTop;openBag0(sel);panel.scrollTop=sc}
+  const CMP=[[ru('Здоровье'),s=>s.hp,''],['Броня',s=>s.arm,''],['Мана',s=>s.mp,''],['Крит',s=>s.crit,'%'],[ru('Скорость атаки'),s=>s.aspd,'%'],[ru('Скорость бега'),s=>s.spd,'%'],[ru('Вампиризм'),s=>s.leech,'%'],[ru('Регенерация'),s=>s.regen,'']];
+  function openBag0(sel){paused=true;panel.hidden=false;panel.innerHTML='';sortInv();
     head('Сумка',h=>{const n=freePts();a.btn(ru('Таланты')+(n>0?' ★'+n:''),h,()=>openTal(),n>0?'on':'')});
     const tools=a.el('div','row rp-act',panel);
     const junk=P.inv.filter(it=>!it.n&&it.rar<=1&&!better(it)),jv=junk.reduce((q,it)=>q+sellVal(it),0);
@@ -5944,15 +5997,17 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const body=a.el('div','rp-body',panel),eq=a.el('div','rp-eq',body),inv=a.el('div','rp-inv',body),info=a.el('div','rp-info',panel);
     for(const s of SLOTS){const it=P.eq[s],b=a.el('button','rp-slot'+(sel&&sel.eq===s?' sel':''),eq);b.type='button';a.el('small','',b,SLN[s]);const n=a.el('span','',b,it?dispName(it):ru('— пусто —'));if(it)n.style.color=RCOL[it.rar];b.onclick=()=>openBag({eq:s})}
     for(let i=0;i<24;i++){const it=P.inv[i],b=a.el('button','rp-cell'+(sel&&sel.i===i?' sel':'')+(quick&&it?' q':''),inv);b.type='button';
-      if(it){b.textContent=ICON[it.slot]+(it.n?it.n:'');b.style.color=it.n?(it.slot==='potion'?'#ff6f91':'#6fa8ff'):RCOL[it.rar];if(!it.n&&better(it))a.el('i','up',b,'▲');
+      if(it){b.textContent=ICON[it.slot]+(it.n?it.n:'');b.style.color=it.n?(it.slot==='potion'?'#ff6f91':'#6fa8ff'):RCOL[it.rar];if(!it.n&&it.rar){b.style.borderColor=RCOL[it.rar];if(it.rar===3)b.classList.add('leg')}if(!it.n&&better(it))a.el('i','up',b,'▲');
         b.onclick=()=>{if(quick){const v=sellVal(it);if(it.n&&it.n>1)it.n--;else P.inv.splice(i,1);P.gold+=v;float(P.x,P.y-20,'+'+v+' зол.','#ffd166');beep(1100,.05,'square',.04);updBtns();openBag()}else openBag({i})}}else b.disabled=true}
     const it=sel?(sel.eq?P.eq[sel.eq]:P.inv[sel.i]):null;
     if(!it){a.el('b','',info,CLS[P.cls].name+ru(', уровень ')+P.lvl+ru(' · опыт ')+P.xp+' / '+xpNeed(P.lvl));const ul=a.el('div','rp-stats',info);for(const [k,v] of statLines()){const r=a.el('div','',ul);a.el('span','',r,k);a.el('b','',r,v)}
       a.el('p','rp-tip',info,quick?ru('Быстрая продажа: каждое касание вещи сразу продаёт её.'):ru('Коснись предмета, чтобы посмотреть его, надеть или продать. ▲ — вещь лучше надетой.'));return}
-    const nm=a.el('b','',info,dispName(it));nm.style.color=it.n?'#eeedf7':RCOL[it.rar];
+    info.classList.add('sheet');const nm=a.el('b','',info,dispName(it));nm.style.color=it.n?'#eeedf7':RCOL[it.rar];
     const ul=a.el('div','rp-lines',info);itemLines(it).forEach((t,k)=>{const d=a.el('div','',ul,t);if(t[0]==='★')d.style.color='#ff9b5e'});
-    if(!it.n&&!sel.eq){const s2=statsFor({...P.eq,[it.slot]:it}),s=P.st,df=[[ru('урон в сек'),dps(s2)-dps(s)],[ru('здоровье'),s2.hp-s.hp],['броня',s2.arm-s.arm],['мана',s2.mp-s.mp]].filter(q=>Math.abs(q[1])>=.5);
-      if(df.length){const c=a.el('div','rp-cmp',info);a.el('small','',c,ru('Если надеть: '));df.forEach(([k,v])=>{const d=a.el('div','',c,k+' '+(v>0?'+':'−')+Math.round(Math.abs(v)));d.style.color=v>0?'#86e39c':'#ff6f91'})}
+    if(!it.n&&!sel.eq){const s2=statsFor({...P.eq,[it.slot]:it}),s=P.st,d0=dps(s),d1=dps(s2),c=a.el('div','rp-cmp',info),fm=(v,u)=>(Math.round(v*10)/10)+u;a.el('small','',c,ru('Если надеть: '));
+      // сравнение «было → стало» по строкам: ▲ зелёным — лучше, ▼ красным — хуже
+      const hd=a.el('div','rp-dps',c,ru('Урон в секунду')+': '+Math.round(d0)+' → '+Math.round(d1)+(Math.abs(d1-d0)>=.5?'  '+(d1>d0?'▲ +':'▼ −')+Math.abs(Math.round((d1-d0)/Math.max(1,d0)*100))+'%':''));hd.style.color=d1-d0>=.5?'#86e39c':d0-d1>=.5?'#ff6f91':'#eeedf7';
+      for(const [k,f,u] of CMP){const v0=f(s),v1=f(s2);if(Math.abs(v1-v0)<.05)continue;const d=a.el('div','',c,k+': '+fm(v0,u)+' → '+fm(v1,u)+'  '+(v1>v0?'▲':'▼'));d.style.color=v1>v0?'#86e39c':'#ff6f91'}
       if(P.eq[it.slot]){const c=a.el('div','rp-cmp',info);a.el('small','',c,ru('Сейчас надето: '));const s3=a.el('span','',c,dispName(P.eq[it.slot]));s3.style.color=RCOL[P.eq[it.slot].rar];itemLines(P.eq[it.slot]).slice(1).forEach(t=>a.el('div','',c,t))}}
     const row=a.el('div','row rp-act',info);
     if(it.n)a.btn(ru('Выпить'),row,()=>{closePanel();usePotion(it.slot);openBag()},'on');
@@ -6010,7 +6065,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     if(sv.fl){restore(sv);recalc();P.hp=Math.max(1,Math.min(P.mhp,sv.hp==null?P.mhp:sv.hp));P.mp=Math.min(P.mmp,sv.mp==null?P.mmp:sv.mp);closePanel();explore();updAction();say(ru('Этаж ')+floor+' · '+world().n)}
     else{recalc();P.hp=P.mhp;P.mp=P.mmp;begin()}}
   function begin(){genFloor();closePanel();updAction()}
-  a.loop(dt=>{fitView();if(!paused&&!over&&P&&map)update(dt);if(P&&map){const C=CLS[P.cls],cd=1-P.st.cdr/100;bSk.c.style.height=(Math.max(0,skCd)/(C.sk[2]*cd)*100)+'%';bSk2.c.style.height=(Math.max(0,sk2Cd)/(C.sk2[2]*cd)*100)+'%';bDash.c.style.height=(Math.max(0,dashCd)/dashMax*100)+'%'}draw()});
+  a.loop(dt=>{fitView();if(!paused&&!over&&P&&map){let d=dt;if(hs>0){hs-=dt;d*=.12}update(d)}if(P&&map){const C=CLS[P.cls],cd=1-P.st.cdr/100;bSk.c.style.height=(Math.max(0,skCd)/(C.sk[2]*cd)*100)+'%';bSk2.c.style.height=(Math.max(0,sk2Cd)/(C.sk2[2]*cd)*100)+'%';bDash.c.style.height=(Math.max(0,dashCd)/dashMax*100)+'%'}draw()});
   // сохранение: каждые 4 с, при сворачивании вкладки и при выходе из игры
   a.every(4000,()=>{if(!paused&&!over)save()});
   a.on(document,'visibilitychange',()=>{if(document.hidden)save()});
