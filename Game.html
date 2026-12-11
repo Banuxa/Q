@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.23.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.24.0';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1079,6 +1079,57 @@ const UK={
 "Все дары уже твои — бездна платит золотом.":"Усі дари вже твої — безодня платить золотом.",
 "Выбери один дар — он останется с тобой до конца забега.":"Обери один дар — він залишиться з тобою до кінця забігу.",
 "Взять дар":"Взяти дар",
+"элиты в полтора раза чаще":"еліти в півтора раза частіше",
+"враги на 15% крепче":"вороги на 15% міцніші",
+"торговец на 30% дороже":"торговець на 30% дорожчий",
+"у босса третья фаза":"у боса третя фаза",
+"враги бьют на 15% сильнее":"вороги б'ють на 15% сильніше",
+"зелья лечат на 20% слабее":"зілля лікують на 20% слабше",
+"враги на 10% быстрее":"вороги на 10% швидші",
+"враги ещё на 15% крепче":"вороги ще на 15% міцніші",
+"святилищ меньше":"святилищ менше",
+"боссы на 30% крепче":"боси на 30% міцніші",
+"Снаряжение новичка":"Спорядження новачка",
+"В начале забега — магические шлем и броня":"На початку забігу — магічні шолом і броня",
+"Запас маны":"Запас мани",
+"+2 зелья маны в начале":"+2 зілля мани на початку",
+"Новые святилища":"Нові святилища",
+"Святилища мудрости (+50% опыта) и времени (−20% перезарядки)":"Святилища мудрості (+50% досвіду) і часу (−20% перезарядки)",
+"Амулет предков":"Амулет предків",
+"+15% здоровья":"+15% здоров'я",
+"Кошель скупца":"Гаманець скнари",
+"+300 золота в начале":"+300 золота на початку",
+"Пояс алхимика":"Пояс алхіміка",
+"+2 зелья здоровья":"+2 зілля здоров'я",
+"Око ястреба":"Око яструба",
+"+6% шанс крита":"+6% шансу криту",
+"Кристалл маны":"Кристал мани",
+"+25 маны":"+25 мани",
+"Печать бездны":"Печатка безодні",
+"случайный дар бездны с самого начала":"випадковий дар безодні з самого початку",
+"Руна в кармане":"Руна в кишені",
+"случайная руна твоего класса":"випадкова руна твого класу",
+"Свиток знаний":"Сувій знань",
+"начинаешь со 2-го уровня":"починаєш із 2-го рівня",
+"Усиления":"Посилення",
+" (после 5-го — вполовину)":" (після 5-го — наполовину)",
+"Открытия":"Відкриття",
+"Реликвии (перед забегом — выбор 1 из 3)":"Реліквії (перед забігом — вибір 1 з 3)",
+"Стартовая реликвия":"Стартова реліквія",
+"Выбери одну — она поможет в этом забеге. Новые реликвии открываются в алтаре осколков.":"Обери одну — вона допоможе в цьому забігу. Нові реліквії відкриваються у вівтарі уламків.",
+"Без реликвии":"Без реліквії",
+"Знак бездны":"Знак безодні",
+"осколки ×":"уламки ×",
+"нет":"ні",
+"Рекорды со знаком ":"Рекорди зі знаком ",
+" в бешенстве!":" у шаленстві!",
+"Третья фаза: знак бездны":"Третя фаза: знак безодні",
+"Святилище мудрости":"Святилище мудрості",
+"+50% опыта до конца этажа":"+50% досвіду до кінця поверху",
+"Святилище времени":"Святилище часу",
+"−20% перезарядки навыков до конца этажа":"−20% перезарядки навичок до кінця поверху",
+"Открыт знак бездны ":"Відкрито знак безодні ",
+"! Выбери его перед новым забегом":"! Обери його перед новим забігом",
 "Пленник":"Бранець",
 "Игорный стол":"Гральний стіл",
 "Раненый торговец":"Поранений торговець",
@@ -5689,10 +5740,19 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     fleet:(s,r)=>s.spd+=6*r,evade:(s,r)=>s.dashCd+=15*r,herb:(s,r)=>{s.regen+=.6*r;s.pot+=10*r},
     legion:(s,r)=>s.allies+=r,bonedmg:(s,r)=>s.allyDmg+=25*r,decay:(s,r)=>s.dmg+=6*r,drain:(s,r)=>s.leech+=2*r,bshield:(s,r)=>s.sk2+=25*r,harvest:(s,r)=>s.harvest+=3*r,dark:(s,r)=>s.crit+=4*r,flesh:(s,r)=>s.hpP+=10*r};
   // осколки бездны: постоянные усиления между забегами
-  const MUP=[['hp',ru('Крепость'),ru('+5% здоровья'),5],['dmg',ru('Мощь'),ru('+4% урона'),5],['gold','Удача',ru('+10% золота, редкие вещи чаще'),5],['pot',ru('Запасливость'),ru('+1 зелье здоровья в начале'),3],['xp',ru('Мудрость'),ru('+6% опыта'),5]];
-  const mcost=r=>[10,20,35,55,80][r]||999,NECRO_COST=40;
+  const MUP=[['hp',ru('Крепость'),ru('+5% здоровья'),10],['dmg',ru('Мощь'),ru('+4% урона'),10],['gold','Удача',ru('+10% золота, редкие вещи чаще'),10],['pot',ru('Запасливость'),ru('+1 зелье здоровья в начале'),3],['xp',ru('Мудрость'),ru('+6% опыта'),10]];
+  const mcost=r=>[10,20,35,55,80,110,140,175,215,260][r]||999,NECRO_COST=40;
   const meta=Object.assign({sh:0,up:{},necro:false,runs:0},store.get('rpg.meta',{})||{});meta.up=meta.up||{};
-  const mu=k=>meta.up[k]||0,saveMeta=()=>store.set('rpg.meta',meta);
+  const mr=k=>meta.up[k]||0,mu=k=>{const r=mr(k);return r<=5?r:5+(r-5)/2},saveMeta=()=>store.set('rpg.meta',meta);
+  meta.unl=meta.unl||{};meta.rel=meta.rel||{};meta.mrec=meta.mrec||{};meta.markMax=meta.markMax||0;meta.deep=meta.deep||0;
+  // знаки бездны I–X: открываются по одному после 20-го этажа, каждый добавляет условие (действуют все до выбранного) и множитель осколков
+  const MARK=[ru('элиты в полтора раза чаще'),ru('враги на 15% крепче'),ru('торговец на 30% дороже'),ru('у босса третья фаза'),ru('враги бьют на 15% сильнее'),ru('зелья лечат на 20% слабее'),ru('враги на 10% быстрее'),ru('враги ещё на 15% крепче'),ru('святилищ меньше'),ru('боссы на 30% крепче')];
+  const mk=()=>P&&P.mark||0,RN=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  // открытия алтаря (разовые) и стартовые реликвии (первые три открыты сразу)
+  const UNL=[['kit',ru('Снаряжение новичка'),ru('В начале забега — магические шлем и броня'),40],['mpot',ru('Запас маны'),ru('+2 зелья маны в начале'),25],['shr',ru('Новые святилища'),ru('Святилища мудрости (+50% опыта) и времени (−20% перезарядки)'),50]];
+  const REL={r_hp:[ru('Амулет предков'),ru('+15% здоровья'),0],r_gold:[ru('Кошель скупца'),ru('+300 золота в начале'),0],r_pot:[ru('Пояс алхимика'),ru('+2 зелья здоровья'),0],
+    r_crit:[ru('Око ястреба'),ru('+6% шанс крита'),30],r_mana:[ru('Кристалл маны'),ru('+25 маны'),30],r_gift:[ru('Печать бездны'),ru('случайный дар бездны с самого начала'),60],r_rune:[ru('Руна в кармане'),ru('случайная руна твоего класса'),45],r_xp:[ru('Свиток знаний'),ru('начинаешь со 2-го уровня'),35]};
+  const relOk=k=>!REL[k][2]||meta.rel[k];
   // свершения: разовые цели между забегами, награда — осколки; счётчики и кодекс (кто убит, что найдено) — в rpg.meta
   for(const k of ['ach','cnt','kills','bk','legs','gseen','cls5'])meta[k]=meta[k]||{};
   const ACH=[['boss1',ru('Первая кровь бездны'),ru('Победи любого босса'),10],['world4',ru('Сквозь четыре мира'),ru('Победи босса 20-го этажа'),30],
@@ -5716,8 +5776,9 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   const SHR={might:[ru('Святилище силы'),ru('+30% урона до конца этажа'),'#ff6f61'],speed:[ru('Святилище ветра'),ru('+25% к скорости бега и атаки до конца этажа'),'#9fe8ff'],
     fort:[ru('Святилище камня'),ru('+40 брони до конца этажа'),'#c9b98a'],fount:[ru('Фонтан жизни'),ru('здоровье и мана восстановлены'),'#6fa8ff'],
     blood:[ru('Алтарь крови'),ru('забирает четверть здоровья и даёт редкую вещь'),'#e8455f'],gold:[ru('Святилище удачи'),ru('+50% золота и чаще редкие вещи до конца этажа'),'#ffd166']};
+  SHR.wis=[ru('Святилище мудрости'),ru('+50% опыта до конца этажа'),'#b48cff'];SHR.time=[ru('Святилище времени'),ru('−20% перезарядки навыков до конца этажа'),'#7fe0c8'];
   SHR.grave=[ru('Надгробие'),ru('здесь пал друг: здоровье восстановлено и немного золота'),'#c9c2e8'];
-  const BUFN={might:'Сила',speed:ru('Ветер'),fort:ru('Камень'),gold:'Удача'};
+  const BUFN={might:'Сила',speed:ru('Ветер'),fort:ru('Камень'),gold:'Удача',wis:ru('Мудрость'),time:ru('Время')};
 
   // дары бездны: после каждого босса — выбор 1 из 3, действуют до конца забега; меняют правила, а не просто цифры. [название, описание, класс или null]
   const GIFT={pact:[ru('Кровавый договор'),ru('Каждое убийство лечит 2% здоровья, но зелья лечат вдвое слабее.'),null],glass:[ru('Стеклянная пушка'),ru('+40% урона, но и ты получаешь на 25% больше.'),null],
@@ -5788,7 +5849,14 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   let paused=true,over=false,atkCd=0,skCd=0,sk2Cd=0,dashCd=0,dashMax=1.2,joy={x:0,y:0},atkHeld=false,msgT=0,msg='',hurtFlash=0,shake=0,T=0,flow=null,ffT=0,ffX=-1,ffY=-1,combat=0;
   const mmC=document.createElement('canvas'),mmX=mmC.getContext('2d');
   function newHero(cls){P={cls,r:9,lvl:1,xp:0,gold:0,gifts:[],runes:[],curse:null,rs:{t:0,k:0,lg:0,cu:0},eq:{weapon:null,helm:null,armor:null,ring:null,amulet:null},inv:[],tal:{},bk:0,buf:{},x:0,y:0,face:0,hp:1,mp:1};
-    P.eq.weapon=genItem(1,'weapon',0);P.inv.push(potion('potion',3+mu('pot')),potion('mpot',2));recalc();P.hp=P.mhp;P.mp=P.mmp}
+    P.eq.weapon=genItem(1,'weapon',0);P.inv.push(potion('potion',3+mu('pot')),potion('mpot',2+(meta.unl.mpot?2:0)));if(meta.unl.kit){P.eq.helm=genItem(1,'helm',1);P.eq.armor=genItem(1,'armor',1)}recalc();P.hp=P.mhp;P.mp=P.mmp}
+  // реликвия: одноразовое при старте или постоянное через statsFor
+  function giveRelic(k){P.relic=k;if(k==='r_gold')P.gold+=300;else if(k==='r_pot')invAdd(potion('potion',2));else if(k==='r_gift'){const g=shuffle(Object.keys(GIFT).filter(q=>!GIFT[q][2]||GIFT[q][2]===P.cls))[0];P.gifts.push(g);meta.gseen[g]=1}
+    else if(k==='r_rune'){const r=pick(RUNE[P.cls]);P.runes.push(r[0]);meta.gseen[r[0]]=1}else if(k==='r_xp'){P.lvl=2}recalc();P.hp=P.mhp;P.mp=P.mmp;updBtns()}
+  function openRelic(go){const own=Object.keys(REL).filter(relOk),off=shuffle(own).slice(0,3);paused=true;panel.hidden=false;panel.innerHTML='';const h=a.el('div','rp-head',panel);a.el('b','',h,ru('Стартовая реликвия'));
+    a.el('p','rp-tip',panel,ru('Выбери одну — она поможет в этом забеге. Новые реликвии открываются в алтаре осколков.'));const cl=a.el('div','rp-classes rp-gifts',panel);
+    for(const k of off){const b=a.el('button','rp-class',cl);b.type='button';const n=a.el('b','',b,REL[k][0]);n.style.color='#ffd166';a.el('span','',b,REL[k][1]);b.onclick=()=>{giveRelic(k);go()}}
+    const row=a.el('div','row rp-act',panel);a.btn(ru('Без реликвии'),row,go)}
   function baseStats(){const C=CLS[P.cls];return{dmin:C.dmin+(P.lvl-1)*.7,dmax:C.dmax+(P.lvl-1)*1.1,arm:0,hp:C.hp+C.hpL*(P.lvl-1),mp:C.mp+C.mpL*(P.lvl-1),dmg:mu('dmg')*4,crit:5,critD:80,aspd:0,spd:0,leech:C.leech||0,kheal:0,regen:.4,mregen:C.mreg,
     hpP:mu('hp')*5,sk1:0,sk2:0,cdr:0,dashCd:0,dashL:0,pierce:0,arrows:0,chill:0,thorns:0,second:0,allies:0,allyDmg:0,harvest:0,pot:0,leg:{}}}
   function statsFor(eq){const s=baseStats();
@@ -5796,7 +5864,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const tl=P.tal||{};for(const id in tl)if(tl[id]&&TEF[id])TEF[id](s,tl[id]);
     const sc={};for(const k of SLOTS){const i=setOf(eq[k]);if(i>=0)sc[i]=(sc[i]||0)+1}for(const i in sc)if(sc[i]>=2){const B=SETB[i];s[B[0]]+=sc[i]>=3?B[2]:B[1]}
     s.syn={fc:!!(s.leg.frost&&s.leg.chain),bv:!!(s.leg.boom&&s.leg.vamp)};if(has('keen')){s.crit+=12;s.critD+=30}if(has('bulwark')){s.arm+=30;s.hpP+=15}if(has('tonic'))s.pot+=50;if(has('bigBones'))s.allyDmg+=40;
-    const b=P.buf||{};if(has('glass'))s.dmg+=40;if(b.might)s.dmg+=30;if(b.speed){s.spd+=25;s.aspd+=25}if(b.fort)s.arm+=40;
+    const b=P.buf||{};if(has('glass'))s.dmg+=40;if(b.might)s.dmg+=30;if(b.speed){s.spd+=25;s.aspd+=25}if(b.fort)s.arm+=40;if(b.time)s.cdr+=20;if(P.relic==='r_hp')s.hpP+=15;if(P.relic==='r_crit')s.crit+=6;if(P.relic==='r_mana')s.mp+=25;
     s.hp*=1+s.hpP/100;s.crit=Math.min(60,s.crit);s.spd=Math.min(80,s.spd);s.aspd=Math.min(120,s.aspd);s.leech=Math.min(15,s.leech);s.cdr=Math.min(50,s.cdr);s.dashCd=Math.min(60,s.dashCd);return s}
   function recalc(){const s=statsFor(P.eq);P.st=s;P.mhp=Math.round(s.hp);P.mmp=Math.round(s.mp);P.hp=Math.min(P.hp,P.mhp);P.mp=Math.min(P.mp,P.mmp);
     P.synSeen=P.synSeen||{};for(const q of SYN)if(s.syn[q[2]]&&!P.synSeen[q[2]]){P.synSeen[q[2]]=1;say(ru('Скрытая связь! ')+q[3]);msgT=4}}
@@ -5804,7 +5872,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   const dps=s=>avgDmg(s)*(1+s.crit/100*s.critD/100)*CLS[P.cls].aps*(1+s.aspd/100);
   const xpNeed=l=>Math.round(40*Math.pow(l,1.55));
   const spent=()=>Object.values(P.tal||{}).reduce((q,v)=>q+v,0),freePts=()=>P.lvl-1-spent();
-  function gainXp(v){P.xp+=Math.round(v*(1+mu('xp')*.06)*(P.curse==='swarm'?1.5:1));while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;recalc();if(P.lvl>=20)ach('lvl20');P.hp=P.mhp;P.mp=P.mmp;say(ru('Уровень ')+P.lvl+ru('! Очко таланта — в сумке'));tip('tal',ru('Коснись ★ в углу экрана, чтобы выбрать талант'));float(P.x,P.y-20,ru('Уровень ')+P.lvl,'#ffd166',1.6);beep(660,.1,'triangle',.07);a.after(120,()=>beep(880,.2,'triangle',.07));updBtns()}}
+  function gainXp(v){P.xp+=Math.round(v*(1+mu('xp')*.06)*(P.buf&&P.buf.wis?1.5:1)*(P.curse==='swarm'?1.5:1));while(P.xp>=xpNeed(P.lvl)){P.xp-=xpNeed(P.lvl);P.lvl++;recalc();if(P.lvl>=20)ach('lvl20');P.hp=P.mhp;P.mp=P.mmp;say(ru('Уровень ')+P.lvl+ru('! Очко таланта — в сумке'));tip('tal',ru('Коснись ★ в углу экрана, чтобы выбрать талант'));float(P.x,P.y-20,ru('Уровень ')+P.lvl,'#ffd166',1.6);beep(660,.1,'triangle',.07);a.after(120,()=>beep(880,.2,'triangle',.07));updBtns()}}
   function say(t){msg=t;msgT=2.6;msgTip=false}
   // подсказки новичку: каждая один раз (store rpg.tips), только вне боя и когда нет другого сообщения; под автотестом не показываются
   const tipsSeen=store.get('rpg.tips',{})||{},tipQ=[];let msgTip=false;
@@ -5851,7 +5919,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
       else if(ev.st===1){P.x=clamp(P.x,(r.x+.6)*TS,(r.x+r.w-.6)*TS);P.y=clamp(P.y,(r.y+.6)*TS,(r.y+r.h-.6)*TS);
         if(!ents.some(e=>e.arena&&!e.dead)){if(ev.n<3)arenaWave();else{ev.st=2;chests.push({x:ev.x,y:ev.y,open:false,big:true});say(ru('Арена пройдена! Сундук победителя'));msgT=3;[523,659,784].forEach((f,i)=>a.after(i*110,()=>beep(f,.2,'triangle',.06)));updAction();save()}}}}}
   function nextShopFl(){let f=floor+1;while(!(f%5===1&&f>1))f++;return f}
-  const priceOf=it=>Math.round(it.price*(P.discF===floor?.7:1));
+  const priceOf=it=>Math.round(it.price*(P.discF===floor?.7:1)*(mk()>=3?1.3:1));
   function openEv(){paused=true;panel.hidden=false;panel.innerHTML='';const h=a.el('div','rp-head',panel);a.el('b','',h,EVN[ev.k]);a.btn(ru('Уйти'),h,closePanel);const row=a.el('div','row rp-act',panel);
     if(ev.k==='pris'){a.el('p','rp-tip',panel,ru('Скованный искатель приключений просит освободить его. Он может пойти с тобой до конца этажа или замолвить слово перед торговцем.'));
       a.btn(ru('Взять в отряд'),row,()=>{const mh=Math.round(P.mhp*.9);allies.push({x:ev.x,y:ev.y,r:9,hp:mh,mhp:mh,cd:0,life:1e9,wob:0,pris:1});ev.st=1;say(ru('Пленник идёт с тобой до конца этажа'));closePanel()},'on');
@@ -5886,10 +5954,10 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     // развилка: вторая, «опасная» лестница в самой дальней из остальных комнат — ведёт на этаж с проклятием и наградой
     let s2r=null;if(!bf&&!cu&&floor>=2&&others.length>2&&Math.random()<.55){s2r=others.reduce((q,r)=>D[r.cy*MW+r.cx]>D[q.cy*MW+q.cx]?r:q);stairs2={tx:s2r.cx,ty:s2r.cy,k:pick(Object.keys(MUT))}}
     rooms.forEach((r,i)=>{if(i===0)return;if(bf&&r===far)return;
-      const n=Math.min(cu==='swarm'?12:8,Math.round((2+rnd(3)+Math.floor(floor/4))*(cu==='swarm'?1.5:1)));for(let k=0;k<n;k++){const e=mkEnemy(pick(pool),(r.x+1+Math.random()*(r.w-2))*TS,(r.y+1+Math.random()*(r.h-2))*TS);if(Math.random()<(.08+floor*.006)*(cu==='blood'?3:1))elite(e);ents.push(e)}
+      const n=Math.min(cu==='swarm'?12:8,Math.round((2+rnd(3)+Math.floor(floor/4))*(cu==='swarm'?1.5:1)));for(let k=0;k<n;k++){const e=mkEnemy(pick(pool),(r.x+1+Math.random()*(r.w-2))*TS,(r.y+1+Math.random()*(r.h-2))*TS);if(Math.random()<(.08+floor*.006)*(cu==='blood'?3:1)*(mk()>=1?1.5:1))elite(e);ents.push(e)}
       if(Math.random()<.35){const X=(r.x+1+rnd(Math.max(1,r.w-2))+.5)*TS,Y=(r.y+1+.5)*TS;if(floor>=3&&Math.random()<.15){const m=mkEnemy('mimic',X,Y);m.dormant=true;ents.push(m)}else chests.push({x:X,y:Y,open:false,big:cu==='silence'})}});
     // святилища
-    const ns=Math.random()<.6?1+(Math.random()<.3):0;shuffle(others.filter(r=>r!==s2r)).slice(0,ns).forEach(r=>shrines.push({x:(r.cx+.5)*TS,y:(r.cy+.5)*TS,k:pick(Object.keys(SHR).filter(k=>k!=='gift'&&k!=='grave')),used:0}));
+    const ns=Math.max(0,(Math.random()<.6?1+(Math.random()<.3):0)-(mk()>=9?1:0));shuffle(others.filter(r=>r!==s2r)).slice(0,ns).forEach(r=>shrines.push({x:(r.cx+.5)*TS,y:(r.cy+.5)*TS,k:pick(Object.keys(SHR).filter(k=>k!=='gift'&&k!=='grave'&&(meta.unl.shr||k!=='wis'&&k!=='time'))),used:0}));
     if(cu)chests.push({x:(far.cx+2.5)*TS,y:(far.cy+.5)*TS,open:false,big:true,abyss:1});
     // ловушки-шипы — там, где герой точно пройдёт: поперёк коридоров на пути к лестнице (оба ряда, срабатывают вместе), в проходах между комнатами, у сундуков и святилищ
     if(floor>=2){const n=Math.min(12,3+Math.floor(floor/3)),Ds=bfs(stairs.tx,stairs.ty),isRoom=(tx,ty)=>rooms.some(r=>inRoom(r,tx,ty)),
@@ -5907,7 +5975,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     if(floor>=2||Math.random()<.5)secretRoom();
     if(bf){boss=mkBoss((far.cx+.5)*TS,(far.cy+.5)*TS);ents.push(boss);say(ru('Здесь логово босса: ')+boss.name)}
     else if(floor%5===1)say(W.n+(circle()>1?ru(' · круг ')+circle():'')+ru(' · этаж ')+floor);else say(ru('Этаж ')+floor);
-    P.potFl=0;if(floor>=10)ach('fl10');if(floor>=25)ach('fl25');if(floor===5&&P.rs.t<360)ach('fast');if(floor>=5){meta.cls5[P.cls]=1;if(Object.keys(CLS).every(k=>meta.cls5[k]))ach('allcls')}if(cu&&!P.ch&&++P.rs.cu>=3)ach('curse3');
+    P.potFl=0;if(floor>=21&&!P.ch&&mk()>=meta.markMax&&meta.markMax<10){meta.markMax=mk()+1;saveMeta();say(ru('Открыт знак бездны ')+RN[meta.markMax]+ru('! Выбери его перед новым забегом'));msgT=5}if(floor>=10)ach('fl10');if(floor>=25)ach('fl25');if(floor===5&&P.rs.t<360)ach('fast');if(floor>=5){meta.cls5[P.cls]=1;if(Object.keys(CLS).every(k=>meta.cls5[k]))ach('allcls')}if(cu&&!P.ch&&++P.rs.cu>=3)ach('curse3');
     if(cu){say(ru('Проклятие: ')+MUT[cu][0]+' — '+MUT[cu][1]+'. '+ru('Награда: ')+MUT[cu][2]);msgT=5}
     T=0;flow=null;ffX=-1;mmReset();a.score(floor);explore();save()}
   /* ---------- enemies ---------- */
@@ -5922,7 +5990,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   // здоровье врагов: Горнило и Сердце бездны мягче на входе (там враги сами по себе толще), каждый новый круг ×1,35 к здоровью и урону
   const WHP=[1,1,.75,.8],circK=()=>Math.pow(1.35,circle()-1);
   function mkEnemy(t,X,Y){const b=ET[t],ck=circK(),k=(1+.33*(floor-1))*WHP[Math.floor((floor-1)/5)%4]*ck*(has('greed')?1.15:1),d=(1+.22*(floor-1))*ck;
-    const e={t,x:X,y:Y,r:b.r,hp:Math.round(b.hp*k),mhp:Math.round(b.hp*k),dmg:b.dmg*d,sp:b.sp,xp:Math.round(b.xp*(1+.2*floor)),col:b.col,cd:Math.random(),cdMax:b.cd,name:b.n,kx:0,ky:0,frz:0,aggro:false,wob:Math.random()*6};
+    const mh=(mk()>=2?1.15:1)*(mk()>=8?1.15:1),e={t,x:X,y:Y,r:b.r,hp:Math.round(b.hp*k*mh),mhp:Math.round(b.hp*k*mh),dmg:b.dmg*d*(mk()>=5?1.15:1),sp:b.sp*(mk()>=7?1.1:1),xp:Math.round(b.xp*(1+.2*floor)),col:b.col,cd:Math.random(),cdMax:b.cd,name:b.n,kx:0,ky:0,frz:0,aggro:false,wob:Math.random()*6};
     for(const f of EFL)if(b[f])e[f]=b[f];return e}
   const EMOD={fast:ru('быстрый'),vamp:ru('вампир'),armor:'броня',frost:ru('ледяной'),bomb:ru('взрывной'),summ:ru('призыватель')};
   function elite(e){e.elite=true;e.hp=e.mhp=Math.round(e.mhp*2.6);e.dmg*=1.4;e.xp*=3;e.r+=2;e.mods={};
@@ -5933,7 +6001,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     {n:ru('Королева теней'),col:'#a99bff',ab:['volley','ring','summon'],ab2:['teleport'],minion:'warlock'},{n:ru('Око бездны'),col:'#6fa8ff',ab:['spiral','slam','ring'],ab2:['summon'],minion:'ghost'}];
   // босс: бой на 15–20 с — здоровье не меньше, чем у 18 средних врагов этого этажа; каждый круг ×1,35
   function mkBoss(X,Y){const k=Math.floor(floor/5),B=BOSSES[(Math.floor((floor-1)/5)%4)*2+((circle()-1)%2)],ck=circK(),s=(1+.5*(k-1)+.15*floor)*ck;
-    const W=world(),avg=W.pool.reduce((q,t)=>q+ET[t].hp,0)/W.pool.length*(1+.33*(floor-1))*WHP[Math.floor((floor-1)/5)%4]*ck,bh=Math.round(Math.max(520*s,18*avg));
+    const W=world(),avg=W.pool.reduce((q,t)=>q+ET[t].hp,0)/W.pool.length*(1+.33*(floor-1))*WHP[Math.floor((floor-1)/5)%4]*ck,bh=Math.round(Math.max(520*s,18*avg)*(mk()>=10?1.3:1)*(mk()>=2?1.15:1));
     return{t:'boss',boss:true,x:X,y:Y,r:24,hp:bh,mhp:bh,dmg:14*(1+.25*(floor-1))*ck,sp:58,xp:Math.round(400*s),col:B.col,cd:1,cdMax:1.3,name:B.n,ab:B.ab.slice(),ab2:B.ab2,minion:B.minion,abT:3,ph:1,kx:0,ky:0,frz:0,aggro:false,wob:0,dash:0}}
   function summon(e,type,n){let have=0;for(const o of ents)if(o.minion&&!o.boss&&!o.dead)have++;n=Math.min(n,8-have);if(n<=0)return;
     for(let i=0;i<n;i++){const mm=mkEnemy(type,e.x+(Math.random()-.5)*60,e.y+(Math.random()-.5)*60);mm.aggro=true;mm.minion=1;if(!blocked(mm.x,mm.y,mm.r)){ents.push(mm);fx.push({x:mm.x,y:mm.y,t:.3,k:'ring',r:16,col:'#a99bff'})}}
@@ -5988,13 +6056,14 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     if(P.hp<=0)die()}
   // броня: чем глубже, тем больше её нужно для той же защиты (иначе глубже играть легче)
   const armK=()=>60+10*floor;
-  function die(){over=true;P.hp=0;store.set('rpg.save',null);a.best(floor);const sh=floor*2+(P.bk||0)*6+Math.floor(P.lvl/2);meta.sh+=sh;meta.runs=(meta.runs||0)+1;saveMeta();beep(90,.8,'sawtooth',.08);
+  function die(){over=true;P.hp=0;store.set('rpg.save',null);a.best(floor);const deep=meta.deep||0,sh=Math.round((floor*2+(P.bk||0)*6+Math.floor(P.lvl/2)+Math.max(0,floor-Math.max(deep,1))*1)*(1+.25*mk()));meta.deep=Math.max(deep,floor);
+    {const rk=P.cls+mk();meta.mrec[rk]=Math.max(meta.mrec[rk]||0,floor)}meta.sh+=sh;meta.runs=(meta.runs||0)+1;saveMeta();beep(90,.8,'sawtooth',.08);
     const by=P.lastBy||ru('бездна'),lg=store.get('rpg.log',[])||[];lg.unshift({d:Date.now(),cls:P.cls,fl:floor,lvl:P.lvl,by,t:Math.round(P.rs.t),k:P.rs.k,lg:P.rs.lg,bk:P.bk||0,g:P.gifts.slice()});store.set('rpg.log',lg.slice(0,30));
     if(P.ch)chAdd({m:P.ch.m,id:P.ch.id,nm:myName()||'Я',cls:P.cls,fl:floor,t:Math.round(P.rs.t),me:1});
     a.over(P.ch?(P.ch.m==='day'?ru('Испытание дня'):ru('Гонка недели'))+': '+ru('этаж ')+floor+', '+fmtT(P.rs.t):ru('Ты пал'),(P.ch?ru('Код результата — в «Испытаниях». '):'')+ru('Этаж ')+floor+ru(' · уровень ')+P.lvl+' · '+CLS[P.cls].name+' · '+ru('убил: ')+by+' · '+fmtT(P.rs.t)+ru(' · осколков бездны: +')+sh+ru(' (всего ')+meta.sh+')'+(P.na&&P.na.length?' · '+ru('свершений: ')+P.na.length:''))}
   function invAdd(it){if(!it.n&&it.slot&&SLOTS.includes(it.slot)&&better(it))tip('up',ru('▲ в сумке — вещь лучше надетой'));if(it.n){const s=P.inv.find(o=>o.slot===it.slot&&o.n);if(s){s.n+=it.n;return true}}if(P.inv.length>=24)return false;P.inv.push(it);return true}
   function usePotion(pt){const s=P.inv.find(o=>o.slot===pt&&o.n);if(!s){say(pt==='potion'?ru('Нет зелий здоровья'):ru('Нет зелий маны'));return}
-    if(pt==='potion'){if(P.hp>=P.mhp)return;heal(P.mhp*(.5+P.st.pot/100)*(has('pact')?.5:1));if(has('tonic'))P.iframe=Math.max(P.iframe||0,1.5);float(P.x,P.y-20,ru('+здоровье'),'#86e39c')}else{if(P.mp>=P.mmp)return;P.mp=Math.min(P.mmp,P.mp+P.mmp*.6);float(P.x,P.y-20,'+мана','#6fa8ff')}
+    if(pt==='potion'){if(P.hp>=P.mhp)return;heal(P.mhp*(.5+P.st.pot/100)*(has('pact')?.5:1)*(mk()>=6?.8:1));if(has('tonic'))P.iframe=Math.max(P.iframe||0,1.5);float(P.x,P.y-20,ru('+здоровье'),'#86e39c')}else{if(P.mp>=P.mmp)return;P.mp=Math.min(P.mmp,P.mp+P.mmp*.6);float(P.x,P.y-20,'+мана','#6fa8ff')}
     s.n--;P.potFl=1;if(!s.n)P.inv.splice(P.inv.indexOf(s),1);beep(520,.12,'sine',.06);updBtns()}
   /* ---------- звук ударов: слои шума и тона с изменением частоты; не больше 12 слоёв сразу, один и тот же звук — не чаще раза в 40 мс ---------- */
   let nzB=null,voices=0;const sfxLast={};
@@ -6059,10 +6128,11 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     if(Math.hypot(P.x-e.x,P.y-e.y)<60+P.r)hurt(e.dmg,null,e.name);for(const o of ents)if(!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<60+o.r){o.hp-=e.dmg;if(o.hp<=0)killEnemy(o)}}
   function bossAI(e,dt,an){
     if(e.ph===1&&e.hp<e.mhp/2){e.ph=2;e.ab=e.ab.concat(e.ab2);e.abT=Math.min(e.abT,1);say(e.name+ru(' в ярости!'));shake=.4;fx.push({x:e.x,y:e.y,t:.5,k:'ring',r:90,col:'#ff5b3a'});sfx('roar',1.3);hitStop(150);e.intro=1;bossBan={t:2,n:e.name+ru(' в ярости!'),s:ru('Вторая фаза: атакует чаще'),col:'#ff2f5a'}}
+    if(e.ph===2&&mk()>=4&&e.hp<e.mhp/4){e.ph=3;e.abT=Math.min(e.abT,.6);shake=.5;sfx('roar',1.5);hitStop(150);bossBan={t:2,n:e.name+ru(' в бешенстве!'),s:ru('Третья фаза: знак бездны'),col:'#c026ff'}}
     if(e.spiral>0){e.spiral-=dt;e.spT=(e.spT||0)-dt;if(e.spT<=0){const n=e.ph>1?3:2;e.spT=.1;e.spA=(e.spA||0)+.38;for(let i=0;i<n;i++)enemyShoot(e,e.spA+i*Math.PI*2/n,{sp:150,col:e.col,r:5},.55)}}
     if(e.dash>0){e.dash-=dt;move(e,e.dvx*dt,e.dvy*dt);if(Math.hypot(P.x-e.x,P.y-e.y)<e.r+P.r+4&&e.cd<=0){hurt(e.dmg*1.5,e);e.cd=.8;shake=.3}return true}
     if(e.cast){e.cast.t-=dt;if(e.cast.t<=0){const c=e.cast;e.cast=null;bossDo(e,c)}return true}
-    e.abT-=dt;if(e.abT<=0){const ab=pick(e.ab);e.abT=(3.2+Math.random()*1.5)*(e.ph>1?.6:1);const c={ab,t:ab==='slam'?.9:ab==='charge'?.75:.6,max:0,a:an};c.max=c.t;
+    e.abT-=dt;if(e.abT<=0){const ab=pick(e.ab);e.abT=(3.2+Math.random()*1.5)*(e.ph>2?.42:e.ph>1?.6:1);const c={ab,t:ab==='slam'?.9:ab==='charge'?.75:.6,max:0,a:an};c.max=c.t;
       if(ab==='slam'){c.pts=[{x:P.x,y:P.y}];for(let i=0;i<2;i++)c.pts.push({x:P.x+(Math.random()-.5)*150,y:P.y+(Math.random()-.5)*150})}
       e.cast=c;return true}
     return false}
@@ -6194,7 +6264,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   /* ---------- save ---------- */
   const plain=o=>{const r={};for(const k in o)if(k!=='cast'&&k!=='hitWall')r[k]=o[k];return r};
   function save(){if(!P||over||!map)return;saveMeta();
-    store.set('rpg.save',{v:2,cls:P.cls,lvl:P.lvl,xp:P.xp,gold:P.gold,eq:P.eq,inv:P.inv,tal:P.tal,bk:P.bk,buf:P.buf,gifts:P.gifts,runes:P.runes,ch:P.ch||null,discF:P.discF||0,curse:P.curse,rs:P.rs,hp:Math.ceil(P.hp),mp:Math.floor(P.mp),floor,uid,
+    store.set('rpg.save',{v:2,cls:P.cls,lvl:P.lvl,xp:P.xp,gold:P.gold,eq:P.eq,inv:P.inv,tal:P.tal,bk:P.bk,buf:P.buf,gifts:P.gifts,runes:P.runes,ch:P.ch||null,discF:P.discF||0,mark:P.mark||0,relic:P.relic||null,curse:P.curse,rs:P.rs,hp:Math.ceil(P.hp),mp:Math.floor(P.mp),floor,uid,
       fl:{map:Array.from(map).join(''),seen:Array.from(seen).join(''),hid:Array.from(hid).join(''),px:P.x,py:P.y,stairs,stairs2,stairsOn,ents:ents.filter(e=>!e.dead).map(plain),chests,drops:drops.filter(d=>!d.taken),traps,shrines,cracks,merchant,smith,shopItems,sw:P.swUsed,ph:P.phUsed,ev}})}
   function restore(sv){const f=sv.fl,u=s=>Uint8Array.from(s,c=>c.charCodeAt(0)-48);MW=58;MH=42;map=u(f.map);seen=u(f.seen);hid=f.hid?u(f.hid):new Uint8Array(MW*MH);
     stairs=f.stairs;stairs2=f.stairs2||null;burns=[];stairsOn=f.stairsOn;ents=f.ents||[];ents.forEach(e=>{e.dash=0;e.wind=0;e.aim=0});boss=ents.find(e=>e.boss)||null;if(!boss&&floor%5===0)stairsOn=true;chests=f.chests||[];drops=f.drops||[];traps=f.traps||[];shrines=f.shrines||[];cracks=f.cracks||[];
@@ -6581,10 +6651,15 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
   function openAltar(){paused=true;panel.hidden=false;panel.innerHTML='';const h=a.el('div','rp-head',panel);a.el('b','',h,ru('Алтарь осколков'));a.el('span','',h,ru('Осколков: ')+meta.sh);a.btn('Назад',h,startScreen);
     a.el('p','rp-tip',panel,ru('Осколки бездны дают после каждой смерти: 2 за этаж, 6 за босса и немного за уровень героя. Усиления действуют на всех героев.'));
     const list=a.el('div','rp-shop',panel);
-    for(const [k,n,d,mx] of MUP){const r=mu(k),c=mcost(r),row=a.el('div','rp-offer',list),dd=a.el('div','',row);a.el('b','',dd,n+' · '+r+' / '+mx);a.el('small','',dd,d+ru(' за уровень'));
+    a.el('b','',list,ru('Усиления'));
+    for(const [k,n,d,mx] of MUP){const r=mr(k),c=mcost(r),row=a.el('div','rp-offer',list),dd=a.el('div','',row);a.el('b','',dd,n+' · '+r+' / '+mx);a.el('small','',dd,d+ru(' за уровень')+(mx>5?ru(' (после 5-го — вполовину)'):''));
       const b=a.btn(r>=mx?'Максимум':ru('Купить за ')+c,row,()=>{if(meta.sh<c)return;meta.sh-=c;meta.up[k]=r+1;saveMeta();beep(760,.12,'triangle',.06);openAltar()},'on');b.disabled=r>=mx||meta.sh<c}
     if(!meta.necro){const row=a.el('div','rp-offer',list),dd=a.el('div','',row);a.el('b','',dd,ru('Класс «Некромант»'));a.el('small','',dd,CLS.necro.desc);
-      const b=a.btn(ru('Открыть за ')+NECRO_COST,row,()=>{if(meta.sh<NECRO_COST)return;meta.sh-=NECRO_COST;meta.necro=true;saveMeta();beep(880,.2,'triangle',.07);openAltar()},'on');b.disabled=meta.sh<NECRO_COST}}
+      const b=a.btn(ru('Открыть за ')+NECRO_COST,row,()=>{if(meta.sh<NECRO_COST)return;meta.sh-=NECRO_COST;meta.necro=true;saveMeta();beep(880,.2,'triangle',.07);openAltar()},'on');b.disabled=meta.sh<NECRO_COST}
+    a.el('b','',list,ru('Открытия'));for(const [k,n,d,c] of UNL){const row=a.el('div','rp-offer'+(meta.unl[k]?' rp-me':''),list),dd=a.el('div','',row);a.el('b','',dd,(meta.unl[k]?'✓ ':'')+n);a.el('small','',dd,d);
+      if(!meta.unl[k]){const b=a.btn(ru('Открыть за ')+c,row,()=>{if(meta.sh<c)return;meta.sh-=c;meta.unl[k]=1;saveMeta();beep(880,.2,'triangle',.07);openAltar()},'on');b.disabled=meta.sh<c}}
+    a.el('b','',list,ru('Реликвии (перед забегом — выбор 1 из 3)'));for(const k in REL){const [n,d,c]=REL[k],ok=relOk(k),row=a.el('div','rp-offer'+(ok?' rp-me':''),list),dd=a.el('div','',row);a.el('b','',dd,(ok?'✓ ':'')+n);a.el('small','',dd,d);
+      if(!ok){const b=a.btn(ru('Открыть за ')+c,row,()=>{if(meta.sh<c)return;meta.sh-=c;meta.rel[k]=1;saveMeta();beep(880,.2,'triangle',.07);openAltar()},'on');b.disabled=meta.sh<c}}}
   // летопись: последние 30 забегов и лучшее по классам
   function openLog(){paused=true;panel.hidden=false;panel.innerHTML='';const h=a.el('div','rp-head',panel);a.el('b','',h,ru('Летопись'));a.btn('Назад',h,startScreen);
     const lg=store.get('rpg.log',[])||[];if(!lg.length){a.el('p','rp-tip',panel,ru('Здесь появятся твои забеги — после первой смерти в бездне.'));return}
@@ -6613,7 +6688,10 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     a.btn(ru('Испытания'),top,()=>openChal('day'));a.btn(ru('Настройки'),top,()=>openOpts());a.btn(ru('Алтарь осколков (')+meta.sh+')',top,openAltar);a.btn(ru('Летопись'),top,openLog);a.btn('Кодекс'+' ('+Object.keys(meta.ach).length+'/'+ACH.length+')',top,()=>openCodex(0));
     a.el('b','',panel,sv?ru('Или новый герой (текущий забег пропадёт):'):ru('Выбери героя:'));const cl=a.el('div','rp-classes',panel);
     for(const k in CLS){const C=CLS[k],lk=C.lock&&!meta.necro,b=a.el('button','rp-class',cl);b.type='button';const n=a.el('b','',b,C.name);n.style.color=C.col;a.el('span','',b,lk?ru('Откроется в алтаре осколков за ')+NECRO_COST+'. '+C.desc:C.desc);
-      if(lk)b.disabled=true;else b.onclick=()=>{floor=1;newHero(k);begin()}}}
+      if(lk)b.disabled=true;else b.onclick=()=>{floor=1;newHero(k);P.mark=Math.min(meta.mark||0,meta.markMax);if(navigator.webdriver&&!window.__relic)begin();else openRelic(begin)}}
+    if(meta.markMax>0){const cur=Math.min(meta.mark||0,meta.markMax);a.el('b','',panel,ru('Знак бездны')+(cur?' '+RN[cur]+' · '+ru('осколки ×')+String(1+.25*cur).replace('.',','):''));const mr_=a.el('div','row rp-act',panel);
+      for(let i=0;i<=meta.markMax;i++)a.btn(i?RN[i]:ru('нет'),mr_,()=>{meta.mark=i;saveMeta();startScreen()},i===cur?'on':'');
+      if(cur)a.el('p','rp-tip',panel,MARK.slice(0,cur).join(' · '));{const t=a.el('p','rp-tip',panel,ru('Рекорды со знаком ')+(cur?RN[cur]:ru('нет'))+': '+Object.keys(CLS).map(c=>CLS[c].name+': '+(meta.mrec[c+cur]||'—')).join(' · '));t.style.color='#ffd166'}}}
   const newShell=()=>({x:0,y:0,r:9,face:0,hp:1,mp:1});
   /* ---------- испытание дня и гонка недели ---------- */
   function chalInfo(m){const d=new Date(),ks=Object.keys(MUT);
@@ -6650,7 +6728,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     const add=()=>{clearTimeout(tm);const v=inp.value.trim();if(!v)return;const e=chParse(v);if(!e){msgE.textContent=ru('Код не подошёл — проверь цифры');msgE.style.color='#ff6f91';return}
       chAdd(e);inp.value='';openChal(e.m);say(ru('Результат добавлен: ')+e.nm+', '+ru('этаж ')+e.fl)};
     inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key==='Tab'){ev.preventDefault();add()}});inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(add,600)});a.btn(ru('Добавить'),ib,add)}
-  function loadRun(sv){P={...newShell(),cls:sv.cls,lvl:sv.lvl,xp:sv.xp,gold:sv.gold,eq:sv.eq,inv:sv.inv,tal:sv.tal||{},bk:sv.bk||0,buf:sv.buf||{},gifts:sv.gifts||[],runes:sv.runes||[],ch:sv.ch||null,discF:sv.discF||0,curse:sv.curse||null,rs:sv.rs||{t:0,k:0,lg:0,cu:0}};uid=sv.uid||1000;floor=sv.floor;over=false;
+  function loadRun(sv){P={...newShell(),cls:sv.cls,lvl:sv.lvl,xp:sv.xp,gold:sv.gold,eq:sv.eq,inv:sv.inv,tal:sv.tal||{},bk:sv.bk||0,buf:sv.buf||{},gifts:sv.gifts||[],runes:sv.runes||[],ch:sv.ch||null,discF:sv.discF||0,mark:sv.mark||0,relic:sv.relic||null,curse:sv.curse||null,rs:sv.rs||{t:0,k:0,lg:0,cu:0}};uid=sv.uid||1000;floor=sv.floor;over=false;
     if(sv.fl){restore(sv);recalc();P.hp=Math.max(1,Math.min(P.mhp,sv.hp==null?P.mhp:sv.hp));P.mp=Math.min(P.mmp,sv.mp==null?P.mmp:sv.mp);closePanel();explore();updAction();say(ru('Этаж ')+floor+' · '+world().n)}
     else{recalc();P.hp=P.mhp;P.mp=P.mmp;begin()}}
   function begin(){genFloor();closePanel();updAction();tip('atk',ru('Держи «Атаку» — она сама целится'));tip('mana',ru('◆ на кнопке навыка — цена в мане'));tip('dash',ru('Во время рывка тебя не ранят'))}
@@ -6665,7 +6743,7 @@ reg({id:'rpg',full:true,name:ru('Бездна'),tag:'RPG',desc:ru('Подзем�
     gifts:v=>{P.gifts=v==='all'?Object.keys(GIFT):v||[];recalc();return P.gifts.length},runes:v=>{P.runes=v==='all'?RUNE[P.cls].map(r=>r[0]):v||[];updBtns();return P.runes.length},runeDrop:()=>{runeDrop(1);return P.runes.slice()},
     tal:o=>{P.tal=o||{};recalc();return freePts()},has:k=>has(k),st:()=>({dmg:P.st.dmg,aspd:P.st.aspd,crit:P.st.crit,syn:P.st.syn}),eqSet:(si,n)=>{const sl=['helm','armor','ring','amulet','weapon'];for(let i=0;i<5;i++){const it=genItem(floor,sl[i],1);it.rar=1;if(i<n){it.sx=si;it.name=it.base+' '+SUF[si]}else{it.sx=(si+1+i)%SUF.length;it.name=it.base+' '+SUF[it.sx]}P.eq[sl[i]]=it}recalc();return P.st},
     cls:c=>{newHero(c);floor=1;genFloor();updBtns();return P.cls},seedSig:(seed,f)=>{P.ch={m:'day',id:1,seed,cu:['dark']};floor=f;genFloor();const s=Array.from(map).join('')+'|'+ents.map(e=>e.t+Math.round(e.x)+','+Math.round(e.y)).join(';')+'|'+chests.length+'|'+shrines.map(q=>q.k).join(',');P.ch=null;P.curse=null;let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h},
-    chal:m=>{const I=chalInfo(m);chStart(I,I.cls||'war');return{id:I.id,cls:P.cls,curse:P.curse}},openChal:m=>openChal(m),chCode:e=>chCode(e),chParse:s=>chParse(s),chList:(m,id)=>chList(m,id),chalInfo:m=>chalInfo(m),openMap:()=>openMap(),openOpts:()=>openOpts(),ev:k=>{placeEv(k);return ev&&ev.k},toEv:()=>{if(!ev)return false;P.x=ev.x;P.y=ev.y+(EVN[ev.k]?16:0);return true},evSt:()=>ev&&{k:ev.k,st:ev.st,n:ev.n},pot:()=>invAdd(potion('potion',3)),allies:()=>allies.length,streak:()=>{let n=0;for(const e of ents)if(!e.dead&&!e.dormant&&!e.boss&&n<6){killEnemy(e);n++}return P.ks||0},bossCam:()=>{if(!boss)return false;boss.aggro=true;boss.intro=0;update(.02);return !!camF},musTick:()=>{musTick();return musN},graves:()=>shrines.filter(q=>q.k==='grave').length,talAll:()=>{const o={};TAL[P.cls].forEach(([,l])=>l.forEach(t=>o[t[0]]=t[3]));P.tal=o;P.lvl=Math.max(P.lvl,40);recalc();return CAPS[P.cls].every(has)},
+    chal:m=>{const I=chalInfo(m);chStart(I,I.cls||'war');return{id:I.id,cls:P.cls,curse:P.curse}},openChal:m=>openChal(m),chCode:e=>chCode(e),chParse:s=>chParse(s),chList:(m,id)=>chList(m,id),chalInfo:m=>chalInfo(m),openMap:()=>openMap(),openOpts:()=>openOpts(),ev:k=>{placeEv(k);return ev&&ev.k},toEv:()=>{if(!ev)return false;P.x=ev.x;P.y=ev.y+(EVN[ev.k]?16:0);return true},evSt:()=>ev&&{k:ev.k,st:ev.st,n:ev.n},pot:()=>invAdd(potion('potion',3)),mark:v=>{P.mark=v;return mk()},start:()=>startScreen(),relicK:()=>P.relic||null,bossHp:f=>{if(!boss)return null;boss.aggro=true;boss.hp=boss.mhp*f;update(.02);return boss.ph},meta:()=>({markMax:meta.markMax,deep:meta.deep,unl:meta.unl,rel:meta.rel,mrec:meta.mrec,sh:meta.sh}),setMeta:o=>{Object.assign(meta,o);saveMeta()},relic:k=>{giveRelic(k);return{lvl:P.lvl,gold:P.gold,gifts:P.gifts.length,runes:P.runes.length}},allies:()=>allies.length,streak:()=>{let n=0;for(const e of ents)if(!e.dead&&!e.dormant&&!e.boss&&n<6){killEnemy(e);n++}return P.ks||0},bossCam:()=>{if(!boss)return false;boss.aggro=true;boss.intro=0;update(.02);return !!camF},musTick:()=>{musTick();return musN},graves:()=>shrines.filter(q=>q.k==='grave').length,talAll:()=>{const o={};TAL[P.cls].forEach(([,l])=>l.forEach(t=>o[t[0]]=t[3]));P.tal=o;P.lvl=Math.max(P.lvl,40);recalc();return CAPS[P.cls].every(has)},
     talGet:()=>P.tal,openTal:()=>openTal(),close:()=>closePanel(),smith:()=>{P.gold+=1e5;openSmith()},affN:()=>SLOTS.map(k=>P.eq[k]?Object.keys(P.eq[k].aff).length:0),
     setDelta:(si,n)=>{const st=cur.dbgDo.eqSet(si,n),k=SETB[si][0],v1=st[k];SLOTS.forEach((q,i)=>{P.eq[q].sx=(si+1+i)%SUF.length});recalc();return Math.round((v1-P.st[k])*100)/100},
     legs:(l1,l2)=>{const w=genItem(floor,'weapon',3),r=genItem(floor,'ring',3);w.leg=l1;r.leg=l2;P.eq.weapon=w;P.eq.ring=r;recalc();return P.st.syn},skCost:i=>skCost(i),toGift:()=>{const s=shrines.find(q=>q.k==='gift'&&!q.used);if(!s)return false;P.x=s.x;P.y=s.y+16;return true},toFork:()=>{if(!stairs2)return false;P.x=(stairs2.tx+.5)*TS;P.y=(stairs2.ty+.5)*TS;return stairs2.k},

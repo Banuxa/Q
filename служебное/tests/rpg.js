@@ -61,6 +61,13 @@ for(const c of ['war','mage','hunt','necro']){await run('cls',c);await run('god'
  await run('setFloor',3);await run('ev','wmer');await run('pot');await run('toEv');await run('step',1);await p.keyboard.press('KeyE');await p.waitForTimeout(60);await p.click('.rpg-ov .btn:has-text("Отдать зелье")');const w=await run('evSt');
  console.log(mode,'события: арена',st1,'->',JSON.stringify(e),'| засада',n0,'->',n1,'| союзник',al,'| стол',g.n,'| торговец',w.st);
  if(st1!==1||e.st!==2||e.n!==3)errs.push(mode+': арена не прошла');if(n1<n0+4)errs.push(mode+': засада не случилась');if(al<1||g.n!==3||w.st!==1)errs.push(mode+': пленник, стол или торговец не работают')}
+// волна 8: знак IV даёт боссу третью фазу, реликвии, выбор реликвии перед забегом, знаки на стартовом экране
+{await run('mark',4);await run('setFloor',5);const p2=await run('bossHp',.45),p3=await run('bossHp',.2);await run('mark',0);const rl=await run('relic','r_xp');
+ await run('setMeta',{markMax:2,mark:1});await p.evaluate(()=>{window.__relic=true});await run('start');const mb=await p.locator('.rpg-ov .btn:has-text("II")').count();
+ await p.click('.rp-classes .rp-class:has-text("Воин")');await p.waitForTimeout(60);const rc=await p.locator('.rp-gifts .rp-class').count();await p.click('.rp-gifts .rp-class >> nth=0');const rk=await run('relicK'),s8=await d();
+ await p.evaluate(()=>{window.__relic=false});await run('setMeta',{markMax:0,mark:0});
+ console.log(mode,'знаки: фазы босса',p2,p3,'| реликвия',JSON.stringify(rl),'| выбор: кнопок знака',mb,'реликвий',rc,'взята',rk);
+ if(p2!==2||p3!==3)errs.push(mode+': третья фаза босса со знаком не включилась');if(rl.lvl<2||mb<1||rc!==3||!rk||s8.paused)errs.push(mode+': реликвии или знаки не работают');await run('god',1)}
 await run('cls','hunt');await run('god',1);
 console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
 // тайная комната и святилище
