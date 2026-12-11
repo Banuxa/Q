@@ -33,7 +33,7 @@ for(const ch of day)await p.keyboard.press(PH[ch]);await p.keyboard.press('Enter
 ok(await p.isVisible('#ov'),'после угаданного слова нет итога');ok(/Угадано/.test(await p.textContent('#ovt')),'итог: '+await p.textContent('#ovt'));
 const sv=await p.evaluate(()=>JSON.parse(localStorage.getItem('arc.wd.day')));ok(sv.done==='win'&&sv.g.length===2,'слово дня не сохранено');
 // повторное открытие: доска на месте
-await open();await p.waitForTimeout(300);ok(await p.$$eval('.wdt.s2',t=>t.length)===5,'угаданная строка не восстановилась');
+await open();await p.waitForTimeout(300);ok(await p.$$eval('.wdr',rs=>rs.filter(r=>[...r.querySelectorAll('.wdt')].every(t=>t.classList.contains('s2'))).length)===1,'угаданная строка не восстановилась');   // считаем целиком зелёные строки: в первой попытке тоже бывают буквы на месте
 // «Ещё раз» → тренировка
 await p.evaluate(()=>{againReq=true;openGame(cur)});await p.waitForTimeout(300);
 const fr=await p.evaluate(()=>({m:store.get('wd.mode'),f:store.get('wd.free',null)}));ok(fr.m==='free'&&fr.f&&!fr.f.g.length,'не перешли в тренировку');

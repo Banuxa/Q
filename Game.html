@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.25.1';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.25.2';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1630,6 +1630,12 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
  [data-mode=phone] #view .stats>span{max-width:50px}
  [data-mode=phone] #view .stats>span>span,[data-mode=phone] #view .stats b{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  [data-mode=phone] #view .stats b{font-size:14px}
+ /* длинное число (10 000 фишек, 123 456 очков) не обрезается многоточием в колонке 50 px — шрифт мельче */
+ [data-mode=phone] #view .stats b[data-n="6"]{font-size:12.5px}
+ [data-mode=phone] #view .stats b[data-n="7"]{font-size:11px}
+ [data-mode=phone] #view .stats b[data-n="8"]{font-size:9.5px}
+ [data-mode=phone] #view .stats b[data-n="9"]{font-size:8.5px}
+ [data-mode=phone] #view .stats b[data-n="10"]{font-size:7.5px}
  [data-mode=phone] #view .bmenu{left:calc(100% + 6px);right:auto;top:0;max-height:calc(100vh - 16px)}
  [data-mode=phone] .board{--cs:calc((100vh - 40px)/8)}
  [data-mode=phone] .sea{--bs:calc((100vh - 98px)/10)}
@@ -2633,6 +2639,8 @@ const stage=$('#stage'),ov=$('#ov');
 let cur=null,api=null,filter=ru('Все'),againReq=false;
 const fmtBest=(g,v)=>v==null?'—':(g.fmt?g.fmt(v):String(v));
 
+/* число в панели: длина в data-n — в узкой колонке ландшафта телефона длинные числа набираются мельче */
+function numLen(el,v){el.textContent=v;el.dataset.n=Math.min(10,el.textContent.length)}
 function makeApi(g){
   const subs=[],down=new Set(),fns=[];
   const a={
@@ -2658,8 +2666,8 @@ function makeApi(g){
     canvas(w,h,reserve=230){reserve+=devMode==='monitor'?80:0;const c=a.el('canvas','cv');const d=Math.max(window.devicePixelRatio||1,1.5);c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width='min(100%, '+Math.round(w*1.8)+'px, calc((100vh - '+reserve+'px) * '+(w/h).toFixed(4)+'))';c.style.minWidth=Math.min(w,280)+'px';const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{c,x}},
     pos(e,c,w,h){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height}},
     swipe(el,fn){let sx=0,sy=0,on=false;a.on(el,'pointerdown',e=>{sx=e.clientX;sy=e.clientY;on=true});a.on(el,'pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;fn(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'))})},
-    score(v,label){$('#score').textContent=v;if(label!=null)$('#slabel').textContent=label},
-    showBest(key){$('#best').textContent=fmtBest(g,store.get('best.'+(key||g.id),null));$('#mbest').textContent=$('#blabel').textContent+': '+$('#best').textContent},
+    score(v,label){numLen($('#score'),v);if(label!=null)$('#slabel').textContent=label},
+    showBest(key){numLen($('#best'),fmtBest(g,store.get('best.'+(key||g.id),null)));$('#mbest').textContent=$('#blabel').textContent+': '+$('#best').textContent},
     best(v,key){const k='best.'+(key||g.id),b=store.get(k,null);const better=b==null||(g.lower?v<b:v>b);if(better)store.set(k,v);a.showBest(key);return better},
     over(t,s){ov.hidden=false;$('#ovt').textContent=t;$('#ovs').textContent=s||'';$('#ovr').focus()},
     finish(t,s,v,key){const nb=v!=null&&a.best(v,key);a.over(t,s+(nb?ru(' · новый рекорд!'):''));if(nb)beep(880,.25,'triangle',.08)},
@@ -2678,7 +2686,7 @@ function openGame(g,remote){
   $('#menu').hidden=true;$('#desk').hidden=true;$('#netv').hidden=true;$('#view').hidden=false;ov.hidden=true;pushRecent(g.id);if(window.__ready){closeStart();renderTaskApps();phShow(false)}
   $('#gname').textContent=$('#mname').textContent=g.name;$('#hint').textContent=$('#mhint').textContent=g.hint||'';menuOpen(false);document.documentElement.classList.add('ingame');applyFull();
   if(devMode==='phone'&&autoFs&&(!navigator.userActivation||navigator.userActivation.isActive))goFull();
-  $('#slabel').textContent=g.scoreLabel||ru('Счёт');$('#blabel').textContent=g.bestLabel||'Рекорд';$('#score').textContent='0';
+  $('#slabel').textContent=g.scoreLabel||ru('Счёт');$('#blabel').textContent=g.bestLabel||'Рекорд';numLen($('#score'),'0');
   stage.innerHTML='';clearOpts();
   api=makeApi(g);api.again=againReq;againReq=false;api.showBest();try{g.start(api)}catch(e){gameCrash(e);return}if(devMode==='phone'||isFull())liftOpts();fitStage();setTimeout(fitSoon,150);
   if(netNow){netGameOpen=g.id;if(!remote||(NET.role==='host'&&isMulti(g.id)))NET.send({t:'open',game:g.id},null,remote&&remote.pc?remote:null)}

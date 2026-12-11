@@ -55,6 +55,11 @@ for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height
  await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);await p.evaluate(()=>openGame(games.find(g=>g.id==='words')));await p.waitForTimeout(400);
  const r=await p.evaluate(()=>{const k=[...document.querySelectorAll('.btn.wk:not(.wide)')].map(e=>e.getBoundingClientRect());return{w:Math.min(...k.map(q=>q.width)),l:Math.min(...k.map(q=>q.left)),r:Math.max(...k.map(q=>q.right)),sw:document.documentElement.scrollWidth-innerWidth}});
  if(r.w<25.5)errs.push('слова 360×720: клавиши '+r.w.toFixed(1)+' px');if(r.l<0||r.r>360||r.sw>1)errs.push('слова 360×720: клавиатура не помещается в окно');console.log('слова 360×720: клавиши',r.w.toFixed(1),'px');await ctx.close()}
+// панель в ландшафте телефона (колонка 50 px): длинный счёт («10 000» фишек в Покере) виден целиком, без многоточия
+{const ctx=await b.newContext({viewport:{width:720,height:290},isMobile:true,hasTouch:true});await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.full','false')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('счёт 720×290: '+e.message));
+ await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);await p.evaluate(()=>{window.__pkFast=1;openGame(games.find(g=>g.id==='poker'))});await p.waitForTimeout(400);
+ const cut=await p.evaluate(()=>['10 000','123 456','1 234 567','12 345 678'].filter(v=>{api.score(v);const e=document.querySelector('#score');return e.scrollWidth>e.parentElement.clientWidth+1||e.scrollWidth>e.clientWidth+1}));
+ if(cut.length)errs.push('счёт 720×290: обрезается '+cut.join(', '));console.log('счёт 720×290: длинные числа целиком',!cut.length);await ctx.close()}
 // screen.html: показывает размер окна и открывает аркаду в рамке в нужном режиме
 {const ctx=await b.newContext({viewport:{width:1366,height:768}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('screen.html: '+e.message));
  await p.goto('file://'+path.resolve(__dirname,'..','screen.html'));await p.waitForTimeout(1200);const vp=(await p.textContent('#vp')).replace(/\s/g,'');const disp=(await p.textContent('#disp')).replace(/\s/g,'');
