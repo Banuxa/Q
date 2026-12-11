@@ -31,6 +31,16 @@ for(const f of [5,10]){await run('setFloor',f);await run('kill');const s=await d
  console.log(mode,'опасный спуск:',k,'-> этаж',s.floor,'проклятие',s.curse);if(s.floor!==4||s.curse!==k||s.stairs2)errs.push(mode+': опасный спуск не сработал')}}
 // все дары сразу: бой без ошибок
 {await run('setFloor',8);await run('gifts','all');await p.keyboard.down('Space');for(let i=0;i<5;i++){await p.keyboard.press('KeyK');await p.keyboard.press('KeyL');await p.keyboard.press('ShiftLeft');await run('step',10)}await p.keyboard.up('Space');await run('step',60);await run('gifts',[])}
+// волна 3: вершины веток и все руны у каждого класса — бой без ошибок; мастерство; наборы; связь легендарок; руна в кнопке; перековка одного свойства
+for(const c of ['war','mage','hunt','necro']){await run('cls',c);await run('god',1);await run('setFloor',8);if(!await run('talAll'))errs.push(mode+' '+c+': вершины веток не действуют');await run('runes','all');await run('gifts','all');
+  await p.keyboard.down('Space');for(let i=0;i<5;i++){await p.keyboard.press('KeyK');await p.keyboard.press('KeyL');await p.keyboard.press('ShiftLeft');await run('step',12)}await p.keyboard.up('Space');await run('step',60);await run('gifts',[]);await run('runes',[])}
+{await run('openTal');const caps=await p.locator('.rp-tn.cap').count(),mast=await p.locator('.rp-mast').count();await p.click('.rp-mast');await p.click('.rpg-ov .btn:has-text("Изучить")');const t=await run('talGet');await run('close');await run('tal',{});
+ console.log(mode,'таланты: вершин',caps,'мастерство',t.mast);if(caps!==3||mast!==1||t.mast!==1)errs.push(mode+': вершины веток или мастерство не показаны')}
+{const d2=await run('setDelta',0,2),d3=await run('setDelta',0,3),d1=await run('setDelta',7,1);console.log(mode,'наборы: 2 вещи',d2,'3 вещи',d3,'1 вещь',d1);if(d2!==8||d3!==20||d1!==0)errs.push(mode+': бонус набора неверный')}
+{const sy=await run('legs','frost','chain');if(!sy.fc||sy.bv)errs.push(mode+': связь легендарок не включилась')}
+{await run('runes',[]);const r=await run('runeDrop');await p.waitForTimeout(50);const dots=await p.locator('.rb.rune').count();console.log(mode,'руна:',r,'точек на кнопках',dots);if(r.length!==1||dots!==1)errs.push(mode+': руна не вставилась в навык')}
+{await run('gear',8);const n0=await run('affN');await run('smith');await p.click('.rpg-ov .btn:has-text("Одно свойство") >> nth=0');await p.click('.rp-one .btn >> nth=0');const n1=await run('affN');await run('close');
+ console.log(mode,'перековка одного свойства:',JSON.stringify(n0),'->',JSON.stringify(n1));if(JSON.stringify(n0)!==JSON.stringify(n1))errs.push(mode+': перековка одного свойства сломала вещь')}
 console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
 // тайная комната и святилище
 let found=false;for(let t=0;t<15&&!found;t++){await run('setFloor',3);if(await run('toCrack')){await run('step',1);const s=await d();if(s.act==='crack'){await p.keyboard.press('KeyE');await run('step',1);const s2=await d();found=s2.act!=='crack'}}}
