@@ -41,6 +41,13 @@ for(const c of ['war','mage','hunt','necro']){await run('cls',c);await run('god'
 {await run('runes',[]);const r=await run('runeDrop');await p.waitForTimeout(50);const dots=await p.locator('.rb.rune').count();console.log(mode,'руна:',r,'точек на кнопках',dots);if(r.length!==1||dots!==1)errs.push(mode+': руна не вставилась в навык')}
 {await run('gear',8);const n0=await run('affN');await run('smith');await p.click('.rpg-ov .btn:has-text("Одно свойство") >> nth=0');await p.click('.rp-one .btn >> nth=0');const n1=await run('affN');await run('close');
  console.log(mode,'перековка одного свойства:',JSON.stringify(n0),'->',JSON.stringify(n1));if(JSON.stringify(n0)!==JSON.stringify(n1))errs.push(mode+': перековка одного свойства сломала вещь')}
+// волна 5: раскладка «под большой палец», прозрачность, большая карта
+{await run('openOpts');await p.click('.rpg-ov .btn:has-text("Под большой палец")');await p.click('.rpg-ov .btn:has-text("Полупрозрачные")');await run('close');await p.waitForTimeout(80);
+ const th=await p.evaluate(()=>{const r=document.querySelector('.rpg');return{thumb:r.classList.contains('thumb'),full:document.documentElement.classList.contains('full'),bag:!!r.querySelector(':scope>.rb.bag'),pots:r.querySelectorAll('.rpg-pots .rb').length}});
+ await p.tap('.rb.skill');await run('step',20);await run('openMap');const mp=await p.locator('.rp-map').count();await run('close');
+ await run('openOpts');await p.click('.rpg-ov .btn:has-text("Обычная")');await p.click('.rpg-ov .btn:has-text("Яркие")');await run('close');const back=await p.evaluate(()=>document.querySelector('.rpg').classList.contains('thumb'));
+ console.log(mode,'раскладка:',JSON.stringify(th),'карта',mp,'обратно обычная',!back);if((th.full&&(!th.thumb||!th.bag||th.pots!==2))||mp!==1||back)errs.push(mode+': раскладка или карта не работают')}
+await run('cls','hunt');await run('god',1);
 console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
 // тайная комната и святилище
 let found=false;for(let t=0;t<15&&!found;t++){await run('setFloor',3);if(await run('toCrack')){await run('step',1);const s=await d();if(s.act==='crack'){await p.keyboard.press('KeyE');await run('step',1);const s2=await d();found=s2.act!=='crack'}}}
