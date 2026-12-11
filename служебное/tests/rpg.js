@@ -22,6 +22,15 @@ const worlds=new Set();for(let f=1;f<=25;f++){await run('setFloor',f);const s=aw
   if(f%5===0){const b0=await run('bossHalf');await run('step',60);const b1=await run('boss');if(b1&&b1.ph!==2)errs.push(mode+': этаж '+f+' — босс не перешёл во вторую фазу')}}
 // босс убит — лестница открыта, полоска босса пропадает (раньше босс считался «миньоном» и лестница не открывалась)
 for(const f of [5,10]){await run('setFloor',f);await run('kill');const s=await d();if(!s.stairsOn||s.boss)errs.push(mode+': этаж '+f+' — после убийства босса лестница закрыта');}
+// дар бездны после босса: выбор 1 из 3 отдельной кнопкой
+{await run('setFloor',5);await run('gifts',[]);await run('kill');if(!await run('toGift'))errs.push(mode+': после босса нет дара бездны');await run('step',1);await p.keyboard.press('KeyE');await p.waitForTimeout(80);
+ const n=await p.locator('.rp-gifts .rp-class').count();await p.click('.rp-gifts .rp-class >> nth=0');await p.click('.rpg-ov .btn:has-text("Взять дар")');const s=await d();
+ console.log(mode,'дар бездны: карточек',n,'взят',JSON.stringify(s.gifts));if(n!==3||!s.gifts||s.gifts.length!==1||s.paused)errs.push(mode+': дар бездны не выбрался')}
+// опасный спуск: вторая лестница ведёт на этаж с проклятием
+{let k=null;for(let t=0;t<20&&!k;t++){await run('setFloor',3);k=await run('toFork')}if(!k)errs.push(mode+': нет опасной лестницы');else{await run('step',1);await p.keyboard.press('KeyE');await p.waitForTimeout(80);await p.click('.rpg-ov .btn:has-text("Спуститься")');const s=await d();
+ console.log(mode,'опасный спуск:',k,'-> этаж',s.floor,'проклятие',s.curse);if(s.floor!==4||s.curse!==k||s.stairs2)errs.push(mode+': опасный спуск не сработал')}}
+// все дары сразу: бой без ошибок
+{await run('setFloor',8);await run('gifts','all');await p.keyboard.down('Space');for(let i=0;i<5;i++){await p.keyboard.press('KeyK');await p.keyboard.press('KeyL');await p.keyboard.press('ShiftLeft');await run('step',10)}await p.keyboard.up('Space');await run('step',60);await run('gifts',[])}
 console.log(mode,'миры:',[...worlds].join(', '));if(worlds.size!==4)errs.push(mode+': миров '+worlds.size);
 // тайная комната и святилище
 let found=false;for(let t=0;t<15&&!found;t++){await run('setFloor',3);if(await run('toCrack')){await run('step',1);const s=await d();if(s.act==='crack'){await p.keyboard.press('KeyE');await run('step',1);const s2=await d();found=s2.act!=='crack'}}}
