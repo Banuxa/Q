@@ -80,6 +80,18 @@ await p.evaluate(()=>{const m=store.get('rpg.meta',{});m.sh=200;store.set('rpg.m
 await p.click('.rpg-ov .btn:has-text("Алтарь")');await p.click('.rpg-ov .btn:has-text("Открыть за")');await p.click('.rp-offer:has-text("Крепость") .btn');await p.click('.rpg-ov .btn:has-text("Назад")');
 await p.click('.rp-class:has-text("Некромант")');await p.waitForTimeout(100);await p.keyboard.press('KeyK');await p.keyboard.press('KeyK');await run('step',2);await p.keyboard.press('KeyL');s=await d();
 console.log(mode,'некромант: скелетов',s.allies,'| усиления',JSON.stringify(s.meta.up));if(s.cls!=='necro'||s.allies<1)errs.push(mode+': некромант не поднял скелета');if(!s.meta.up.hp)errs.push(mode+': усиление в алтаре не купилось');
+// волна 4: этажи по сиду одинаковы, код результата читается обратно, испытание дня и надгробие друга
+{const a1=await run('seedSig',12345,3),a2=await run('seedSig',12345,3),b1=await run('seedSig',777,3),c1=await run('seedSig',12345,7),c2=await run('seedSig',12345,7);
+ console.log(mode,'сид: одинаковые',a1===a2&&c1===c2,'разные',a1!==b1);if(a1!==a2||c1!==c2||a1===b1)errs.push(mode+': генерация по сиду не повторяется')
+ const e={m:'day',id:20261211,fl:17,t:1234,cls:'mage',nm:'Бенжамин 2'},code=await run('chCode',e),back=await run('chParse',code),bad=await run('chParse',code.slice(0,-1)+((+code.slice(-1)+1)%10));
+ console.log(mode,'код результата:',code.length,'цифр',JSON.stringify(back));if(!back||back.fl!==17||back.t!==1234||back.cls!=='mage'||back.nm!=='БЕНЖАМИН 2'||bad)errs.push(mode+': код результата не читается')
+ const I=await run('chalInfo','day');await p.evaluate(([id,c])=>{store.set('rpg.ch',[]);const l=store.get('rpg.ch',[]);l.push({m:'day',id,nm:'ДРУГ',cls:'war',fl:2,t:100});store.set('rpg.ch',l)},[I.id]);
+ const st=await run('chal','day');await run('god',1);let s=await d();if(st.curse!==I.cu[0]||s.floor!==1)errs.push(mode+': испытание дня не началось '+JSON.stringify(st));
+ await run('toStairs');await run('kill');await run('step',2);await p.keyboard.press('KeyE');await run('step',2);s=await d();const gv=await run('graves');if(s.floor===2&&gv!==1)errs.push(mode+': нет надгробия друга');
+ await run('god',0);await run('hurt',1e6);await run('hurt',1e6);await p.waitForTimeout(100);
+ const L=await run('chList','day',I.id);console.log(mode,'испытание дня: этаж',s.floor,'надгробий',gv,'таблица',JSON.stringify(L.map(x=>x.nm+':'+x.fl)));if(L.length!==2||!L.some(x=>x.me))errs.push(mode+': результат испытания не записан');
+ await run('openChal','day');const qr=await p.locator('.rp-qr').count();await p.fill('.rp-cin >> nth=1',code);await p.keyboard.press('Enter');await p.waitForTimeout(50);const L2=await run('chList','day',20261211);
+ if(qr!==1||!L2.length)errs.push(mode+': экран испытаний: QR или ввод кода не работают');await run('close');await p.evaluate(()=>store.set('rpg.ch',[]))}
 await run('step',200);
 await ctx.close()}
 await b.close();console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Бездна: всё работает');process.exitCode=errs.length?1:0})();
