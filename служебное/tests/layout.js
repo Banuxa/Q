@@ -59,7 +59,10 @@ for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height
 {const ctx=await b.newContext({viewport:{width:720,height:290},isMobile:true,hasTouch:true});await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.full','false')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('счёт 720×290: '+e.message));
  await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);await p.evaluate(()=>{window.__pkFast=1;openGame(games.find(g=>g.id==='poker'))});await p.waitForTimeout(400);
  const cut=await p.evaluate(()=>['10 000','123 456','1 234 567','12 345 678'].filter(v=>{api.score(v);const e=document.querySelector('#score');return e.scrollWidth>e.parentElement.clientWidth+1||e.scrollWidth>e.clientWidth+1}));
- if(cut.length)errs.push('счёт 720×290: обрезается '+cut.join(', '));console.log('счёт 720×290: длинные числа целиком',!cut.length);await ctx.close()}
+ if(cut.length)errs.push('счёт 720×290: обрезается '+cut.join(', '));console.log('счёт 720×290: длинные числа целиком',!cut.length);
+ // кнопки ≡ и ? на столе Покера: касание попадает в кнопку в квадрате ≥ 44 px (поле стола уменьшено zoom)
+ const hit=await p.evaluate(()=>[...document.querySelectorAll('.kico')].map(e=>{const r=e.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;return [[0,-22],[0,22],[-22,0],[22,0]].every(([dx,dy])=>document.elementFromPoint(cx+dx,cy+dy)===e)}));
+ if(hit.length!==2||!hit.every(Boolean))errs.push('покер 720×290: кнопки ≡/? ловят касание меньше 44 px '+JSON.stringify(hit));console.log('покер 720×290: зона касания ≡/? ≥ 44 px',hit.every(Boolean));await ctx.close()}
 // screen.html: показывает размер окна и открывает аркаду в рамке в нужном режиме
 {const ctx=await b.newContext({viewport:{width:1366,height:768}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('screen.html: '+e.message));
  await p.goto('file://'+path.resolve(__dirname,'..','screen.html'));await p.waitForTimeout(1200);const vp=(await p.textContent('#vp')).replace(/\s/g,'');const disp=(await p.textContent('#disp')).replace(/\s/g,'');

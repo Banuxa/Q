@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.26.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.26.1';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1847,8 +1847,8 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .kpotrow{display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between}
 .kpot{flex:1;display:grid;gap:1px}.kpot b{font-weight:600;font-size:14px}.kpot small{font-size:11px;opacity:.85}
 .kseats.one .kpl{min-width:0;padding:3px 4px}.kseats.one .kch{font-size:12px}
-.kico{flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#d8f0e4;font:600 19px/1 var(--body);cursor:pointer;position:relative}
-.kico::after{content:'';position:absolute;inset:-3px}.kico.on{background:var(--amber);color:#1b1f48;border-color:var(--amber)}
+.kico{flex:0 0 auto;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#d8f0e4;font:600 19px/1 var(--body);cursor:pointer;position:relative}
+.kico::after{content:'';position:absolute;inset:-6px;border-radius:50%}.kico.on{background:var(--amber);color:#1b1f48;border-color:var(--amber)}
 .kpl,.kinfo{position:relative}
 .kpl small.think::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:kdots 1.2s steps(4) infinite}
 @keyframes kdots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
