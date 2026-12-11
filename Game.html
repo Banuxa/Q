@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.25.2';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.26.0';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -211,6 +211,11 @@ const UK={
 "2048! Можно играть дальше.":"2048! Можна грати далі.",
 "Ходов больше нет":"Ходів більше немає",
 "Счёт: ":"Рахунок: ",
+"Мозаика":"Мозаїка",
+"Перетаскивай фигуры на поле 8×8. Заполненный ряд или столбец исчезает. Игра бесконечная — пока есть куда поставить фигуру. Партия сохраняется.":"Перетягуй фігури на поле 8×8. Заповнений ряд або стовпець зникає. Гра нескінченна — поки є куди поставити фігуру. Партія зберігається.",
+"Тяни фигуру снизу на поле (она поднимается над пальцем) · или коснись фигуры, а потом клетки поля · убирай ряды и столбцы, несколько сразу и подряд — больше очков · клавиатура: 1–3 фигура, стрелки, Enter":"Тягни фігуру знизу на поле (вона піднімається над пальцем) · або торкнись фігури, а потім клітинки поля · прибирай ряди й стовпці, кілька одразу й поспіль — більше очок · клавіатура: 1–3 фігура, стрілки, Enter",
+" · серия ×":" · серія ×",
+" · чисто!":" · чисто!",
 "Сапёр":"Сапер",
 "Открой все клетки без мин. Цифра показывает, сколько мин вокруг.":"Відкрий усі клітинки без мін. Цифра показує, скільки мін навколо.",
 "Лучшее время":"Найкращий час",
@@ -225,7 +230,9 @@ const UK={
 "Поле разминировано":"Поле розміновано",
 "Время: ":"Час: ",
 "Падающие фигуры. Собирай сплошные линии, и они исчезают.":"Падаючі фігури. Збирай суцільні лінії, і вони зникають.",
-"◀ ▶ двигать (можно держать) · ⟳ повернуть · ▼ вниз · ⤓ уронить сразу · ‖ пауза":"◀ ▶ рухати (можна тримати) · ⟳ повернути · ▼ вниз · ⤓ скинути одразу · ‖ пауза",
+"◀ ▶ двигать (можно держать) · ⟳ повернуть · ▼ вниз · ⤓ уронить сразу · ⇄ карман — отложить фигуру на потом (раз за фигуру) · ‖ пауза":"◀ ▶ рухати (можна тримати) · ⟳ повернути · ▼ вниз · ⤓ скинути одразу · ⇄ кишеня — відкласти фігуру на потім (раз за фігуру) · ‖ пауза",
+"Карман":"Кишеня",
+"КАРМАН":"КИШЕНЯ",
 " · линий: ":" · ліній: ",
 "Повернуть против часовой":"Повернути проти годинникової",
 "Повернуть":"Повернути",
@@ -1429,6 +1436,13 @@ const UK={
 "Нужно пять букв":"Потрібно п’ять літер",
 "Такого слова нет в словаре":"Такого слова немає в словнику",
 "Попытка ":"Спроба ",
+"Подсказка":"Підказка",
+"Подсказка · ":"Підказка · ",
+"Подсказка: буква «":"Підказка: літера «",
+"» стоит на месте ":"» стоїть на місці ",
+"Все буквы уже открыты":"Усі літери вже відкриті",
+"Подсказок больше нет":"Підказок більше немає",
+"Открыть одну букву загаданного слова (до двух на слово)":"Відкрити одну літеру загаданого слова (до двох на слово)",
 " из 6":" з 6",
 "Угадай слово из пяти букв":"Вгадай слово з п’яти літер",
 "Шутер от первого лица на открытом движке DOOM с бесплатными уровнями Freedoom. Музыка, звук, сохранения, сенсорное управление.":"Шутер від першої особи на відкритому рушії DOOM з безкоштовними рівнями Freedoom. Музика, звук, збереження, сенсорне керування.",
@@ -1720,6 +1734,8 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .wdt.s0{background:#2a2d4a;border-color:#2a2d4a;color:#b9bce0}
 .wdt.s1{background:#d9a53a;border-color:#d9a53a;color:#1c1400}
 .wdt.s2{background:#3fae68;border-color:#3fae68;color:#06180c}
+.wdt.hn{border-color:#3fae68;border-style:dashed;color:rgba(120,220,150,.55)}   /* «Слова»: буква из подсказки в пустой клетке */
+.row.wdh{margin:0}.row.wdh .btn{min-height:44px}
 .wdt.flip{animation:wdflip .42s both}
 @keyframes wdflip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
 .row.wkb{flex-direction:column;flex-wrap:nowrap;gap:6px;width:min(540px,calc(100vw - 24px))}
@@ -3053,6 +3069,7 @@ const ICO={
   snake:['#1f7a4d','<path d="M9 30c5-9 10 9 15 0s10-9 15 0" stroke="#86e39c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="39" cy="30" r="3.5" fill="#d2f8da"/><circle cx="13" cy="15" r="4" fill="#ff6f91"/>'],
   '2048':['#b8742a','<rect x="7" y="13" width="34" height="22" rx="5" fill="#ffd166"/><text x="24" y="29.5" font-size="12" font-weight="700" text-anchor="middle" fill="#5a3300" font-family="Ubuntu,sans-serif">2048</text>'],
   mines:['#3a3f86','<circle cx="24" cy="26" r="9" fill="#14162e"/><g stroke="#14162e" stroke-width="3" stroke-linecap="round"><path d="M24 12v28M10 26h28M14 16l20 20M34 16L14 36"/></g><circle cx="21" cy="23" r="2.5" fill="#fff"/>'],
+  mosaic:['#1e2a5c','<rect x="7" y="7" width="34" height="34" rx="4" fill="#121534"/><g fill="#5ad6e6"><rect x="9" y="9" width="9" height="9" rx="2"/><rect x="19" y="9" width="9" height="9" rx="2"/><rect x="9" y="19" width="9" height="9" rx="2"/></g><g fill="#ffb547"><rect x="30" y="19" width="9" height="9" rx="2"/><rect x="30" y="30" width="9" height="9" rx="2"/><rect x="19" y="30" width="9" height="9" rx="2"/></g><rect x="9" y="30" width="9" height="9" rx="2" fill="#ff6f91"/>'],
   blocks:['#2b2f6e','<g fill="#5ad6e6"><rect x="8" y="26" width="10" height="10" rx="2"/><rect x="19" y="26" width="10" height="10" rx="2"/><rect x="30" y="26" width="10" height="10" rx="2"/></g><rect x="19" y="15" width="10" height="10" rx="2" fill="#a99bff"/><rect x="30" y="15" width="10" height="10" rx="2" fill="#ffb547"/>'],
   breakout:['#3b2a5e','<g><rect x="7" y="10" width="10" height="5" rx="1" fill="#ff6f91"/><rect x="19" y="10" width="10" height="5" rx="1" fill="#ff9b5e"/><rect x="31" y="10" width="10" height="5" rx="1" fill="#ffb547"/><rect x="13" y="17" width="10" height="5" rx="1" fill="#86e39c"/><rect x="25" y="17" width="10" height="5" rx="1" fill="#5ad6e6"/></g><circle cx="28" cy="31" r="3" fill="#ffd166"/><rect x="14" y="37" width="20" height="4" rx="2" fill="#eeedf7"/>'],
   pong:['#14324a','<path d="M24 6v36" stroke="#2a4f6e" stroke-width="2" stroke-dasharray="4 4"/><rect x="8" y="15" width="5" height="16" rx="2" fill="#5ad6e6"/><rect x="35" y="19" width="5" height="16" rx="2" fill="#ff6f91"/><circle cx="25" cy="22" r="3.5" fill="#ffb547"/>'],
@@ -3258,30 +3275,34 @@ reg({id:'mines',name:ru('Сапёр'),tag:'Головоломки',desc:ru('От
 }});
 
 /* ========== 4. Блоки ========== */
-reg({id:'blocks',full:true,name:'Блоки',tag:'Аркада',desc:ru('Падающие фигуры. Собирай сплошные линии, и они исчезают.'),hint:ru('◀ ▶ двигать (можно держать) · ⟳ повернуть · ▼ вниз · ⤓ уронить сразу · ‖ пауза'),start(a){
-  const W=10,H=20,S=24,CW=W*S+124,{x}=a.canvas(CW,H*S,330);
+reg({id:'blocks',full:true,name:'Блоки',tag:'Аркада',desc:ru('Падающие фигуры. Собирай сплошные линии, и они исчезают.'),hint:ru('◀ ▶ двигать (можно держать) · ⟳ повернуть · ▼ вниз · ⤓ уронить сразу · ⇄ карман — отложить фигуру на потом (раз за фигуру) · ‖ пауза'),start(a){
+  const W=10,H=20,S=24,CW=W*S+124,{c,x}=a.canvas(CW,H*S,330);
   const SH=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
   const COL=[C.cyan,C.amber,C.violet,C.green,C.pink,C.blue,C.orange];
   const rot=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse()),rotL=m=>m[0].map((_,i)=>m.map(r=>r[r.length-1-i]));
   const grid=Array.from({length:H},()=>Array(W).fill(0));
-  let bag=[],p,next,score=0,lines=0,level=1,acc=0,dead=false,paused=false;
+  let bag=[],p,next,score=0,lines=0,level=1,acc=0,dead=false,paused=false,hold=-1,held=false;   // карман: hold — отложенная фигура, held — уже меняли за эту фигуру
   const take=()=>{if(!bag.length)bag=shuffle([0,1,2,3,4,5,6]);return bag.pop()};
   const fits=(m,px,py)=>m.every((row,i)=>row.every((v,j)=>{if(!v)return true;const X=px+j,Y=py+i;return X>=0&&X<W&&Y<H&&(Y<0||!grid[Y][X])}));
   const speed=()=>Math.max(0.06,0.8*Math.pow(0.86,level-1));
-  function spawn(){const t=next;next=take();const m=SH[t].map(r=>r.slice());p={m,t,x:((W-m[0].length)/2)|0,y:0};if(!fits(p.m,p.x,p.y)){dead=true;beep(110,.4,'sawtooth');a.finish(ru('Конец игры'),ru('Счёт: ')+score+ru(' · линий: ')+lines,score)}}
+  function spawn(){const t=next;next=take();held=false;place(t)}
+  function place(t){const m=SH[t].map(r=>r.slice());p={m,t,x:((W-m[0].length)/2)|0,y:0};acc=0;if(!fits(p.m,p.x,p.y)){dead=true;beep(110,.4,'sawtooth');a.finish(ru('Конец игры'),ru('Счёт: ')+score+ru(' · линий: ')+lines,score)}}
   function lock(){p.m.forEach((row,i)=>row.forEach((v,j)=>{if(v&&p.y+i>=0)grid[p.y+i][p.x+j]=p.t+1}));
     let k=0;for(let r=H-1;r>=0;r--){if(grid[r].every(v=>v)){grid.splice(r,1);grid.unshift(Array(W).fill(0));k++;r++}}
     if(k){score+=[0,100,300,500,800][k]*level;lines+=k;level=1+Math.floor(lines/10);beep(520+k*120,.12,'triangle')}else beep(200,.03);
     a.score(score);spawn()}
   function drop(){if(fits(p.m,p.x,p.y+1))p.y++;else lock();acc=0}
+  function doHold(){if(held)return;const t=p.t;if(hold<0){hold=t;spawn()}else{const h=hold;hold=t;place(h)}held=true;beep(380,.05,'triangle')}
   next=take();spawn();
   a.key(code=>{if(dead)return;if(code==='KeyP'){paused=!paused;return}if(paused)return;
     if(code==='ArrowLeft'||code==='KeyA'){if(fits(p.m,p.x-1,p.y))p.x--}
     else if(code==='ArrowRight'||code==='KeyD'){if(fits(p.m,p.x+1,p.y))p.x++}
     else if(code==='ArrowDown'||code==='KeyS'){score++;a.score(score);drop()}
     else if(code==='ArrowUp'||code==='KeyW'||code==='KeyX'||code==='KeyZ'){const m=code==='KeyZ'?rotL(p.m):rot(p.m);for(const k of[0,-1,1,-2,2])if(fits(m,p.x+k,p.y)){p.m=m;p.x+=k;break}}
-    else if(code==='Space'){let d=0;while(fits(p.m,p.x,p.y+1)){p.y++;d++}score+=d*2;lock()}});
-  a.pad([{t:'⟲',code:'KeyZ',s:'r',lab:ru('Повернуть против часовой')},{t:'◀',code:'ArrowLeft',rep:85,lab:ru('Влево')},{t:'▼',code:'ArrowDown',rep:55,lab:'Вниз'},{t:'▶',code:'ArrowRight',rep:85,lab:ru('Вправо')},{t:'⟳',code:'ArrowUp',s:'r',lab:ru('Повернуть')},{t:'⤓',code:'Space',s:'r',lab:ru('Уронить')},{t:'‖',code:'KeyP',small:true,s:'r',lab:'Пауза'}]);
+    else if(code==='Space'){let d=0;while(fits(p.m,p.x,p.y+1)){p.y++;d++}score+=d*2;lock()}
+    else if(code==='KeyC'||code==='ShiftLeft'||code==='ShiftRight')doHold()});
+  a.on(c,'pointerdown',e=>{const q=a.pos(e,c,CW,H*S);if(q.x>W*S&&q.y>240&&q.y<340&&!dead&&!paused)doHold()});   // касание кармана на поле — то же, что ⇄
+  a.pad([{t:'⟲',code:'KeyZ',s:'r',lab:ru('Повернуть против часовой')},{t:'◀',code:'ArrowLeft',rep:85,lab:ru('Влево')},{t:'▼',code:'ArrowDown',rep:55,lab:'Вниз'},{t:'▶',code:'ArrowRight',rep:85,lab:ru('Вправо')},{t:'⟳',code:'ArrowUp',s:'r',lab:ru('Повернуть')},{t:'⤓',code:'Space',s:'r',lab:ru('Уронить')},{t:'⇄',code:'KeyC',s:'r',lab:ru('Карман')},{t:'‖',code:'KeyP',small:true,s:'r',lab:'Пауза'}]);
   const cell=(X,Y,col,ghost)=>{if(ghost){x.strokeStyle=col;x.globalAlpha=.45;x.lineWidth=2;x.strokeRect(X+2,Y+2,S-4,S-4);x.globalAlpha=1;return}x.fillStyle=col;rr(x,X+1,Y+1,S-2,S-2,4);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(X+3,Y+3,S-6,4)};
   a.loop(dt=>{
     if(!dead&&!paused){acc+=dt;if(acc>=speed())drop()}
@@ -3293,7 +3314,9 @@ reg({id:'blocks',full:true,name:'Блоки',tag:'Аркада',desc:ru('Пад�
       p.m.forEach((row,i)=>row.forEach((v,j)=>{if(v&&p.y+i>=0)cell((p.x+j)*S,(p.y+i)*S,COL[p.t])}))}
     const px=W*S+16;x.fillStyle=C.dim;x.font='13px Rubik,Ubuntu,sans-serif';x.textAlign='left';x.textBaseline='alphabetic';
     x.fillText(ru('ДАЛЕЕ'),px,26);SH[next].forEach((row,i)=>row.forEach((v,j)=>{if(v){x.fillStyle=COL[next];rr(x,px+j*20,40+i*20,18,18,3);x.fill()}}));
-    x.fillStyle=C.dim;x.fillText(ru('ЛИНИИ'),px,130);x.fillText(ru('УРОВЕНЬ'),px,190);
+    x.fillStyle=C.dim;x.fillText(ru('ЛИНИИ'),px,130);x.fillText(ru('УРОВЕНЬ'),px,190);x.fillText(ru('КАРМАН'),px,262);
+    if(hold>=0){x.globalAlpha=held?.4:1;SH[hold].forEach((row,i)=>row.forEach((v,j)=>{if(v){x.fillStyle=COL[hold];rr(x,px+j*20,276+i*20,18,18,3);x.fill()}}));x.globalAlpha=1}
+    else{x.strokeStyle='#2a2f63';x.lineWidth=1.5;x.setLineDash([4,4]);x.strokeRect(px,276,80,40);x.setLineDash([])}
     x.fillStyle=C.fg;x.font='24px "Russo One",Ubuntu,sans-serif';x.fillText(lines,px,158);x.fillText(level,px,218);
     if(paused)banner(x,W*S,H*S,'Пауза');
   });
@@ -6851,20 +6874,29 @@ reg({id:'words',name:'Слова',tag:'Головоломки',desc:ru('Угад
   const msg=a.el('div','status');
   const grid=a.el('div','wdg'),tiles=[];for(let r=0;r<6;r++){const rw=a.el('div','wdr',grid);tiles.push([...Array(5)].map(()=>a.el('div','wdt',rw)))}
   const kb=a.el('div','row wkb'),keyEl={};
+  // подсказка: открывает одну букву загаданного слова на её месте (до двух на слово, номера мест — в st.h, сохраняются)
+  const HMAX=2;if(!st.h)st.h=[];
+  const hrow=a.el('div','row wdh'),hb=a.btn(ru('Подсказка'),hrow,()=>hint());hb.title=ru('Открыть одну букву загаданного слова (до двух на слово)');
+  const hbUpd=()=>{const n=HMAX-st.h.length;hb.textContent=ru('Подсказка · ')+n;hb.disabled=done||n<=0};
   D.kb.forEach(line=>{const r=a.el('div','wkr',kb);for(const ch of line){
     const b=a.el('button','btn wk'+(ch==='⏎'||ch==='⌫'?' wide':''),r,ch);b.type='button';if(ch==='⌫')b.title=ru('Стереть');if(ch==='⏎')b.title=ru('Проверить слово');
     b.addEventListener('click',()=>press(ch));if(ch!=='⏎'&&ch!=='⌫')keyEl[ch]=b}});
   const stats=()=>store.get('wd.stats',{p:0,w:0,s:0});
   const showScore=()=>a.score(stats().s);a.showBest('words');showScore();
   const say=(t,cls)=>{msg.textContent=t;msg.className='status wdm'+(cls?' '+cls:'')};
-  function paintKeys(){const best={};st.g.forEach(g=>wdScore(g,target).forEach((v,i)=>{const c=g[i];if(best[c]===undefined||v>best[c])best[c]=v}));
+  function paintKeys(){const best={};st.g.forEach(g=>wdScore(g,target).forEach((v,i)=>{const c=g[i];if(best[c]===undefined||v>best[c])best[c]=v}));st.h.forEach(i=>best[target[i]]=2);
     for(const c in keyEl){const v=best[c];keyEl[c].classList.toggle('k0',v===0);keyEl[c].classList.toggle('k1',v===1);keyEl[c].classList.toggle('k2',v===2)}}
   function paintRow(r,anim){const g=st.g[r];if(!g)return;const sc=wdScore(g,target);tiles[r].forEach((t,i)=>{t.textContent=g[i];t.classList.add('f');
     const set=()=>{t.classList.remove('s0','s1','s2');t.classList.add('s'+sc[i])};if(anim){t.classList.add('flip');t.style.animationDelay=i*.12+'s';a.after(i*120+150,set)}else set()})}
-  function paintTyped(){const r=st.g.length;if(r>=6)return;tiles[r].forEach((t,i)=>{t.textContent=typed[i]||'';t.classList.toggle('f',!!typed[i])})}
+  function paintTyped(){const r=st.g.length;if(r>=6)return;tiles[r].forEach((t,i)=>{const hn=!typed[i]&&!done&&st.h.includes(i);t.textContent=typed[i]||(hn?target[i]:'');t.classList.toggle('f',!!typed[i]);t.classList.toggle('hn',hn)})}
+  function hint(){if(done||busy)return;if(st.h.length>=HMAX){say(ru('Подсказок больше нет'));return}
+    const known=new Set(st.h);st.g.forEach(g=>{for(let i=0;i<5;i++)if(g[i]===target[i])known.add(i)});
+    const free=[0,1,2,3,4].filter(i=>!known.has(i));if(!free.length){say(ru('Все буквы уже открыты'));return}
+    const i=free[rnd(free.length)];st.h.push(i);save();paintKeys();paintTyped();hbUpd();beep(740,.06,'triangle');
+    say(ru('Подсказка: буква «')+target[i].toUpperCase()+ru('» стоит на месте ')+(i+1),'ok')}
   function shake(){const rw=tiles[st.g.length][0].parentElement;rw.classList.remove('shake');void rw.offsetWidth;rw.classList.add('shake')}
   const NEXT=()=>mode==='day'?ru('Новое слово — завтра. А пока можно поиграть в «Тренировку».'):'';
-  function finish(win){done=true;st.done=win?'win':'lose';save();const s=stats();s.p++;if(win){s.w++;s.s++}else s.s=0;store.set('wd.stats',s);showScore();a.best(s.s,'words');
+  function finish(win){done=true;st.done=win?'win':'lose';save();hbUpd();paintTyped();const s=stats();s.p++;if(win){s.w++;s.s++}else s.s=0;store.set('wd.stats',s);showScore();a.best(s.s,'words');
     const W=target.toUpperCase();
     a.after(5*120+450,()=>{if(win){beep(660,.08);a.after(110,()=>beep(880,.12));say(ru('Угадано: ')+W+ru(' · попыток: ')+st.g.length,'ok');a.over(ru('Угадано!'),'Слово «'+W+ru('» с ')+st.g.length+ru('-й попытки. Серия: ')+s.s+ru('. Побед: ')+s.w+ru(' из ')+s.p+'. '+NEXT())}
       else{beep(160,.35,'sawtooth');say(ru('Загадано слово: ')+W,'bad');a.over(ru('Не угадано'),ru('Было загадано «')+W+'». '+NEXT())}})}
@@ -6880,12 +6912,92 @@ reg({id:'words',name:'Слова',tag:'Головоломки',desc:ru('Угад
   a.key((code,e)=>{if(code==='Enter'||code==='NumpadEnter')return press('⏎');if(code==='Backspace')return press('⌫');
     let k=(e&&e.key||'').toLowerCase();if(D.alias[k])k=D.alias[k];
     if(k.length===1&&WD_AL.includes(k))return press(k);if(D.phys[code])press(D.phys[code])});
-  for(let r=0;r<st.g.length;r++)paintRow(r,false);paintKeys();paintTyped();
+  for(let r=0;r<st.g.length;r++)paintRow(r,false);paintKeys();paintTyped();hbUpd();
   if(done){say(st.done==='win'?ru('Угадано: ')+target.toUpperCase()+ru(' · попыток: ')+st.g.length:ru('Загадано слово: ')+target.toUpperCase(),st.done==='win'?'ok':'bad')}
   else say(st.g.length?ru('Попытка ')+(st.g.length+1)+ru(' из 6'):(mode==='day'?'Слово дня · ':'')+ru('Угадай слово из пяти букв'));
 }});
 
-/* ========== 41. Freedoom (separate file) ========== */
+/* ========== 41. Мозаика (фигуры на поле 8×8, бесконечная) ========== */
+reg({id:'mosaic',name:ru('Мозаика'),tag:'Головоломки',desc:ru('Перетаскивай фигуры на поле 8×8. Заполненный ряд или столбец исчезает. Игра бесконечная — пока есть куда поставить фигуру. Партия сохраняется.'),
+  hint:ru('Тяни фигуру снизу на поле (она поднимается над пальцем) · или коснись фигуры, а потом клетки поля · убирай ряды и столбцы, несколько сразу и подряд — больше очков · клавиатура: 1–3 фигура, стрелки, Enter'),
+  start(a){
+  // телефон в ландшафте — лоток справа от поля (иначе поле мелкое), иначе — снизу
+  const LAND=devMode==='phone'&&innerWidth>innerHeight*1.2;
+  const N=8,CS=40,GX=20,GY=16,W=LAND?560:360,H=LAND?352:520,TY=LAND?0:356,TX=LAND?GX+N*CS+12:0,LIFT=LAND?40:56,{c,x}=a.canvas(W,H);
+  // фигуры: списки клеток [ряд, столбец]
+  const R=(w,h)=>{const o=[];for(let r=0;r<h;r++)for(let q=0;q<w;q++)o.push([r,q]);return o};
+  const SH=[[[0,0]],R(2,1),R(1,2),R(3,1),R(1,3),R(4,1),R(1,4),R(5,1),R(1,5),R(2,2),R(3,3),R(3,2),R(2,3),
+    [[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],[[0,1],[1,0],[1,1]],
+    [[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,2],[1,2],[2,0],[2,1],[2,2]],
+    [[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,2]],
+    [[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[1,1],[2,0]],[[0,1],[1,0],[1,1],[2,1]],
+    [[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[2,0]]];
+  const SZ=SH.map(s=>({w:Math.max(...s.map(p=>p[1]))+1,h:Math.max(...s.map(p=>p[0]))+1}));
+  const COL=[C.cyan,C.amber,C.violet,C.green,C.pink,C.blue,C.orange];
+  let g=Array(N*N).fill(0),tray=[null,null,null],score=0,combo=0,dead=false;
+  const sv=a.again?null:store.get('mz.save',null);
+  if(sv&&sv.g&&sv.g.length===N*N){g=sv.g;tray=sv.t;score=sv.s;combo=sv.c||0}
+  const save=()=>store.set('mz.save',dead?null:{g,t:tray,s:score,c:combo});
+  const fits=(k,r0,c0)=>SH[k].every(([r,q])=>{const R=r0+r,Q=c0+q;return R>=0&&R<N&&Q>=0&&Q<N&&!g[R*N+Q]});
+  const anyFit=k=>{for(let r=0;r<N;r++)for(let q=0;q<N;q++)if(fits(k,r,q))return true;return false};
+  // новая тройка: случайные фигуры, крупные реже; хотя бы одна должна помещаться (если вообще есть такая)
+  function deal(){const pick=()=>{let k;do k=rnd(SH.length);while(SH[k].length>=5&&Math.random()<.35);return{k,col:rnd(COL.length)}};
+    for(let t=0;t<30;t++){tray=[pick(),pick(),pick()];if(tray.some(p=>anyFit(p.k)))break}}
+  if(!tray.some(Boolean))deal();
+  let drag=null,sel=-1,cur={r:3,q:3},fx=[],pops=[];
+  const SL=LAND?(H-8)/3:0,slot=i=>LAND?{x:TX+(W-TX)/2,y:4+SL*i+SL/2}:{x:60+i*120,y:TY+(H-TY)/2};
+  function checkEnd(){if(tray.every(p=>!p||!anyFit(p.k))&&tray.some(Boolean)){dead=true;save();beep(150,.4,'sawtooth');
+    a.after(500,()=>a.finish(ru('Ходов больше нет'),ru('Счёт: ')+score,score))}}
+  function place(i,r0,c0){const p=tray[i];if(!p||!fits(p.k,r0,c0))return false;
+    SH[p.k].forEach(([r,q])=>g[(r0+r)*N+c0+q]=p.col+1);tray[i]=null;sel=-1;let pts=SH[p.k].length;
+    const rows=[],cols=[];for(let r=0;r<N;r++)if([...Array(N)].every((_,q)=>g[r*N+q]))rows.push(r);for(let q=0;q<N;q++)if([...Array(N)].every((_,r)=>g[r*N+q]))cols.push(q);
+    const L=rows.length+cols.length;
+    if(L){combo++;const clr=new Set();rows.forEach(r=>{for(let q=0;q<N;q++)clr.add(r*N+q)});cols.forEach(q=>{for(let r=0;r<N;r++)clr.add(r*N+q)});
+      clr.forEach(j=>{fx.push({j,col:COL[g[j]-1],t:0});g[j]=0});const bonus=10*L*L*combo;pts+=bonus;
+      let txt='+'+bonus;if(combo>1)txt+=ru(' · серия ×')+combo;if(g.every(v=>!v)){pts+=300;txt+=ru(' · чисто!')}
+      pops.push({x:GX+(c0+SZ[p.k].w/2)*CS,y:GY+(r0+SZ[p.k].h/2)*CS,txt,t:0});beep(500+L*90,.12,'triangle');if(L>1)a.after(90,()=>beep(700+L*90,.1,'triangle'))}
+    else{combo=0;beep(260,.03)}
+    score+=pts;a.score(score);if(tray.every(v=>!v))deal();save();checkEnd();return true}
+  // перетаскивание: верхний левый угол фигуры под пальцем с подъёмом, привязка к ближайшей клетке
+  const anchor=(k,px,py)=>{const s=SZ[k],tlx=px-s.w*CS/2,tly=py-s.h*CS-LIFT;return{tlx,tly,r:Math.round((tly-GY)/CS),q:Math.round((tlx-GX)/CS)}};
+  const slotAt=(px,py)=>LAND?(px>TX-6?clamp(Math.floor((py-4)/SL),0,2):-1):(py>TY-10?clamp(Math.floor(px/120),0,2):-1);
+  a.on(c,'pointerdown',e=>{if(dead)return;const P=a.pos(e,c,W,H),i=slotAt(P.x,P.y);
+    if(i>=0&&tray[i]){drag={i,x:P.x,y:P.y,sx:P.x,sy:P.y,moved:false};try{c.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();return}
+    if(sel>=0&&P.y<GY+N*CS&&P.x<GX+N*CS){const k=tray[sel].k,r=Math.floor((P.y-GY)/CS),q=Math.floor((P.x-GX)/CS);if(!place(sel,r-((SZ[k].h-1)>>1),q-((SZ[k].w-1)>>1)))beep(180,.05)}});
+  a.on(c,'pointermove',e=>{if(!drag)return;const P=a.pos(e,c,W,H);drag.x=P.x;drag.y=P.y;if(Math.hypot(P.x-drag.sx,P.y-drag.sy)>8)drag.moved=true});
+  const endDrag=e=>{if(!drag)return;const d=drag;drag=null;if(!d.moved){sel=sel===d.i?-1:d.i;beep(420,.03);return}
+    const A=anchor(tray[d.i].k,d.x,d.y);if(!place(d.i,A.r,A.q))beep(180,.05)};
+  a.on(c,'pointerup',endDrag);a.on(c,'pointercancel',()=>{drag=null});
+  a.key(code=>{if(dead)return;const n={Digit1:0,Digit2:1,Digit3:2,Numpad1:0,Numpad2:1,Numpad3:2}[code];
+    if(n!=null){if(tray[n])sel=n;return}
+    if(sel<0){const f=tray.findIndex(Boolean);if(f>=0)sel=f}if(sel<0)return;const s=SZ[tray[sel].k];
+    if(code==='ArrowLeft')cur.q--;else if(code==='ArrowRight')cur.q++;else if(code==='ArrowUp')cur.r--;else if(code==='ArrowDown')cur.r++;
+    else if(code==='Enter'||code==='Space'){if(!place(sel,cur.r,cur.q))beep(180,.05)}
+    cur.r=clamp(cur.r,0,N-s.h);cur.q=clamp(cur.q,0,N-s.w)});
+  const cell=(X,Y,s,col,al)=>{x.globalAlpha=al==null?1:al;x.fillStyle=col;rr(x,X+1,Y+1,s-2,s-2,s*.16);x.fill();x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X+s*.15,Y+s*.12,s*.7,s*.12);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(X+s*.15,Y+s*.78,s*.7,s*.1);x.globalAlpha=1};
+  a.score(score);
+  a.loop(dt=>{
+    x.fillStyle=C.bg;x.fillRect(0,0,W,H);x.fillStyle=C.grid;rr(x,GX-6,GY-6,N*CS+12,N*CS+12,10);x.fill();
+    for(let r=0;r<N;r++)for(let q=0;q<N;q++){const v=g[r*N+q],X=GX+q*CS,Y=GY+r*CS;if(v)cell(X,Y,CS,COL[v-1]);else{x.fillStyle='#181c42';rr(x,X+2,Y+2,CS-4,CS-4,5);x.fill()}}
+    // тень фигуры и подсветка рядов, которые уберутся
+    let ghost=null;
+    if(drag&&drag.moved){const k=tray[drag.i].k,A=anchor(k,drag.x,drag.y);if(fits(k,A.r,A.q))ghost={k,r:A.r,q:A.q,col:COL[tray[drag.i].col]}}
+    else if(sel>=0&&tray[sel]&&!drag){const k=tray[sel].k;cur.r=clamp(cur.r,0,N-SZ[k].h);cur.q=clamp(cur.q,0,N-SZ[k].w);ghost={k,r:cur.r,q:cur.q,col:COL[tray[sel].col],kb:1,ok:fits(k,cur.r,cur.q)}}
+    if(ghost&&ghost.ok!==false){const t=g.slice();SH[ghost.k].forEach(([r,q])=>t[(ghost.r+r)*N+ghost.q+q]=1);x.fillStyle='rgba(255,255,255,.10)';
+      for(let r=0;r<N;r++)if([...Array(N)].every((_,q)=>t[r*N+q]))x.fillRect(GX,GY+r*CS,N*CS,CS);for(let q=0;q<N;q++)if([...Array(N)].every((_,r)=>t[r*N+q]))x.fillRect(GX+q*CS,GY,CS,N*CS)}
+    if(ghost)SH[ghost.k].forEach(([r,q])=>cell(GX+(ghost.q+q)*CS,GY+(ghost.r+r)*CS,CS,ghost.ok===false?C.dim:ghost.col,ghost.kb?.45:.38));
+    fx=fx.filter(f=>(f.t+=dt)<.35);fx.forEach(f=>{const k=1-f.t/.35,X=GX+(f.j%N)*CS,Y=GY+Math.floor(f.j/N)*CS,s=CS*(.6+.4*k);cell(X+(CS-s)/2,Y+(CS-s)/2,s,f.col,k)});
+    // лоток с тремя фигурами
+    for(let i=0;i<3;i++){const p=tray[i];if(!p||(drag&&drag.i===i&&drag.moved))continue;const s=SZ[p.k],cs=20,ok=anyFit(p.k),o=slot(i),ox=o.x-s.w*cs/2,oy=o.y-s.h*cs/2;
+      if(sel===i){x.strokeStyle=C.amber;x.lineWidth=2;if(LAND)rr(x,TX+6,o.y-SL/2+4,W-TX-12,SL-8,10);else rr(x,o.x-56,TY+8,112,H-TY-16,10);x.stroke()}
+      SH[p.k].forEach(([r,q])=>cell(ox+q*cs,oy+r*cs,cs,ok?COL[p.col]:'#3a3e6a'))}
+    if(drag&&drag.moved){const k=tray[drag.i].k,A=anchor(k,drag.x,drag.y);SH[k].forEach(([r,q])=>cell(A.tlx+q*CS,A.tly+r*CS,CS,COL[tray[drag.i].col],.92))}
+    pops=pops.filter(p=>(p.t+=dt)<1.1);pops.forEach(p=>{x.globalAlpha=Math.min(1,(1.1-p.t)*2);x.fillStyle=C.amber;x.font='20px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(p.txt,clamp(p.x,90,W-90),p.y-p.t*40);x.globalAlpha=1});
+  });
+  checkEnd();
+}});
+
+/* ========== 42. Freedoom (separate file) ========== */
 reg({id:'freedoom',name:'Freedoom',tag:'Шутер',desc:ru('Шутер от первого лица на открытом движке DOOM с бесплатными уровнями Freedoom. Музыка, звук, сохранения, сенсорное управление.'),href:'doom.html',note:ru('Открывается файлом doom.html из той же папки')});
 
 window.__allGames=true;

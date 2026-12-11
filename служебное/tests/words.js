@@ -37,6 +37,12 @@ await open();await p.waitForTimeout(300);ok(await p.$$eval('.wdr',rs=>rs.filter(
 // «Ещё раз» → тренировка
 await p.evaluate(()=>{againReq=true;openGame(cur)});await p.waitForTimeout(300);
 const fr=await p.evaluate(()=>({m:store.get('wd.mode'),f:store.get('wd.free',null)}));ok(fr.m==='free'&&fr.f&&!fr.f.g.length,'не перешли в тренировку');
+// подсказка: открывает букву на её месте (пустая клетка с буквой, клавиша зелёная), не больше двух, сохраняется
+await p.tap('.wdh .btn');await p.tap('.wdh .btn');await p.tap('.wdh .btn').catch(()=>{});
+const hn=await p.evaluate(()=>{const f=store.get('wd.free'),hs=[...document.querySelectorAll('.wdr:first-child .wdt.hn')];
+  return{h:f.h,ok:hs.length===2&&hs.every(t=>{const i=[...t.parentElement.children].indexOf(t);return f.h.includes(i)&&t.textContent===f.w[i]}),keys:f.h.every(i=>[...document.querySelectorAll('.wk.k2')].some(k=>k.textContent===f.w[i])),dis:document.querySelector('.wdh .btn').disabled}});
+ok(hn.h&&hn.h.length===2&&hn.ok&&hn.keys&&hn.dis,'подсказка: '+JSON.stringify(hn));
+await p.evaluate(()=>openGame(cur));await p.waitForTimeout(300);ok(await p.$$eval('.wdr:first-child .wdt.hn',t=>t.length)===2,'подсказки не сохранились');
 // русские слова: своя клавиатура, слово дня отдельно, русское слово принимается, украинское — нет
 await p.evaluate(()=>{store.set('wd.lang','ru');store.set('wd.mode','day');openGame(cur)});await p.waitForTimeout(300);
 const ru1=await p.evaluate(()=>({d:JSON.parse(localStorage.getItem('arc.wd.day.ru')),uk:JSON.parse(localStorage.getItem('arc.wd.day')).done,n:document.querySelectorAll('.wk').length}));
