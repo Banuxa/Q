@@ -68,6 +68,10 @@ for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height
  await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);await p.evaluate(()=>{window.__pkFast=1;openGame(games.find(g=>g.id==='poker'))});await p.waitForTimeout(400);
  const cut=await p.evaluate(()=>['10 000','123 456','1 234 567','12 345 678'].filter(v=>{api.score(v);const e=document.querySelector('#score');return e.scrollWidth>e.parentElement.clientWidth+1||e.scrollWidth>e.clientWidth+1}));
  if(cut.length)errs.push('счёт 720×290: обрезается '+cut.join(', '));console.log('счёт 720×290: длинные числа целиком',!cut.length);
+ // длинные подписи над числом («Меньше всего выстрелов», «В / Н / П») переносятся по словам и видны целиком, кнопка ⋯ остаётся в окне
+ const lab=await p.evaluate(()=>['Мин осталось','Меньше всего выстрелов','Сброшено: белые : чёрные','В / Н / П','Голубые : Розовые','Лучшая серия'].filter(t=>{const e=document.querySelector('#slabel');e.textContent=ru(t);$('#blabel').textContent=ru(t);
+   return [e,$('#blabel')].some(e=>e.scrollWidth>e.clientWidth+.5||e.scrollHeight>e.clientHeight+1||e.getBoundingClientRect().right>$('#stagewrap').getBoundingClientRect().left)||$('#more').getBoundingClientRect().bottom>innerHeight}));
+ if(lab.length)errs.push('подпись 720×290: обрезается '+lab.join(', '));console.log('подписи 720×290: длинные подписи целиком',!lab.length);
  // кнопки ≡ и ? на столе Покера: касание попадает в кнопку в квадрате ≥ 44 px (поле стола уменьшено zoom)
  const hit=await p.evaluate(()=>[...document.querySelectorAll('.kico')].map(e=>{const r=e.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;return [[0,-22],[0,22],[-22,0],[22,0]].every(([dx,dy])=>document.elementFromPoint(cx+dx,cy+dy)===e)}));
  if(hit.length!==2||!hit.every(Boolean))errs.push('покер 720×290: кнопки ≡/? ловят касание меньше 44 px '+JSON.stringify(hit));console.log('покер 720×290: зона касания ≡/? ≥ 44 px',hit.every(Boolean));await ctx.close()}

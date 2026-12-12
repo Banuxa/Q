@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.1';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1691,8 +1691,10 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
  [data-mode=phone] #view .bar{flex-direction:column;align-items:stretch;margin:0;grid-row:1 / span 2;position:sticky;top:4px}
  [data-mode=phone] #view .stats{flex-direction:column;font-size:12px;min-height:0;gap:6px;text-align:center;padding:4px 0}
  [data-mode=phone] #view .stats>span{display:flex!important;flex-direction:column;overflow:hidden}
- [data-mode=phone] #view .stats>span{max-width:50px}
+ [data-mode=phone] #view .stats>span{max-width:50px;overflow:visible}
  [data-mode=phone] #view .stats>span>span,[data-mode=phone] #view .stats b{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ /* подпись над числом («Меньше всего ходов», «Белые : Чёрные») переносится по словам, а не режется многоточием; не больше трёх строк */
+ [data-mode=phone] #view .stats>span>span{white-space:normal;overflow-wrap:break-word;line-height:1.1;font-size:9px;letter-spacing:-.2px;margin-inline:-4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;margin-bottom:1px}
  [data-mode=phone] #view .stats b{font-size:14px}
  /* длинное число (10 000 фишек, 123 456 очков) не обрезается многоточием в колонке 50 px — шрифт мельче */
  [data-mode=phone] #view .stats b[data-n="6"]{font-size:12.5px}
