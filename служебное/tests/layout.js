@@ -35,6 +35,12 @@ for(const [label,vp] of [['телефон 720×290',{width:720,height:290}],['т
  await p.click('#more');await p.click('#ovl');await p.waitForTimeout(200);const off=await p.evaluate(()=>!document.documentElement.classList.contains('full')&&!!document.querySelector('#view .hint'));
  await p.click('#more');await p.click('#ovl');const on=await p.evaluate(()=>document.documentElement.classList.contains('full'));if(!off||!on)errs.push(label+': переключатель «Игра во весь экран» не работает');
  await p.evaluate(()=>toMenu());if(await p.evaluate(()=>document.documentElement.classList.contains('full')))errs.push(label+': после выхода в меню остался полноэкранный вид');await ctx.close()}
+// новые бесконечные игры (full:'phone'): на мониторе открываются окном, на телефоне — во весь экран
+for(const [label,opt,mode] of [['монитор',{viewport:{width:1366,height:768}},'monitor'],['телефон 360×720',{viewport:{width:360,height:720},isMobile:true,hasTouch:true},'phone']]){const ctx=await b.newContext(opt);
+ await ctx.addInitScript(m=>{try{localStorage.setItem('arc.mode',JSON.stringify(m))}catch(e){}},mode);const p=await ctx.newPage();p.on('pageerror',e=>errs.push(label+' · окно/экран: '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ for(const id of ['stack','zigzag','bubbles','cross','slice']){await p.evaluate(id=>openGame(games.find(g=>g.id===id)),id);await p.waitForTimeout(250);
+  const full=await p.evaluate(()=>document.documentElement.classList.contains('full'));if(full!==(mode==='phone'))errs.push(label+' · '+id+': '+(full?'во весь экран, а должна окном':'не во весь экран'))}
+ console.log(label+': новые игры '+(mode==='phone'?'во весь экран':'окном')+' — проверено');await ctx.close()}
 // «Морской бой» в ландшафте телефона: во время боя поле противника на всю высоту (клетки ≥ 23 px на 720×290), миниатюра своего флота рядом и всё в окне
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360},{width:863,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('морской бой '+vp.width+'×'+vp.height+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

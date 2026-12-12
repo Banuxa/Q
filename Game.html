@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.1';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.2';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -2799,9 +2799,11 @@ function fitStage(){
   if(isCv)setW(r.width*k);else if(!main.querySelector('canvas'))main.style.zoom=k.toFixed(3)}
 /* «Во весь экран» (игры с full:true): поле на всё окно, панель — кнопки в углу; store 'full', по умолчанию включено */
 let fullPref=store.get('full',true),fullFs=false;
-function isFull(){return !!(cur&&cur.full&&fullPref&&!$('#view').hidden)}
+// full:true — во весь экран на телефоне и на мониторе; full:'phone' — только на телефоне (на мониторе игра открывается окном)
+function fullOk(g){return !!(g&&(g.full===true||(g.full==='phone'&&devMode==='phone')))}
+function isFull(){return !!(fullOk(cur)&&fullPref&&!$('#view').hidden)}
 function applyFull(){const on=isFull(),h=document.documentElement;h.classList.toggle('full',on);if(!on)stage.classList.remove('fland');
-  const b=$('#ovl');if(b){b.hidden=!(cur&&cur.full&&!$('#view').hidden);b.classList.toggle('on',fullPref)}
+  const b=$('#ovl');if(b){b.hidden=!(fullOk(cur)&&!$('#view').hidden);b.classList.toggle('on',fullPref)}
   // на мониторе «во весь экран» разворачивает и окно браузера, при выходе из игры возвращаем как было
   if(devMode==='monitor'){if(on&&!document.fullscreenElement&&document.fullscreenEnabled&&(!navigator.userActivation||navigator.userActivation.isActive)){fullFs=true;goFull()}
     else if(!on&&fullFs){fullFs=false;if(document.fullscreenElement){try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}}}
@@ -7061,7 +7063,7 @@ reg({id:'mosaic',name:ru('Мозаика'),tag:'Головоломки',desc:ru(
 }});
 
 /* ========== 42. Башня (бесконечная, в одно касание) ========== */
-reg({id:'stack',full:true,name:ru('Башня'),tag:'Аркада',desc:ru('Блок ездит над башней — коснись, чтобы уронить его. Что не попало на башню, отрезается. Точное попадание не уменьшает блок.'),hint:ru('Коснись поля или нажми пробел, чтобы уронить блок · три точных попадания подряд расширяют блок'),start(a){
+reg({id:'stack',full:'phone',name:ru('Башня'),tag:'Аркада',desc:ru('Блок ездит над башней — коснись, чтобы уронить его. Что не попало на башню, отрезается. Точное попадание не уменьшает блок.'),hint:ru('Коснись поля или нажми пробел, чтобы уронить блок · три точных попадания подряд расширяют блок'),start(a){
   const W=360,H=560,BH=26,{c,x}=a.canvas(W,H);
   let tower=[{x:80,w:200}],mv=null,falls=[],cam=0,camT=0,score=0,perf=0,dead=false,started=false,flash=0;
   const hue=i=>'hsl('+((200+i*9)%360)+',70%,'+(58+Math.sin(i*.7)*6)+'%)';
@@ -7093,7 +7095,7 @@ reg({id:'stack',full:true,name:ru('Башня'),tag:'Аркада',desc:ru('Бл
 }});
 
 /* ========== 43. Зигзаг (бесконечная, в одно касание) ========== */
-reg({id:'zigzag',full:true,name:ru('Зигзаг'),tag:'Аркада',desc:ru('Шарик катится по узкой дорожке над пропастью. Касание меняет направление — успей повернуть на каждом углу.'),hint:ru('Коснись поля или нажми пробел, чтобы повернуть · кристаллы — +5 очков · скорость растёт'),start(a){
+reg({id:'zigzag',full:'phone',name:ru('Зигзаг'),tag:'Аркада',desc:ru('Шарик катится по узкой дорожке над пропастью. Касание меняет направление — успей повернуть на каждом углу.'),hint:ru('Коснись поля или нажми пробел, чтобы повернуть · кристаллы — +5 очков · скорость растёт'),start(a){
   const W=360,H=560,TW=56,TH=32,D=18,{c,x}=a.canvas(W,H);
   const cells=new Map(),key=(i,j)=>i+','+j;let path=[],gi=0,gj=0,gdir=0,glen=4;
   // дорожка: отрезки по оси i и j по очереди; чтобы не уйти за край экрана, |i−j| ≤ 4
@@ -7308,7 +7310,7 @@ reg({id:'merge',name:ru('Падающие числа'),tag:'Головоломк
 }});
 
 /* ========== 48. Шарики (стрелялка шариками, бесконечная) ========== */
-reg({id:'bubbles',full:true,name:ru('Шарики'),tag:'Аркада',desc:ru('Стреляй цветными шариками вверх. Три и больше одного цвета вместе лопаются, а то, что ни на чём не держится, падает. Каждые несколько выстрелов сверху опускается новый ряд.'),
+reg({id:'bubbles',full:'phone',name:ru('Шарики'),tag:'Аркада',desc:ru('Стреляй цветными шариками вверх. Три и больше одного цвета вместе лопаются, а то, что ни на чём не держится, падает. Каждые несколько выстрелов сверху опускается новый ряд.'),
   hint:ru('Веди пальцем по полю — линия покажет прицел, отпусти — выстрел · шарик отскакивает от стен · коснись своего шарика внизу, чтобы поменять его на следующий'),start(a){
   const R=17,COLN=10,RH=R*Math.sqrt(3),W=COLN*2*R+R,H=560,SY=H-44,SX=W/2,MAXR=15,COLS=[C.pink,C.amber,C.green,C.cyan,C.violet],{c,x}=a.canvas(W,H);
   let g=[],shift=0,shots=0,score=0,dead=false,ball=null,aim=-Math.PI/2,aiming=false,bcur,nxt,fx=[],ncol=4;
@@ -7364,7 +7366,7 @@ reg({id:'bubbles',full:true,name:ru('Шарики'),tag:'Аркада',desc:ru('
 }});
 
 /* ========== 49. Переход (бесконечная) ========== */
-reg({id:'cross',full:true,name:ru('Переход'),tag:'Аркада',desc:ru('Прыгай вперёд сквозь дороги и реки. На дороге берегись машин, через реку — по брёвнам. Стоять на месте долго нельзя.'),
+reg({id:'cross',full:'phone',name:ru('Переход'),tag:'Аркада',desc:ru('Прыгай вперёд сквозь дороги и реки. На дороге берегись машин, через реку — по брёвнам. Стоять на месте долго нельзя.'),
   hint:ru('Коснись поля или ▲ — прыжок вперёд · ◀ ▶ ▼ или свайп — в сторону и назад · на бревне тебя несёт течением · деревья не пропускают'),start(a){
   const CS=40,COLN=9,W=COLN*CS,H=560,{c,x}=a.canvas(W,H,90);
   const lanes=new Map();let maxRow=0,camY=0,score=0,dead=false,started=false,deathT=0,dieMsg='';
@@ -7410,7 +7412,7 @@ reg({id:'cross',full:true,name:ru('Переход'),tag:'Аркада',desc:ru('
 }});
 
 /* ========== 50. Нарезка (бесконечная) ========== */
-reg({id:'slice',full:true,name:ru('Нарезка'),tag:ru('Реакция'),desc:ru('Плоды подлетают снизу — режь их взмахом пальца. Не задень бомбу и не пропусти три плода. Несколько плодов одним взмахом — бонус.'),
+reg({id:'slice',full:'phone',name:ru('Нарезка'),tag:ru('Реакция'),desc:ru('Плоды подлетают снизу — режь их взмахом пальца. Не задень бомбу и не пропусти три плода. Несколько плодов одним взмахом — бонус.'),
   hint:ru('Проведи пальцем (или мышью с зажатой кнопкой) по плоду, чтобы разрезать · бомба с фитилём — конец игры · упавший целым плод — минус жизнь'),start(a){
   const W=360,H=560,{c,x}=a.canvas(W,H);
   const KINDS=[{c:'#ff6f91',in:'#ffd0dc',r:24},{c:'#ffb547',in:'#fff0c8',r:22},{c:'#86e39c',in:'#e4ffe9',r:26},{c:'#a99bff',in:'#ece8ff',r:20},{c:'#ff9b5e',in:'#ffe1cc',r:23}];
