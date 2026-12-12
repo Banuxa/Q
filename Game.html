@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.26.1';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.26.2';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1651,7 +1651,7 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
  [data-mode=phone] #view .stats b[data-n="9"]{font-size:8.5px}
  [data-mode=phone] #view .stats b[data-n="10"]{font-size:7.5px}
  [data-mode=phone] #view .bmenu{left:calc(100% + 6px);right:auto;top:0;max-height:calc(100vh - 16px)}
- [data-mode=phone] .board{--cs:calc((100vh - 40px)/8)}
+ [data-mode=phone] .board{--cs:calc((100vh - 26px)/8)}
  [data-mode=phone] .sea{--bs:calc((100vh - 98px)/10)}
  [data-mode=phone] .g2048{width:calc(100vh - 50px)}
  [data-mode=phone] .mines{--mres:44px}
@@ -1798,7 +1798,9 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 #stage.land>.chwrap>.chbar .nm{max-width:100%;white-space:normal;line-height:1.2}#stage.land>.chwrap>.chbar .clk{font-size:16px;padding:4px 7px}
 #stage.land>.chwrap>.chhist{grid-column:2;grid-row:2;height:0;min-height:100%;display:grid;grid-template-columns:auto 1fr 1fr;align-content:start;overflow:hidden auto;font-size:13px;line-height:1.5}
 #stage.land>.chwrap>.chhist i{margin:0 4px 0 0;text-align:right}#stage.land>.chwrap>.chhist b{margin:0 2px 0 0;white-space:nowrap}
-#stage.land:has(>.chwrap)>.row,#stage.land:has(>.chwrap)>.status{max-width:180px}
+#stage.land:has(>.chwrap)>.row,#stage.land:has(>.chwrap)>.status{max-width:150px}
+/* на узком ландшафте (640 px) доска не шире свободного места: иначе она уезжала под панель слева */
+#stage.land>.chwrap>.chb{--cs:min(calc((100vh - 26px)/8),calc((100vw - 374px)/8))}
 .chpromo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,11,28,.55);z-index:4;border-radius:6px}
 .chpromo>div{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:90%}
 .chpromo>div>span{width:100%;text-align:center;font-weight:700}

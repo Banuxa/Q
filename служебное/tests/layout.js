@@ -50,6 +50,14 @@ for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height
    return{c,out:Math.max(e.bottom,m.bottom)-innerHeight,ovl:m.left<e.right&&m.top<e.bottom,right:document.documentElement.scrollWidth-innerWidth}});
  if(r.c<23)errs.push('морской бой '+vp.width+'×'+vp.height+': клетки поля противника '+r.c.toFixed(1)+' px');if(r.out>0||r.right>1)errs.push('морской бой '+vp.width+'×'+vp.height+': поле не помещается в окно');
  if(r.ovl)errs.push('морской бой '+vp.width+'×'+vp.height+': миниатюра своего флота наезжает на поле противника');console.log('морской бой '+vp.width+'×'+vp.height+': клетки',r.c.toFixed(1),'px');await ctx.close()}
+// доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
+for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ for(const id of ['checkers','reversi','chess']){await p.evaluate(id=>openGame(games.find(g=>g.id===id)),id);await p.waitForTimeout(350);
+  const r=await p.evaluate(()=>{const bd=document.querySelector('.board').getBoundingClientRect(),bar=document.querySelector('#view .bar').getBoundingClientRect();
+    return{c:document.querySelector('.board button').getBoundingClientRect().width,left:bd.left-bar.right,out:Math.max(bd.bottom-innerHeight,bd.right-innerWidth,Math.max(...[...document.querySelectorAll('#stage *')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().right))-innerWidth)}});
+  if(r.c<32.5)errs.push(L+' · '+id+': клетки '+r.c.toFixed(1)+' px');if(r.left<0)errs.push(L+' · '+id+': доска заходит под панель на '+(-r.left).toFixed(0)+' px');if(r.out>0)errs.push(L+' · '+id+': доска не помещается в окно');
+  console.log(L+' · '+id+': клетки',r.c.toFixed(1),'px')}await ctx.close()}
 // «Слова» на узком телефоне (360×720): клавиши экранной клавиатуры не уже 26 px и клавиатура в окне
 {const ctx=await b.newContext({viewport:{width:360,height:720},isMobile:true,hasTouch:true});await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('слова 360×720: '+e.message));
  await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);await p.evaluate(()=>openGame(games.find(g=>g.id==='words')));await p.waitForTimeout(400);
