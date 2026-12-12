@@ -56,6 +56,15 @@ for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height
    return{c,out:Math.max(e.bottom,m.bottom)-innerHeight,ovl:m.left<e.right&&m.top<e.bottom,right:document.documentElement.scrollWidth-innerWidth}});
  if(r.c<23)errs.push('морской бой '+vp.width+'×'+vp.height+': клетки поля противника '+r.c.toFixed(1)+' px');if(r.out>0||r.right>1)errs.push('морской бой '+vp.width+'×'+vp.height+': поле не помещается в окно');
  if(r.ovl)errs.push('морской бой '+vp.width+'×'+vp.height+': миниатюра своего флота наезжает на поле противника');console.log('морской бой '+vp.width+'×'+vp.height+': клетки',r.c.toFixed(1),'px');await ctx.close()}
+// «Четыре в ряд»: касание мимо круглой лунки (угол клетки, промежуток сетки, рамка) бросает фишку в этот столбец
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.c4.mode','"ai"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('четыре в ряд '+vp.width+'×'+vp.height+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='c4')));await p.waitForTimeout(400);
+ const pts=await p.evaluate(()=>{const g=document.querySelector('.c4'),B=[...g.querySelectorAll('button')],r=i=>B[i].getBoundingClientRect(),a=r(37),c=r(38),d=r(33),e=r(41);
+  return{'промежуток':[(a.right+c.left)/2,a.top+a.height/2,2],'угол клетки':[d.left+1.5,d.top+1.5,5],'рамка':[e.left+e.width/2,g.getBoundingClientRect().bottom-2,6]}});
+ for(const [k,[x,y,col]] of Object.entries(pts)){const n0=await p.evaluate(c=>document.querySelectorAll('.c4 .p1[data-c="'+c+'"]').length,col);await p.mouse.click(x,y);await p.waitForTimeout(600);
+  const n1=await p.evaluate(c=>document.querySelectorAll('.c4 .p1[data-c="'+c+'"]').length,col);if(n1!==n0+1)errs.push('четыре в ряд '+vp.width+'×'+vp.height+': касание в '+k+' не бросило фишку')}
+ console.log('четыре в ряд '+vp.width+'×'+vp.height+': касания мимо лунок — проверено');await ctx.close()}
 // доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

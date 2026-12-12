@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.2';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.3';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -3516,6 +3516,9 @@ reg({id:'c4',name:ru('Четыре в ряд'),tag:ru('Против компью
   const b=Array.from({length:RW},()=>Array(CL).fill(0));let busy=false,done=false;const cells=[];
   for(let r=0;r<RW;r++){cells.push([]);for(let c=0;c<CL;c++){const e=a.el('button','',g);e.type='button';e.dataset.c=c;e.setAttribute('aria-label',ru('Столбец ')+(c+1));e.onclick=()=>human(c);e.onmouseenter=()=>{hov(c)};cells[r].push(e)}}
   const hov=c=>{for(let i=0;i<7;i++)g.classList.toggle('hov-'+i,i===c)};g.onmouseleave=()=>hov(-1);
+  // касание мимо круглой лунки (промежутки сетки, рамка, углы клетки) тоже бросает фишку в ближайший столбец
+  const colAt=x=>{let k=0,d=1e9;for(let c=0;c<CL;c++){const R=cells[0][c].getBoundingClientRect(),m=Math.abs(x-(R.left+R.right)/2);if(m<d){d=m;k=c}}return k};
+  g.onclick=e=>{if(e.target!==g)return;human(colAt(e.clientX))};
   const drop=(bd,c,p)=>{for(let r=RW-1;r>=0;r--)if(!bd[r][c]){bd[r][c]=p;return r}return -1};
   const lineAt=(bd,p)=>{const D=[[0,1],[1,0],[1,1],[1,-1]];for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(bd[r][c]===p)for(const [dr,dc] of D){const L=[];for(let k=0;k<4;k++){const R=r+dr*k,K=c+dc*k;if(R<0||R>=RW||K<0||K>=CL||bd[R][K]!==p)break;L.push([R,K])}if(L.length===4)return L}return null};
   const valid=bd=>[...Array(CL).keys()].filter(c=>!bd[0][c]);
