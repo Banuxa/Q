@@ -79,6 +79,19 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  const q=await p.evaluate(()=>{const i=window.__sq[0],R=document.querySelectorAll('.simon button')[i].getBoundingClientRect();return[R.left+2,R.top+2]});await p.mouse.click(q[0],q[1]);await p.waitForTimeout(100);
  if(await p.evaluate(()=>document.querySelector('#stage .status').textContent)!==await p.evaluate(()=>ru('Верно!')))errs.push('повтори '+L+': касание в угол кнопки не засчитано');
  console.log('крот и повтори '+L+': касания мимо кнопок — проверено');await ctx.close()}
+// Пары, Крестики-нолики, Пятнашки, Выключи свет: касание в промежуток сетки или в скруглённый угол клетки засчитывается ближайшей клетке
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.ttt.mode','"two"')}catch(e){}});const p=await ctx.newPage();const L=vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push('сетка '+L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ const ST={memory:()=>document.querySelectorAll('.memory .open').length,ttt:()=>document.querySelectorAll('.ttt .x,.ttt .o').length,p15:()=>document.querySelector('#score').textContent,lights:()=>document.querySelector('#score').textContent};
+ for(const id of ['memory','ttt','p15','lights']){
+  for(const k of ['угол клетки','промежуток']){if(id==='p15'&&k==='промежуток')continue;await p.evaluate(id=>openGame(games.find(g=>g.id===id)),id);await p.waitForTimeout(300);
+   const pt=await p.evaluate(([id,k])=>{const B=[...document.querySelectorAll('.tiles.'+id+' button')];let i=0;
+     if(id==='p15'){const e=B.findIndex(b=>!b.textContent.trim());i=e%4?e-1:e+1}
+     const R=B[i].getBoundingClientRect();return k==='угол клетки'?(id==='p15'&&i>B.findIndex(b=>!b.textContent.trim())?[R.right-1.5,R.bottom-1.5]:[R.left+1.5,R.top+1.5]):[R.right+3,R.top+R.height/2]},[id,k]);
+   const tgt=await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e&&e.tagName},pt);
+   const s0=await p.evaluate(f=>eval(f)(),ST[id].toString());await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(80);const s1=await p.evaluate(f=>eval(f)(),ST[id].toString());
+   if(s0===s1)errs.push(id+' '+L+': касание в '+k+' ('+tgt+') не засчитано')}}
+ console.log('сетки клеток '+L+': касания мимо клеток — проверено');await ctx.close()}
 // доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

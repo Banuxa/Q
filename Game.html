@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.5';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.6';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -2702,6 +2702,8 @@ const playNow=()=>(hidAt||performance.now())-hidMs;
 try{['16px "Russo One"','16px Rubik','bold 16px Rubik'].forEach(f=>document.fonts.load(f,'Аа1').catch(()=>{}))}catch(e){}
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 /* ближайшая кнопка к точке касания: промежутки сетки и скруглённые углы кнопок не должны глотать касания */
+/* касание в промежуток сетки .tiles — ближайшей клетке */
+function tileNear(g,btns){g.addEventListener('click',e=>{if(e.target===g)btns[nearIdx(btns,e.clientX,e.clientY)].click()})}
 function nearIdx(els,x,y){let k=0,d=1e9;els.forEach((e,i)=>{const R=e.getBoundingClientRect(),dx=x-(R.left+R.right)/2,dy=y-(R.top+R.bottom)/2,m=dx*dx+dy*dy;if(m<d){d=m;k=i}});return k}
 function banner(x,W,H,t,sub){x.save();x.fillStyle='rgba(12,14,34,.72)';x.fillRect(0,H/2-38,W,sub?76:60);x.fillStyle=C.amber;x.font='22px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,W/2,H/2-(sub?12:8));if(sub){x.fillStyle=C.fg;x.font='14px Rubik,Ubuntu,sans-serif';x.fillText(sub,W/2,H/2+16)}x.restore()}
 
@@ -3471,7 +3473,7 @@ reg({id:'memory',name:ru('Пары'),tag:'Головоломки',desc:ru('Пе�
   const SY=[['★',C.amber],['♥',C.pink],['♠',C.cyan],['♦',C.orange],['♣',C.green],['●',C.violet],['▲',C.blue],['■','#eeedf7']];
   const deck=shuffle([...SY.keys(),...SY.keys()]);
   const g=a.el('div','tiles memory');let openI=[],moves=0,found=0,lock=false;
-  const btns=deck.map((s,i)=>{const b=a.el('button','',g);b.type='button';const f=a.el('span','f',b,SY[s][0]);f.style.color=SY[s][1];b.onclick=()=>flip(i);return b});
+  const btns=deck.map((s,i)=>{const b=a.el('button','',g);b.type='button';const f=a.el('span','f',b,SY[s][0]);f.style.color=SY[s][1];b.onclick=()=>flip(i);return b});tileNear(g,btns);
   function flip(i){if(lock||openI.includes(i)||btns[i].classList.contains('done'))return;btns[i].classList.add('open');openI.push(i);beep(500,.03);
     if(openI.length===2){moves++;a.score(moves);const [p,q]=openI;
       if(deck[p]===deck[q]){btns[p].classList.replace('open','done');btns[q].classList.replace('open','done');openI=[];found++;beep(780,.08,'triangle');if(found===8)a.finish(ru('Все пары найдены'),ru('Ходов: ')+moves,moves)}
@@ -3488,7 +3490,7 @@ reg({id:'ttt',name:ru('Крестики-нолики'),tag:ru('Против ко
   const me=net?(NET.role==='host'?'X':'O'):'X',sym=p=>p==='X'?'✕':'○';let turn='X';
   const status=a.el('div','status',null,net?(me==='X'?ru('Твой ход ✕'):ru('Ход соперника · ты играешь ○')):vs?ru('Твой ход'):ru('Ходят крестики ✕'));const g=a.el('div','tiles ttt');
   let b=Array(9).fill(''),busy=false,done=false;
-  const btns=b.map((_,i)=>{const e=a.el('button','',g);e.type='button';e.onclick=()=>play(i);return e});
+  const btns=b.map((_,i)=>{const e=a.el('button','',g);e.type='button';e.onclick=()=>play(i);return e});tileNear(g,btns);
   const showSt=()=>net?a.score(ns[0]+' : '+ns[2]+ru(' · ничьих ')+ns[1],ru('Вы : Соперник')):vs?a.score(st.join(' / '),ru('В / Н / П')):a.score(two[0]+' : '+two[2]+ru(' · ничьих ')+two[1],'✕ : ○');showSt();
   const win=bd=>{for(const [p,q,r] of LN)if(bd[p]&&bd[p]===bd[q]&&bd[p]===bd[r])return bd[p];return bd.includes('')?null:'draw'};
   function mm(bd,tn){const w=win(bd);if(w==='O')return{s:1};if(w==='X')return{s:-1};if(w==='draw')return{s:0};let best=null;
@@ -3547,7 +3549,7 @@ reg({id:'c4',name:ru('Четыре в ряд'),tag:ru('Против компью
 /* ========== 10. Пятнашки ========== */
 reg({id:'p15',name:ru('Пятнашки'),tag:'Головоломки',desc:ru('Расставь фишки от 1 до 15 по порядку, двигая их на пустое место.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Коснись фишки в одном ряду или столбце с пустым местом, и она сдвинется'),start(a){
   let b=[...Array(15).keys()].map(i=>i+1).concat(0),blank=15,moves=0,done=false;
-  const g=a.el('div','tiles p15'),btns=[];for(let i=0;i<16;i++){const e=a.el('button','',g);e.type='button';e.onclick=()=>click(i);btns.push(e)}
+  const g=a.el('div','tiles p15'),btns=[];for(let i=0;i<16;i++){const e=a.el('button','',g);e.type='button';e.onclick=()=>click(i);btns.push(e)}tileNear(g,btns);
   const sw=j=>{b[blank]=b[j];b[j]=0;blank=j};
   const arrow=code=>{const br=(blank/4)|0,bc=blank%4;if(code==='ArrowLeft'||code==='KeyA'){if(bc<3){sw(blank+1);return true}}else if(code==='ArrowRight'||code==='KeyD'){if(bc>0){sw(blank-1);return true}}else if(code==='ArrowUp'||code==='KeyW'){if(br<3){sw(blank+4);return true}}else if(code==='ArrowDown'||code==='KeyS'){if(br>0){sw(blank-4);return true}}return false};
   const AR=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];let last='';
@@ -3627,7 +3629,7 @@ reg({id:'flood',name:'Заливка',tag:'Головоломки',desc:ru('Пе
 /* ========== 14. Выключи свет ========== */
 reg({id:'lights',name:ru('Выключи свет'),tag:'Головоломки',desc:ru('Клик переключает лампу и её четырёх соседей. Погаси все лампы.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Касайся клеток. У каждой головоломки есть решение'),start(a){
   const N=5;let on=Array(N*N).fill(false),moves=0,done=false;
-  const g=a.el('div','tiles lights'),btns=[];for(let i=0;i<N*N;i++){const b=a.el('button','',g);b.type='button';b.setAttribute('aria-label','Лампа '+(i+1));b.onclick=()=>{if(done)return;press(i);moves++;a.score(moves);render();beep(on[i]?600:400,.04);if(on.every(v=>!v)){done=true;a.finish(ru('Темнота!'),ru('Ходов: ')+moves,moves)}};btns.push(b)}
+  const g=a.el('div','tiles lights'),btns=[];for(let i=0;i<N*N;i++){const b=a.el('button','',g);b.type='button';b.setAttribute('aria-label','Лампа '+(i+1));b.onclick=()=>{if(done)return;press(i);moves++;a.score(moves);render();beep(on[i]?600:400,.04);if(on.every(v=>!v)){done=true;a.finish(ru('Темнота!'),ru('Ходов: ')+moves,moves)}};btns.push(b)}tileNear(g,btns);
   function press(i){const r=(i/N)|0,c=i%N;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>{const R=r+dr,K=c+dc;if(R>=0&&R<N&&K>=0&&K<N)on[R*N+K]=!on[R*N+K]})}
   do{for(let k=0;k<12;k++)press(rnd(N*N))}while(on.every(v=>!v));
   const render=()=>btns.forEach((b,i)=>b.classList.toggle('lit',on[i]));render();
