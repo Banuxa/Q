@@ -65,6 +65,20 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  for(const [k,[x,y,col]] of Object.entries(pts)){const n0=await p.evaluate(c=>document.querySelectorAll('.c4 .p1[data-c="'+c+'"]').length,col);await p.mouse.click(x,y);await p.waitForTimeout(600);
   const n1=await p.evaluate(c=>document.querySelectorAll('.c4 .p1[data-c="'+c+'"]').length,col);if(n1!==n0+1)errs.push('четыре в ряд '+vp.width+'×'+vp.height+': касание в '+k+' не бросило фишку')}
  console.log('четыре в ряд '+vp.width+'×'+vp.height+': касания мимо лунок — проверено');await ctx.close()}
+// Крот и Повтори: касание в промежуток между кнопками или в скруглённый угол засчитывается ближайшей кнопке
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L=vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push('крот/повтори '+L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='mole')));await p.waitForTimeout(300);await p.click('#stage .row button');
+ for(const k of ['угол норы','промежуток']){const pt=await p.waitForFunction(k=>{const B=[...document.querySelectorAll('.mole button')],i=B.findIndex(b=>b.classList.contains('up')&&!b.classList.contains('bomb'));if(i<0)return null;const R=B[i].getBoundingClientRect(),G=document.querySelector('.mole').getBoundingClientRect();
+   if(k==='угол норы')return[R.left+2,R.top+2];return i%3<2?[R.right+3,R.top+R.height/2]:[R.left-3,R.top+R.height/2]},k,{timeout:5000}).then(h=>h.jsonValue());
+  const s0=await p.evaluate(()=>+document.querySelector('#score').textContent||0);await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(60);const s1=await p.evaluate(()=>+document.querySelector('#score').textContent||0);
+  if(s1!==s0+1)errs.push('крот '+L+': касание в '+k+' не засчитано ('+s0+' → '+s1+')')}
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='simon')));await p.waitForTimeout(300);
+ await p.evaluate(()=>{window.__sq=[];const B=[...document.querySelectorAll('.simon button')];new MutationObserver(ms=>ms.forEach(m=>{if(m.target.classList.contains('lit')&&!m.oldValue?.includes('lit'))window.__sq.push(B.indexOf(m.target))})).observe(document.querySelector('.simon'),{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true})});
+ await p.click('#stage .row button');await p.waitForFunction(()=>/: 1$/.test(document.querySelector('#stage .status').textContent),null,{timeout:5000});
+ const q=await p.evaluate(()=>{const i=window.__sq[0],R=document.querySelectorAll('.simon button')[i].getBoundingClientRect();return[R.left+2,R.top+2]});await p.mouse.click(q[0],q[1]);await p.waitForTimeout(100);
+ if(await p.evaluate(()=>document.querySelector('#stage .status').textContent)!==await p.evaluate(()=>ru('Верно!')))errs.push('повтори '+L+': касание в угол кнопки не засчитано');
+ console.log('крот и повтори '+L+': касания мимо кнопок — проверено');await ctx.close()}
 // доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

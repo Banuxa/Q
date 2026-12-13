@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.4';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.5';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -2701,6 +2701,8 @@ const playNow=()=>(hidAt||performance.now())-hidMs;
 /* встроенные шрифты загружаем сразу, чтобы надписи на canvas с первого кадра были нужным шрифтом */
 try{['16px "Russo One"','16px Rubik','bold 16px Rubik'].forEach(f=>document.fonts.load(f,'Аа1').catch(()=>{}))}catch(e){}
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+/* ближайшая кнопка к точке касания: промежутки сетки и скруглённые углы кнопок не должны глотать касания */
+function nearIdx(els,x,y){let k=0,d=1e9;els.forEach((e,i)=>{const R=e.getBoundingClientRect(),dx=x-(R.left+R.right)/2,dy=y-(R.top+R.bottom)/2,m=dx*dx+dy*dy;if(m<d){d=m;k=i}});return k}
 function banner(x,W,H,t,sub){x.save();x.fillStyle='rgba(12,14,34,.72)';x.fillRect(0,H/2-38,W,sub?76:60);x.fillStyle=C.amber;x.font='22px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,W/2,H/2-(sub?12:8));if(sub){x.fillStyle=C.fg;x.font='14px Rubik,Ubuntu,sans-serif';x.fillText(sub,W/2,H/2+16)}x.restore()}
 
 const games=[];
@@ -3637,6 +3639,7 @@ reg({id:'simon',name:'Повтори',tag:ru('Реакция'),desc:ru('Запо
   let seq=[],idx=0,state='idle';
   const status=a.el('div','status',null,ru('Нажми «Старт»'));const g=a.el('div','simon');
   const pads=COL.map((c,i)=>{const b=a.el('button','',g);b.type='button';b.style.background=c;b.setAttribute('aria-label','Кнопка '+(i+1));b.onclick=()=>press(i);return b});
+  g.onclick=e=>{if(e.target===g)press(nearIdx(pads,e.clientX,e.clientY))};
   const go=a.btn('Старт',a.el('div','row'),()=>{if(state!=='idle')return;go.hidden=true;round()},'on');
   const flash=(k,d)=>{pads[k].classList.add('lit');beep(FR[k],d/1000,'sine',.12);a.after(d,()=>pads[k].classList.remove('lit'))};
   function round(){seq.push(rnd(4));state='show';status.textContent=ru('Смотри…');let i=0;const gap=Math.max(260,620-seq.length*25);
@@ -3652,6 +3655,7 @@ reg({id:'mole',name:ru('Крот'),tag:ru('Реакция'),desc:ru('30 секу
   let time=30,t=0,running=false,score=0,spawnT=0;
   const status=a.el('div','status',null,'30.0 с');const g=a.el('div','mole');
   const holes=[...Array(9)].map((_,i)=>{const b=a.el('button','',g);b.type='button';b.setAttribute('aria-label','Нора '+(i+1));a.el('i','',b);b.onpointerdown=e=>{e.preventDefault();hit(i)};return{el:b,up:false,bomb:false,until:0}});
+  g.onpointerdown=e=>{if(e.target!==g)return;e.preventDefault();hit(nearIdx(holes.map(h=>h.el),e.clientX,e.clientY))};
   const go=a.btn(ru('Начать'),a.el('div','row'),()=>{go.hidden=true;running=true},'on');
   const hide=h=>{h.up=false;h.el.classList.remove('up')};
   function hit(i){const h=holes[i];if(!running||!h.up)return;if(h.bomb){score=Math.max(0,score-3);beep(140,.15,'sawtooth')}else{score++;beep(700,.05)}a.score(score);hide(h)}
