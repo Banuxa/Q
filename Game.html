@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.6';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.7';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -3325,12 +3325,15 @@ reg({id:'mines',name:ru('Сапёр'),tag:'Головоломки',desc:ru('От
   const nb=i=>{const r=(i/w)|0,c=i%w,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const R=r+dr,K=c+dc;if(R>=0&&R<h&&K>=0&&K<w)o.push(R*w+K)}return o};
   const sec=()=>t0?Math.floor((playNow()-t0)/1000):0;
   const upd=()=>a.score((m-flag.filter(Boolean).length)+' · '+sec()+' с');
-  for(let i=0;i<n;i++){const b=a.el('button','',grid);b.type='button';btns.push(b);
-    let lp=0,skip=false;
-    b.addEventListener('pointerdown',()=>{skip=false;clearTimeout(lp);lp=setTimeout(()=>{skip=true;toggleFlag(i)},450)});
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(lp)));
-    b.addEventListener('click',()=>{if(skip){skip=false;return}if(flagMode&&!open[i])toggleFlag(i);else clickCell(i)});
-    b.addEventListener('contextmenu',e=>{e.preventDefault();if(!skip){clearTimeout(lp);skip=true;toggleFlag(i)}})}
+  for(let i=0;i<n;i++){const b=a.el('button','',grid);b.type='button';btns.push(b)}
+  /* касание в промежуток между клетками или в рамку поля засчитывается ближайшей клетке (и долгое — флажок) */
+  const idx=e=>{const k=btns.indexOf(e.target);return k>=0?k:e.target===grid?nearIdx(btns,e.clientX,e.clientY):-1};
+  let lp=0,skip=false;
+  grid.addEventListener('pointerdown',e=>{const i=idx(e);if(i<0)return;skip=false;clearTimeout(lp);lp=setTimeout(()=>{skip=true;toggleFlag(i)},450)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>grid.addEventListener(ev,()=>clearTimeout(lp)));
+  btns.forEach(b=>b.addEventListener('pointerleave',()=>clearTimeout(lp)));
+  grid.addEventListener('click',e=>{const i=idx(e);if(i<0)return;if(skip){skip=false;return}if(flagMode&&!open[i])toggleFlag(i);else clickCell(i)});
+  grid.addEventListener('contextmenu',e=>{const i=idx(e);if(i<0)return;e.preventDefault();if(!skip){clearTimeout(lp);skip=true;toggleFlag(i)}});
   function toggleFlag(i){if(done||open[i])return;flag[i]=!flag[i];const b=btns[i];b.textContent=flag[i]?'⚑':'';b.style.color=flag[i]?C.amber:'';beep(flag[i]?700:350,.04);upd()}
   function plant(safe){const ban=new Set([safe,...nb(safe)]);let k=0;while(k<m){const i=rnd(n);if(!mine[i]&&!ban.has(i)){mine[i]=true;k++}}for(let i=0;i<n;i++)cnt[i]=nb(i).filter(j=>mine[j]).length}
   function reveal(i){const st=[i];while(st.length){const j=st.pop();if(open[j]||flag[j])continue;open[j]=true;opened++;const b=btns[j];b.classList.add('op');if(cnt[j]){b.textContent=cnt[j];b.classList.add('n'+cnt[j])}else{b.textContent='';nb(j).forEach(k=>{if(!open[k])st.push(k)})}}}

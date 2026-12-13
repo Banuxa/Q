@@ -92,6 +92,17 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
    const s0=await p.evaluate(f=>eval(f)(),ST[id].toString());await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(80);const s1=await p.evaluate(f=>eval(f)(),ST[id].toString());
    if(s0===s1)errs.push(id+' '+L+': касание в '+k+' ('+tgt+') не засчитано')}}
  console.log('сетки клеток '+L+': касания мимо клеток — проверено');await ctx.close()}
+// Сапёр: касание в рамку поля или в промежуток между клетками засчитывается ближайшей клетке, долгое касание туда же ставит флажок
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.mines.lv','0')}catch(e){}});const p=await ctx.newPage();const L='сапёр '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='mines')));await p.waitForTimeout(350);
+ const c=await p.evaluate(()=>{const G=document.querySelector('.mines').getBoundingClientRect();return[G.left+2,G.top+2,document.elementFromPoint(G.left+2,G.top+2).tagName]});
+ await p.mouse.click(c[0],c[1]);await p.waitForTimeout(80);
+ if(!await p.evaluate(()=>document.querySelector('.mines button').classList.contains('op')))errs.push(L+': касание в угол рамки ('+c[2]+') не открыло клетку');
+ const g=await p.evaluate(()=>{const B=[...document.querySelectorAll('.mines button')],i=B.findIndex((b,k)=>k%9<8&&!b.classList.contains('op'));const R=B[i].getBoundingClientRect(),x=R.right+.5;return{i,x,y:R.top+R.height/2,t:document.elementFromPoint(x,R.top+R.height/2).tagName}});
+ await p.mouse.move(g.x,g.y);await p.mouse.down();await p.waitForTimeout(600);await p.mouse.up();await p.waitForTimeout(80);
+ const f=await p.evaluate(i=>document.querySelectorAll('.mines button')[i].textContent,g.i);if(f!=='⚑')errs.push(L+': долгое касание в промежуток ('+g.t+') не поставило флажок');
+ console.log(L+': касания мимо клеток — проверено ('+c[2]+', '+g.t+')');await ctx.close()}
 // доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
