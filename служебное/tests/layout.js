@@ -103,6 +103,23 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  await p.mouse.move(g.x,g.y);await p.mouse.down();await p.waitForTimeout(600);await p.mouse.up();await p.waitForTimeout(80);
  const f=await p.evaluate(i=>document.querySelectorAll('.mines button')[i].textContent,g.i);if(f!=='⚑')errs.push(L+': долгое касание в промежуток ('+g.t+') не поставило флажок');
  console.log(L+': касания мимо клеток — проверено ('+c[2]+', '+g.t+')');await ctx.close()}
+// Морской бой: касание в рамку поля противника или в промежуток засчитывается ближайшей клетке; Заливка: касание клетки поля берёт её цвет, касание между кнопками цвета — ближайшую
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.sea.mode','"ai"')}catch(e){}});const p=await ctx.newPage();const L='морской бой/заливка '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='sea')));await p.waitForTimeout(350);
+ await p.evaluate(()=>{const B=[...document.querySelectorAll('#stage button')];(B.find(x=>/Случайно/.test(x.textContent))||{click(){}}).click();B.find(x=>/В бой/.test(x.textContent)).click()});await p.waitForTimeout(150);
+ const s=await p.evaluate(()=>{const G=document.querySelector('.sea.enemy');G.scrollIntoView({block:'center'});const R=G.getBoundingClientRect();return[R.left+2,R.top+2,document.elementFromPoint(R.left+2,R.top+2).tagName]});
+ await p.mouse.click(s[0],s[1]);await p.waitForTimeout(80);
+ if(!await p.evaluate(()=>/hit|miss|sunk/.test(document.querySelector('.sea.enemy button').className)))errs.push(L+': касание в угол рамки моря ('+s[2]+') не выстрелило');
+ await p.evaluate(()=>{toMenu();openGame(games.find(g=>g.id==='flood'))});await p.waitForTimeout(350);
+ const q=await p.evaluate(()=>{const c=document.querySelector('#stage canvas'),R=c.getBoundingClientRect(),h=R.height/14,B=[...document.querySelectorAll('.flood button')];
+  const gaps=B.slice(0,5).map(b=>{const r=b.getBoundingClientRect();return[r.right+1.5,(r.top+r.bottom)/2]});return{cx:R.right-h/2,cy:R.bottom-h/2,h,gaps,t:document.elementFromPoint(gaps[0][0],gaps[0][1]).tagName}});
+ const sc=()=>p.evaluate(()=>document.querySelector('#score').textContent);
+ let m0=await sc();for(let k=0;k<6&&(await sc())===m0;k++){await p.mouse.click(q.cx-k*q.h,q.cy);await p.waitForTimeout(60)}
+ if((await sc())===m0)errs.push(L+': касание клетки поля Заливки не сделало ход');
+ m0=await sc();for(const [gx,gy] of q.gaps){if((await sc())!==m0)break;await p.mouse.click(gx,gy);await p.waitForTimeout(60)}
+ if((await sc())===m0)errs.push(L+': касание между кнопками цвета ('+q.t+') не сделало ход');
+ console.log(L+': касания мимо клеток и по полю — проверено ('+s[2]+', '+q.t+')');await ctx.close()}
 // доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
