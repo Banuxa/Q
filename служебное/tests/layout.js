@@ -120,6 +120,16 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  m0=await sc();for(const [gx,gy] of q.gaps){if((await sc())!==m0)break;await p.mouse.click(gx,gy);await p.waitForTimeout(60)}
  if((await sc())===m0)errs.push(L+': касание между кнопками цвета ('+q.t+') не сделало ход');
  console.log(L+': касания мимо клеток и по полю — проверено ('+s[2]+', '+q.t+')');await ctx.close()}
+// «Слова»: касание в промежуток между клавишами (в ряду и между рядами) печатает ближайшую букву
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='слова '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='words')));await p.waitForTimeout(350);
+ const pts=await p.evaluate(()=>{const k=[...document.querySelectorAll('.wkr')][0].querySelectorAll('button'),a=k[0].getBoundingClientRect(),b=k[1].getBoundingClientRect(),c=k[2].getBoundingClientRect();
+  const P=[[(a.right+b.left)/2,(a.top+a.bottom)/2,k[0].textContent,k[1].textContent],[(c.left+c.right)/2,c.bottom+1.5,k[2].textContent]];return P.map(q=>[...q,document.elementFromPoint(q[0],q[1]).tagName])});
+ const typed=()=>p.evaluate(()=>[...document.querySelectorAll('.wdt')].slice(0,5).map(t=>t.textContent.toLowerCase()).join(''));
+ for(const [i,q] of pts.entries()){const before=await typed();await p.mouse.click(q[0],q[1]);await p.waitForTimeout(60);const after=await typed();
+  if(after.length!==before.length+1)errs.push(L+': касание '+(i?'между рядами клавиш':'между клавишами')+' ('+q[q.length-1]+') ничего не напечатало');}
+ console.log(L+': касания между клавишами — проверено ('+pts.map(q=>q[q.length-1]).join(', ')+')');await ctx.close()}
 // доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

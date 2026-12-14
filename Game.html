@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.8';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.9';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -6960,6 +6960,10 @@ reg({id:'words',name:'Слова',tag:'Головоломки',desc:ru('Угад
   D.kb.forEach(line=>{const r=a.el('div','wkr',kb);for(const ch of line){
     const b=a.el('button','btn wk'+(ch==='⏎'||ch==='⌫'?' wide':''),r,ch);b.type='button';if(ch==='⌫')b.title=ru('Стереть');if(ch==='⏎')b.title=ru('Проверить слово');
     b.addEventListener('click',()=>press(ch));if(ch!=='⏎'&&ch!=='⌫')keyEl[ch]=b}});
+  // касание в промежуток между клавишами (3–6 px) засчитывается ближайшей по краю клавише, если до неё не дальше 8 px
+  {const keys=[...kb.querySelectorAll('button')];kb.addEventListener('click',e=>{if(e.target.closest('button'))return;let k=null,d=64;
+    for(const b of keys){const R=b.getBoundingClientRect(),dx=Math.max(R.left-e.clientX,0,e.clientX-R.right),dy=Math.max(R.top-e.clientY,0,e.clientY-R.bottom),m=dx*dx+dy*dy;if(m<=d){d=m;k=b}}
+    if(k)k.click()})}
   const stats=()=>store.get('wd.stats',{p:0,w:0,s:0});
   const showScore=()=>a.score(stats().s);a.showBest('words');showScore();
   const say=(t,cls)=>{msg.textContent=t;msg.className='status wdm'+(cls?' '+cls:'')};
