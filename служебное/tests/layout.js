@@ -130,6 +130,21 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  for(const [i,q] of pts.entries()){const before=await typed();await p.mouse.click(q[0],q[1]);await p.waitForTimeout(60);const after=await typed();
   if(after.length!==before.length+1)errs.push(L+': касание '+(i?'между рядами клавиш':'между клавишами')+' ('+q[q.length-1]+') ничего не напечатало');}
  console.log(L+': касания между клавишами — проверено ('+pts.map(q=>q[q.length-1]).join(', ')+')');await ctx.close()}
+// Судоку: касание в рамку поля выбирает ближайшую клетку, касание между кнопками цифр ставит ближайшую цифру
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.sudoku.lv','0')}catch(e){}});const p=await ctx.newPage();const L='судоку '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='sudoku')));await p.waitForTimeout(350);
+ // пустая клетка у края поля: касание в рамку снаружи от неё
+ const q=await p.evaluate(()=>{const G=document.querySelector('.sudoku'),D=[...G.children],R=G.getBoundingClientRect();
+  let i=D.findIndex((d,k)=>!d.classList.contains('fx')&&(k<9||k%9===0||k%9===8||k>71));const r=D[i].getBoundingClientRect();
+  const x=i%9===0?R.left+1:i%9===8?R.right-1:(r.left+r.right)/2,y=i<9?R.top+1:i>71?R.bottom-1:(r.top+r.bottom)/2;return{i,x,y,t:document.elementFromPoint(x,y).className||document.elementFromPoint(x,y).tagName}});
+ await p.mouse.click(q.x,q.y);await p.waitForTimeout(60);
+ if(!await p.evaluate(i=>document.querySelector('.sudoku').children[i].classList.contains('sel'),q.i))errs.push(L+': касание в рамку поля ('+q.t+') не выбрало клетку');
+ await p.evaluate(i=>document.querySelector('.sudoku').children[i].click(),q.i);
+ const g=await p.evaluate(()=>{const B=[...document.querySelectorAll('#stage .pad button')],a=B[2].getBoundingClientRect(),b=B[3].getBoundingClientRect(),x=(a.right+b.left)/2,y=(a.top+a.bottom)/2;return{x,y,t:document.elementFromPoint(x,y).className}});
+ await p.mouse.click(g.x,g.y);await p.waitForTimeout(60);
+ const v=await p.evaluate(i=>document.querySelector('.sudoku').children[i].textContent,q.i);if(!/^[34]$/.test(v))errs.push(L+': касание между кнопками цифр ('+g.t+') не поставило цифру ('+v+')');
+ console.log(L+': касания мимо клеток и кнопок — проверено ('+q.t+', '+g.t+')');await ctx.close()}
 // доски 8×8 (Шашки, Реверси, Шахматы) в ландшафте телефона: клетки ≥ 32,5 px на 290 px высоты, доска не заходит под панель слева и не уходит за край окна
 for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height:360}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L='доски '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

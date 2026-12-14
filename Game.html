@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.9';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.10';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -3717,8 +3717,8 @@ reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:ru('В к
   const puz=sol.slice();let removed=0;for(const i of shuffle([...Array(81).keys()])){if(removed>=LV[L][1])break;const v=puz[i];puz[i]=0;if(solve(puz.slice(),2,false)!==1)puz[i]=v;else removed++}
   const fixed=puz.map(v=>v>0),cur2=puz.slice();let sel=-1,done=false,t0=playNow();
   const g=a.el('div','sudoku'),cells=[];
-  for(let i=0;i<81;i++){const r=(i/9)|0,c=i%9;const e=a.el('div','',g);if(c%3===2&&c<8)e.classList.add('br');if(r%3===2&&r<8)e.classList.add('bb');if(fixed[i])e.classList.add('fx');e.onclick=()=>{sel=i;render()};cells.push(e)}
-  const pad=a.el('div','pad');for(let d=1;d<=9;d++)a.btn(String(d),pad,()=>put(d));a.btn('✕',pad,()=>put(0));
+  for(let i=0;i<81;i++){const r=(i/9)|0,c=i%9;const e=a.el('div','',g);if(c%3===2&&c<8)e.classList.add('br');if(r%3===2&&r<8)e.classList.add('bb');if(fixed[i])e.classList.add('fx');e.onclick=()=>{sel=i;render()};cells.push(e)}tileNear(g,cells);
+  const pad=a.el('div','pad');for(let d=1;d<=9;d++)a.btn(String(d),pad,()=>put(d));a.btn('✕',pad,()=>put(0));tileNear(pad,[...pad.children]);
   const peers=(i,j)=>{const r1=(i/9)|0,c1=i%9,r2=(j/9)|0,c2=j%9;return r1===r2||c1===c2||((r1/3|0)===(r2/3|0)&&(c1/3|0)===(c2/3|0))};
   function render(){const sv=sel>=0?cur2[sel]:0;cells.forEach((e,i)=>{const v=cur2[i];e.textContent=v||'';e.classList.toggle('sel',i===sel);e.classList.toggle('same',sel>=0&&i!==sel&&(v&&v===sv||peers(i,sel)&&!sv));
     let bad=false;if(v&&!fixed[i])for(let j=0;j<81;j++)if(j!==i&&cur2[j]===v&&peers(i,j)){bad=true;break}e.classList.toggle('bad',bad)})}
