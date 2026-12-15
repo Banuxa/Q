@@ -66,7 +66,7 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
     const d2=await p.evaluate(()=>cur.dbg());console.log('  dots release:',f0,mid1,d1.free.length,d1.free.includes(1),d1.free.includes(0),'| off-field',d2.free.length);
     if(mid1!==f0||d1.free.length!==f0-1||d1.free.includes(1)||!d1.free.includes(0)||d2.free.length!==d1.free.length)errs.push('dots: ход не по отпусканию пальца')}
    // касания во время хода компьютера пропадают — даём больше попыток и короткую паузу
-   for(let k=0;k<300;k++){const q=await p.evaluate(()=>{const d=cur.dbg();if(d.done||!d.free.length)return null;const e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});if(!q)break;await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await p.waitForTimeout(30)}
+   for(let k=0;k<400;k++){const q=await p.evaluate(()=>{const d=cur.dbg();if(d.done||!d.free.length)return null;if(d.mode==='ai'&&d.turn!==0)return 'w';const e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});if(!q)break;if(q==='w'){await p.waitForTimeout(150);continue}await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await p.waitForTimeout(30)}
    const d=await p.evaluate(()=>cur.dbg());console.log('  dots finished:',d.done,'score',d.sc.join(':'),await p.textContent('#ovt'));if(!d.done||d.sc[0]+d.sc[1]!==25)errs.push('dots: игра не доиграна')}
  const dbg=()=>p.evaluate(()=>cur.dbg());const cbb=async()=>(await p.$('#stage canvas')).boundingBox();
  const holdKey=async(k,ms)=>{await p.keyboard.down(k);await p.waitForTimeout(ms);await p.keyboard.up(k)};
