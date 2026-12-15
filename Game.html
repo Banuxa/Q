@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.12';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.13';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -801,6 +801,8 @@ const UK={
 "влево, вправо, вверх или вниз":"ліворуч, праворуч, угору або вниз",
 "Tower defense: строй башни вдоль дороги и не пропусти врагов к базе. Пушка бьёт быстро, мороз замедляет, ракета задевает толпу. 20 волн, каждая пятая — с боссом.":"Tower defense: будуй вежі вздовж дороги й не пропусти ворогів до бази. Гармата б’є швидко, мороз сповільнює, ракета зачіпає натовп. 20 хвиль, кожна п’ята — з босом.",
 " волн":" хвиль",
+" волна":" хвиля",
+" волны":" хвилі",
 "Волна":"Хвиля",
 "Выбери башню внизу и коснись свободной клетки (не дороги) · коснись башни, чтобы улучшить или продать · «▶ Волна» выпускает врагов, «×2» ускоряет игру":"Вибери вежу внизу й торкнись вільної клітинки (не дороги) · торкнись вежі, щоб покращити або продати · «▶ Хвиля» випускає ворогів, «×2» прискорює гру",
 "Пушка":"Гармата",
@@ -5682,7 +5684,8 @@ reg({id:'lanes',full:'phone',name:ru('Три полосы'),tag:'Аркада',d
 }});
 
 /* ========== 36. Оборона ========== */
-reg({id:'td',name:'Оборона',tag:'Головоломки',desc:ru('Tower defense: строй башни вдоль дороги и не пропусти врагов к базе. Пушка бьёт быстро, мороз замедляет, ракета задевает толпу. 20 волн, каждая пятая — с боссом.'),fmt:v=>v+ru(' волн'),scoreLabel:ru('Волна'),bestLabel:'Рекорд',hint:ru('Выбери башню внизу и коснись свободной клетки (не дороги) · коснись башни, чтобы улучшить или продать · «▶ Волна» выпускает врагов, «×2» ускоряет игру'),start(a){
+const tdWv=n=>{const m=n%10,h=n%100;return m===1&&h!==11?ru(' волна'):m>=2&&m<=4&&(h<12||h>14)?ru(' волны'):ru(' волн')};
+reg({id:'td',name:'Оборона',tag:'Головоломки',desc:ru('Tower defense: строй башни вдоль дороги и не пропусти врагов к базе. Пушка бьёт быстро, мороз замедляет, ракета задевает толпу. 20 волн, каждая пятая — с боссом.'),fmt:v=>v+tdWv(v),scoreLabel:ru('Волна'),bestLabel:'Рекорд',hint:ru('Выбери башню внизу и коснись свободной клетки (не дороги) · коснись башни, чтобы улучшить или продать · «▶ Волна» выпускает врагов, «×2» ускоряет игру'),start(a){
   const GW=12,GH=8,TS=40,W=GW*TS,H=GH*TS,{c,x}=a.canvas(W,H,330);
   const PATH=[[-1,1],[3,1],[3,6],[7,6],[7,1],[10,1],[10,5],[12,5]].map(([q,r])=>[q*TS+TS/2,r*TS+TS/2]);
   const road=new Set();for(let i=0;i<PATH.length-1;i++){const [x1,y1]=PATH[i],[x2,y2]=PATH[i+1];const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1))/TS;for(let k=0;k<=n;k++){const q=Math.round((x1+(x2-x1)*k/n-TS/2)/TS),r=Math.round((y1+(y2-y1)*k/n-TS/2)/TS);road.add(r*GW+q)}}
@@ -5716,10 +5719,10 @@ reg({id:'td',name:'Оборона',tag:'Головоломки',desc:ru('Tower d
       else{hit(best,dmg,T0);fx.push({k:'ray',x1:tx,y1:ty,x2:ex,y2:ey,col:T0.col,t:.1})}});
     E.forEach(e=>{if(e.hp<=0&&!e.gone){e.gone=true;money+=KD[e.k].gold+Math.floor(wave/2);fx.push({k:'pop',x:posAt(e.d)[0],y:posAt(e.d)[1],t:.25})}});
     E=E.filter(e=>!e.gone);fx.forEach(f=>{f.t-=dt});fx=fx.filter(f=>f.t>0);
-    if(lives<=0){lives=0;over=true;upd();a.finish(ru('База пала'),ru('Продержались ')+(wave-1)+ru(' волн'),wave-1);return}
+    if(lives<=0){lives=0;over=true;upd();a.finish(ru('База пала'),ru('Продержались ')+(wave-1)+tdWv(wave-1),wave>1?wave-1:null);return}
     if(active&&!spawnQ.length&&!E.length){active=false;money+=20+wave*3;beep(880,.15,'triangle');if(wave>=20){over=true;upd();a.finish(ru('Победа!'),ru('Все 20 волн отбиты · жизней осталось ')+lives,20);return}upd()}}
   let uiT=0;
-  a.loop(dt=>{if(!over){const n=fast?2:1;for(let i=0;i<n;i++)step(dt)}uiT-=dt;if(uiT<=0){uiT=.25;upd()}
+  a.loop(dt=>{if(!over){const n=fast?2:1;for(let i=0;i<n&&!over;i++)step(dt)}uiT-=dt;if(uiT<=0){uiT=.25;upd()}
     for(let r=0;r<GH;r++)for(let q=0;q<GW;q++){const i=r*GW+q;x.fillStyle=road.has(i)?'#3b2f5e':((q+r)%2?'#1a3a2e':'#1d4233');x.fillRect(q*TS,r*TS,TS,TS)}
     x.fillStyle='#6b8bff';x.fillRect(W-8,5*TS+4,8,TS-8);x.fillStyle=C.green;x.fillRect(0,TS+4,6,TS-8);
     TW.forEach((t,i)=>{const T0=TT[t.k],tx=(i%GW)*TS+TS/2,ty=Math.floor(i/GW)*TS+TS/2;if(i===pick){x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=1;x.beginPath();x.arc(tx,ty,(T0.rg+.3*(t.lv-1))*TS,0,7);x.stroke()}
