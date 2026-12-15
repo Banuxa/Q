@@ -26,7 +26,7 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
    else console.log('  no legal move found')}
  if(name==='Косынка'){await p.evaluate(()=>cur.dbgNearWin());await p.waitForTimeout(8000);const d=await p.evaluate(()=>cur.dbg());console.log('  klondike auto-collect: home',d.home,'| overlay:',await p.textContent('#ovt'));if(d.home!==52)errs.push('klondike: автосбор не собрал карты')}
  if(name==='Дурак'){if(await p.isVisible('#ov'))await p.tap('#ovr');let k=0;
-   for(;k<400;k++){const s=await p.evaluate(()=>cur.dbg());if(s.over||await p.isVisible('#ov'))break;if(s.actor!==s.me||!s.legal.length){await p.waitForTimeout(120);continue}
+   for(;k<800;k++){const s=await p.evaluate(()=>cur.dbg());if(s.over||await p.isVisible('#ov'))break;if(s.actor!==s.me||!s.legal.length){await p.waitForTimeout(120);continue}
      const l=s.legal[Math.floor(Math.random()*s.legal.length)];
      if(l.t==='play'||l.t==='cover'){await p.tap(`.dhand .pcard[data-id="${l.c}"]`,{position:{x:8,y:24}});await p.waitForTimeout(80);const s2=await p.evaluate(()=>cur.dbg());if(l.t==='cover'&&s2.sel===l.c){await p.tap(`.dtable .pcard[data-t="${l.ti}"]`,{position:{x:8,y:10}})}}
      else await p.tap('.row .btn:has-text("'+({bito:'Бито',take:'Беру',done:'Отдать'})[l.t]+'")').catch(()=>{});

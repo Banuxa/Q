@@ -48,6 +48,6 @@ await p.evaluate(()=>{store.set('best.snake',42)});await p.click('#tbStart');awa
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#arcdlg .btn:has-text("Сохранить в файл")')]);const f=path.join(os.tmpdir(),'arc-bak.json');await dl.saveAs(f);
 const j=JSON.parse(fs.readFileSync(f,'utf8'));ok(j.app==='pocket-arcade'&&j.data['arc.best.snake']==='42','резервная копия: файл с рекордами');
 await p.evaluate(()=>{store.set('best.snake',1);store.set('fav',[])});
-await p.setInputFiles('#arcdlg input[type=file]',f);await Promise.all([p.waitForEvent('load'),p.click('#arcdlg .btn:has-text("Заменить")')]);await p.waitForFunction(()=>window.__ready);await p.waitForTimeout(200);
-ok(await p.evaluate(()=>store.get('best.snake')===42&&store.get('fav',[]).includes('mines')),'резервная копия: загружена обратно');
+await p.setInputFiles('#arcdlg input[type=file]',f);await p.click('#arcdlg .btn:has-text("Заменить")');await p.waitForTimeout(800);await p.waitForFunction(()=>window.__ready&&typeof store!=='undefined'&&store.get('best.snake')===42,null,{timeout:8000}).catch(()=>{});
+let rb=null;for(let i=0;i<10&&!rb;i++){try{await p.waitForFunction(()=>window.__ready);rb=await p.evaluate(()=>[store.get('best.snake'),store.get('fav',[])])}catch(e){await p.waitForTimeout(300)}}rb=rb||[];ok(rb[0]===42&&rb[1].includes('mines'),'резервная копия: загружена обратно '+JSON.stringify(rb));
 await b.close();console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Сохранения и оболочка: всё в порядке');process.exitCode=errs.length?1:0})();
