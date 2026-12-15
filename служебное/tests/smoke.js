@@ -58,6 +58,13 @@ for(let i=0;i<n;i++){if((await p.textContent(`.ph-app >> nth=${i}`)).includes('F
      else if(L.includes('allin')&&r<.5)await p.tap('.row .btn:has-text("Ва-банк")');else await p.tap('.row .btn:has-text("Чек"), .row .btn:has-text("Колл")');await p.waitForTimeout(40)}
    console.log('  poker vs computer:',hands,'hands,',k,'steps:',await p.textContent('#ovt'));if(!await p.isVisible('#ov'))errs.push('poker: турнир не закончился')}
  if(name==='Точки и квадраты'){if(await p.isVisible('#ov'))await p.tap('#ovr');const bb=await (await p.$('#stage canvas')).boundingBox();
+   // ход — по отпусканию: палец доводится до другой линии, а уведённый с поля палец ничего не проводит
+   {const sc=async e=>p.evaluate(e=>{const d=cur.dbg(),m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}},e),at=q=>[bb.x+q.x*bb.width,bb.y+q.y*bb.height];
+    const f0=(await p.evaluate(()=>cur.dbg().free.length)),q1=await sc(0),q2=await sc(1);
+    await p.mouse.move(...at(q1));await p.mouse.down();const mid1=await p.evaluate(()=>cur.dbg().free.length);await p.mouse.move(...at(q2),{steps:4});await p.mouse.up();
+    const d1=await p.evaluate(()=>cur.dbg());await p.mouse.move(...at(await sc(2)));await p.mouse.down();await p.mouse.move(bb.x+bb.width/2,bb.y-40,{steps:4});await p.mouse.up();
+    const d2=await p.evaluate(()=>cur.dbg());console.log('  dots release:',f0,mid1,d1.free.length,d1.free.includes(1),d1.free.includes(0),'| off-field',d2.free.length);
+    if(mid1!==f0||d1.free.length!==f0-1||d1.free.includes(1)||!d1.free.includes(0)||d2.free.length!==d1.free.length)errs.push('dots: ход не по отпусканию пальца')}
    // касания во время хода компьютера пропадают — даём больше попыток и короткую паузу
    for(let k=0;k<300;k++){const q=await p.evaluate(()=>{const d=cur.dbg();if(d.done||!d.free.length)return null;const e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});if(!q)break;await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await p.waitForTimeout(30)}
    const d=await p.evaluate(()=>cur.dbg());console.log('  dots finished:',d.done,'score',d.sc.join(':'),await p.textContent('#ovt'));if(!d.done||d.sc[0]+d.sc[1]!==25)errs.push('dots: игра не доиграна')}

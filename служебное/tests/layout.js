@@ -137,7 +137,7 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  // пустая клетка у края поля: касание в рамку снаружи от неё
  const q=await p.evaluate(()=>{const G=document.querySelector('.sudoku'),D=[...G.children],R=G.getBoundingClientRect();
   let i=D.findIndex((d,k)=>!d.classList.contains('fx')&&(k<9||k%9===0||k%9===8||k>71));const r=D[i].getBoundingClientRect();
-  const x=i%9===0?R.left+1:i%9===8?R.right-1:(r.left+r.right)/2,y=i<9?R.top+1:i>71?R.bottom-1:(r.top+r.bottom)/2;return{i,x,y,t:document.elementFromPoint(x,y).className||document.elementFromPoint(x,y).tagName}});
+  const x=i%9===0?R.left+1:i%9===8?R.right-1:(r.left+r.right)/2,y=i%9===0||i%9===8?(r.top+r.bottom)/2:i<9?R.top+1:i>71?R.bottom-1:(r.top+r.bottom)/2;return{i,x,y,t:document.elementFromPoint(x,y).className||document.elementFromPoint(x,y).tagName}});
  await p.mouse.click(q.x,q.y);await p.waitForTimeout(60);
  if(!await p.evaluate(i=>document.querySelector('.sudoku').children[i].classList.contains('sel'),q.i))errs.push(L+': касание в рамку поля ('+q.t+') не выбрало клетку');
  await p.evaluate(i=>document.querySelector('.sudoku').children[i].click(),q.i);

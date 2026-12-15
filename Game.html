@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.10';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.11';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -744,7 +744,7 @@ const UK={
 "Точки и квадраты":"Крапки й квадрати",
 "По очереди соединяйте соседние точки. Кто замкнул квадрат, забирает его и ходит ещё раз. Больше квадратов — победа. Вдвоём на одном экране или по сети.":"По черзі з’єднуйте сусідні крапки. Хто замкнув квадрат, забирає його і ходить ще раз. Більше квадратів — перемога. Удвох на одному екрані або по мережі.",
 "Голубые : Розовые":"Блакитні : Рожеві",
-"Коснись между двумя соседними точками, чтобы провести линию · замкнул квадрат — ходи ещё раз · по сети создатель игры играет голубыми и ходит первым":"Торкнись між двома сусідніми крапками, щоб провести лінію · замкнув квадрат — ходи ще раз · по мережі творець гри грає блакитними й ходить першим",
+"Коснись между двумя соседними точками и отпусти — линия проведена (подсветилась не та — веди палец к нужной или убери его с поля) · замкнул квадрат — ходи ещё раз · по сети создатель игры играет голубыми и ходит первым":"Торкнись між двома сусідніми крапками й відпусти — лінію проведено (підсвітилася не та — веди палець до потрібної або прибери його з поля) · замкнув квадрат — ходи ще раз · по мережі творець гри грає блакитними й ходить першим",
 "Он":"Він",
 "Г":"Б",
 "Ход соперника (":"Хід суперника (",
@@ -5275,7 +5275,7 @@ reg({id:'poker',name:'Покер',tag:ru('Карты'),net:{key:'pk.mode',val:'n
 }});
 
 /* ========== 30. Точки и квадраты ========== */
-reg({id:'dots',name:ru('Точки и квадраты'),tag:ru('Настольные'),net:{key:'db.mode',val:'net'},desc:ru('По очереди соединяйте соседние точки. Кто замкнул квадрат, забирает его и ходит ещё раз. Больше квадратов — победа. Вдвоём на одном экране или по сети.'),scoreLabel:ru('Голубые : Розовые'),bestLabel:ru('Побед'),hint:ru('Коснись между двумя соседними точками, чтобы провести линию · замкнул квадрат — ходи ещё раз · по сети создатель игры играет голубыми и ходит первым'),start(a){
+reg({id:'dots',name:ru('Точки и квадраты'),tag:ru('Настольные'),net:{key:'db.mode',val:'net'},desc:ru('По очереди соединяйте соседние точки. Кто замкнул квадрат, забирает его и ходит ещё раз. Больше квадратов — победа. Вдвоём на одном экране или по сети.'),scoreLabel:ru('Голубые : Розовые'),bestLabel:ru('Побед'),hint:ru('Коснись между двумя соседними точками и отпусти — линия проведена (подсветилась не та — веди палец к нужной или убери его с поля) · замкнул квадрат — ходи ещё раз · по сети создатель игры играет голубыми и ходит первым'),start(a){
   const mode=store.get('db.mode','two'),net=mode==='net';let two=store.get('db.two',[0,0,0]),nst=store.get('db.net',[0,0,0]);
   const row=a.el('div','row');[['two',ru('Вдвоём')],['net',ru('По сети')]].forEach(([m,l])=>a.opt(l,row,()=>{store.set('db.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
@@ -5293,7 +5293,7 @@ reg({id:'dots',name:ru('Точки и квадраты'),tag:ru('Настоль�
     own.forEach((o,b)=>{if(o<0)return;const r=Math.floor(b/N),cc=b%N;x.fillStyle=o?'rgba(255,111,145,.35)':'rgba(90,214,230,.35)';x.fillRect(M+cc*S+3,M+r*S+3,S-6,S-6);
       x.fillStyle=COL[o];x.font='22px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(net?(o===me?'Я':ru('Он')):(o?'Р':ru('Г')),M+cc*S+S/2,M+r*S+S/2+1)});
     for(let i=0;i<E;i++){const [p,q]=ends(i);x.lineCap='round';
-      if(lines[i]){x.strokeStyle=COL[lines[i]-1];x.lineWidth=i===last?7:5}else if(i===hov){x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=5}else{x.strokeStyle='#1d2150';x.lineWidth=3}
+      if(lines[i]){x.strokeStyle=COL[lines[i]-1];x.lineWidth=i===last?7:5}else if(i===hov){x.strokeStyle=turn?'rgba(255,111,145,.6)':'rgba(90,214,230,.6)';x.lineWidth=6}else{x.strokeStyle='#1d2150';x.lineWidth=3}
       x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}
     x.fillStyle=C.fg;for(let r=0;r<=N;r++)for(let cc=0;cc<=N;cc++){x.beginPath();x.arc(M+cc*S,M+r*S,5,0,7);x.fill()}}
   const human=()=>!done&&(!net||turn===me);
@@ -5305,9 +5305,13 @@ reg({id:'dots',name:ru('Точки и квадраты'),tag:ru('Настоль�
       else{two[w<0?1:w?2:0]++;store.set('db.two',two);t=w<0?ru('Ничья'):w?ru('Победили розовые'):ru('Победили голубые')}
       status.textContent=t;a.over(t,ru('Квадратов ')+sc[0]+' : '+sc[1]+(net?'':ru(' · всего побед ')+two[0]+' : '+two[2]));return}
     render()}
-  a.on(c,'pointerdown',e=>{if(!human())return;const k=pick(e);if(k<0)return;if(net)a.send({mv:k});play(k)});
-  a.on(c,'pointermove',e=>{if(e.pointerType!=='mouse'||!human())return;const k=pick(e);if(k!==hov){hov=k;draw()}});
-  a.on(c,'pointerleave',()=>{if(hov>=0){hov=-1;draw()}});
+  // касание подсвечивает линию, ход — когда палец отпущен: можно довести палец до нужной линии или убрать его с поля
+  let hold=null;const setHov=k=>{if(k!==hov){hov=k;draw()}};
+  a.on(c,'pointerdown',e=>{if(!human()||hold!=null)return;hold=e.pointerId;try{c.setPointerCapture(e.pointerId)}catch(_){}setHov(pick(e))});
+  a.on(c,'pointermove',e=>{if(!human())return;if(hold===e.pointerId||(hold==null&&e.pointerType==='mouse'))setHov(pick(e))});
+  a.on(c,'pointerup',e=>{if(hold!==e.pointerId)return;hold=null;const k=human()?pick(e):-1;if(k<0){setHov(-1);return}if(net)a.send({mv:k});play(k)});
+  a.on(c,'pointercancel',e=>{if(hold===e.pointerId){hold=null;setHov(-1)}});
+  a.on(c,'pointerleave',()=>{if(hold==null&&hov>=0)setHov(-1)});
   a.net(m=>{if(m.mv==null||done||turn===me)return;const k=m.mv;if(!Number.isInteger(k)||k<0||k>=E||lines[k])return;play(k)});
   cur.dbg=()=>({turn,me,done,sc:sc.slice(),free:lines.map((v,i)=>v?-1:i).filter(i=>i>=0),W,mid});
   render();
