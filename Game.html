@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.11';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.12';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -2812,7 +2812,8 @@ function applyFull(){const on=isFull(),h=document.documentElement;h.classList.to
   if(devMode==='monitor'){if(on&&!document.fullscreenElement&&document.fullscreenEnabled&&(!navigator.userActivation||navigator.userActivation.isActive)){fullFs=true;goFull()}
     else if(!on&&fullFs){fullFs=false;if(document.fullscreenElement){try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}}}
 let fitQ=0;const fitSoon=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitStage()})};
-new MutationObserver(fitSoon).observe(stage,{childList:true});
+// и когда игра прячет или показывает ряд кнопок (hidden у прямого потомка #stage): например, лоток кораблей в «Морском бое» при ручной расстановке
+new MutationObserver(ms=>{if(ms.some(m=>m.type==='childList'||m.target.parentNode===stage))fitSoon()}).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 addEventListener('resize',fitSoon);
 /* телефон: выбор режима и сложности (кнопки .opt) — в меню ⋯, чтобы поле было крупнее */
 function clearOpts(){const mo=$('#mopts');mo.innerHTML='';mo.hidden=true}

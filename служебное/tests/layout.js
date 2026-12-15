@@ -56,6 +56,15 @@ for(const vp of [{width:720,height:290},{width:640,height:290},{width:640,height
    return{c,out:Math.max(e.bottom,m.bottom)-innerHeight,ovl:m.left<e.right&&m.top<e.bottom,right:document.documentElement.scrollWidth-innerWidth}});
  if(r.c<23)errs.push('морской бой '+vp.width+'×'+vp.height+': клетки поля противника '+r.c.toFixed(1)+' px');if(r.out>0||r.right>1)errs.push('морской бой '+vp.width+'×'+vp.height+': поле не помещается в окно');
  if(r.ovl)errs.push('морской бой '+vp.width+'×'+vp.height+': миниатюра своего флота наезжает на поле противника');console.log('морской бой '+vp.width+'×'+vp.height+': клетки',r.c.toFixed(1),'px');await ctx.close()}
+// «Морской бой» в портрете: при ручной расстановке появляется лоток кораблей (hidden снимается) — поле уменьшается и не уходит за низ (до v0.27.12 на 360×720 нижний ряд был за краем)
+for(const vp of [{width:360,height:720},{width:360,height:640}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('морской бой '+vp.width+'×'+vp.height+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='sea')));await p.waitForTimeout(400);const bot=()=>p.evaluate(()=>Math.round(Math.max(...[...document.querySelectorAll('#stage *')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().bottom))-innerHeight));
+ await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('Расставить вручную')).click());await p.waitForTimeout(300);const o1=await bot();
+ await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('↻ Случайно')).click());await p.waitForTimeout(100);
+ await p.evaluate(()=>[...document.querySelectorAll('#stage button')].find(e=>e.textContent===ru('В бой!')).click());await p.waitForTimeout(300);const o2=await bot();
+ if(o1>0)errs.push('морской бой '+vp.width+'×'+vp.height+': при ручной расстановке поле уходит за низ на '+o1+' px');if(o2>0)errs.push('морской бой '+vp.width+'×'+vp.height+': в бою поле уходит за низ на '+o2+' px');
+ console.log('морской бой '+vp.width+'×'+vp.height+' портрет: расстановка',o1,'в бою',o2,'(≤ 0 — в окне)');await ctx.close()}
 // «Четыре в ряд»: касание мимо круглой лунки (угол клетки, промежуток сетки, рамка) бросает фишку в этот столбец
 for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.c4.mode','"ai"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('четыре в ряд '+vp.width+'×'+vp.height+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
