@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.29.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.30.0';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1545,7 +1545,17 @@ const UK={
 "Новый звук во всех играх: мягче, без хрипа, громкость ползунком":"Новий звук в усіх іграх: м’якший, без хрипіння, гучність повзунком",
 "Частицы, тряска и всплывающие очки в аркадах, анимации в Парах и 2048":"Частинки, трясіння та спливаючі очки в аркадах, анімації в Парах і 2048",
 "Рекорд — фанфары и конфетти, на телефоне вибрация (выключается в быстрых настройках)":"Рекорд — фанфари й конфеті, на телефоні вібрація (вимикається у швидких налаштуваннях)",
-"На мониторе поле крупнее: кнопки встают справа от него":"На моніторі поле більше: кнопки стають праворуч від нього"
+"На мониторе поле крупнее: кнопки встают справа от него":"На моніторі поле більше: кнопки стають праворуч від нього",
+"Веди пальцем вдоль своей стороны поля, ракетка поедет следом · на телефоне в портрете твоя ракетка внизу · по сети у создателя игры голубая":"Веди пальцем уздовж своєї сторони поля, ракетка поїде слідом · на телефоні в портреті твоя ракетка внизу · по мережі у творця гри блакитна",
+"Веди пальцем по своей половине поля, бита поедет следом и ударит по шайбе · на телефоне в портрете твоя половина внизу · на клавиатуре: стрелки":"Веди пальцем своєю половиною поля, бита поїде слідом і вдарить по шайбі · на телефоні в портреті твоя половина внизу · на клавіатурі: стрілки",
+"Игры во весь экран":"Ігри на весь екран",
+"Включено":"Увімкнено",
+"Выключено":"Вимкнено",
+"Экшен-игры без панели, на весь экран":"Екшен-ігри без панелі, на весь екран",
+"Телефон в ландшафте: панель — узкой колонкой слева, поле во всю высоту":"Телефон у ландшафті: панель — вузькою колонкою ліворуч, поле на всю висоту",
+"Пинг-понг и Аэрохоккей в портрете — вертикальные, твоя сторона внизу":"Пінг-понг і Аерохокей у портреті — вертикальні, твоя сторона внизу",
+"Прыгун в портрете крупнее, пасьянсы прижаты к верху экрана":"Стрибун у портреті більший, пасьянси притиснуті до верху екрана",
+"Иконки на телефоне в 4 колонки, меню ⋯ короче, настройки экрана — в быстрых настройках":"Іконки на телефоні у 4 колонки, меню ⋯ коротше, налаштування екрана — у швидких налаштуваннях"
 };
 const M=new Map(lang==='uk'?Object.entries(UK):[]),R=new Map();
 if(lang==='ru')for(const k in UK)R.set(UK[k],k);
@@ -1640,7 +1650,7 @@ button{font:inherit}
 .fx-bump{animation:bump .22s ease-out}.fx-bad{animation:nope .25s ease-in-out}.fx-good{animation:okglow .45s ease-out}
 @media (prefers-reduced-motion:reduce){.fx-bump,.fx-bad,.fx-good{animation:none}}
 #ovn{font:400 46px/1 var(--display);color:var(--amber);font-variant-numeric:tabular-nums;margin:2px 0 4px}#ovn:empty{display:none}
-[data-mode=monitor] #bmenu .volr,#shVib{display:none}[data-mode=phone] #shVib{display:flex}.sh-vol{padding:0 14px}.sh-vol .volr span{color:var(--dim);font-size:14px}#bmenu .volr{padding:0 6px;color:var(--fg);font-size:14px}
+[data-mode=monitor] #bmenu .volr,[data-mode=monitor] #bmenu .mset,#shVib{display:none}[data-mode=phone] #view .bmenu #mode,[data-mode=phone] #view .bmenu #afs{display:none!important}#bmenu .mset{margin-top:6px}[data-mode=phone] #shVib{display:flex}.sh-vol{padding:0 14px}.sh-vol .volr span{color:var(--dim);font-size:14px}#bmenu .volr{padding:0 6px;color:var(--fg);font-size:14px}
 .volr{display:flex;align-items:center;gap:10px;min-height:44px}.volr input{flex:1;min-width:110px;height:32px;accent-color:var(--amber)}.volr b{font:400 13px var(--mono);min-width:38px;text-align:right;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--amber);color:var(--fg);padding:10px 18px;border-radius:10px;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .netgate{display:grid;gap:12px;justify-items:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:440px}
@@ -1660,6 +1670,7 @@ button{font:inherit}
 [data-mode=phone] .card .nm{font-size:18px}
 [data-mode=phone] .card .ds{font-size:12.5px}
 [data-mode=phone] #stage{gap:10px;flex:1 1 auto}
+[data-mode=phone] #stage.cards{align-self:flex-start}
 .chip{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:6px 14px;cursor:pointer}
 .chip:hover{color:var(--fg)}
 .chip.on{background:var(--panel2);border-color:var(--cyan);color:var(--fg)}
@@ -2276,6 +2287,7 @@ svg.sm{width:32px;height:32px;flex:0 0 auto}
 .ph-card small{color:var(--amber);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-card:active,.ph-app:active,.dk-btn:active{transform:scale(.94)}
 .ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:16px 6px}
+@media (max-width:440px){.ph-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 2px}.ph-grid .ph-app svg{width:54px;height:54px}.ph-grid .ph-app{font-size:11.5px}.ph-grid .ic-bd{width:64px;margin-left:-32px}}
 .ph-app{display:grid;justify-items:center;align-content:start;gap:7px;background:none;border:0;color:#fff;font-size:12.5px;line-height:1.2;text-align:center;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.75);padding:4px 2px;cursor:pointer;min-width:0}
 .ph-app svg{width:62px;height:62px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 .ph-app,.dk-ic{position:relative}
@@ -2408,6 +2420,13 @@ html.full #stagewrap{position:absolute;inset:0;display:block}
 html.full #stage{position:absolute;inset:0;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px max(4px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
 html.full #stage:not(.fland){padding-top:58px}
 html.full #stage.fdown{justify-content:flex-end}
+/* во весь экран в ландшафте: панель — колонка слева, поле справа на всю высоту */
+html.full.flcol #view .bar{flex-direction:column!important;align-items:center;width:50px;gap:6px!important}
+html.full.flcol #view .stats{flex-direction:column!important;padding:4px 2px!important;border-radius:10px;gap:0!important;text-align:center;font-size:11px!important;line-height:1.2;max-width:50px}
+html.full.flcol #view .stats>span>span,html.full.flcol #view .stats b{font-size:12px!important}
+html.full.flcol #view .bmenu{top:0;left:calc(100% + 6px);max-height:calc(100vh - 12px)}
+html.full.flcol #stage.fland{padding-left:calc(60px + env(safe-area-inset-left,0px))}
+html.full #stage.fland>.tpad>.tps.r button:not(.small){min-width:64px;padding:0 14px;font-size:17px}
 html.full #stage>canvas.cv{flex:none;border:0;border-radius:4px}
 html.full #ov{border-radius:0}
 html.full #bmenu #ovl .tx::before{content:'☐ '}html.full #bmenu #ovl.on .tx::before{content:'☑ '}
@@ -2601,6 +2620,7 @@ html.full .rpg.thumb>.rb.bag{position:absolute;top:max(8px,env(safe-area-inset-t
         <button class="btn" id="again" type="button">Заново</button>
         <button class="btn" id="fav" type="button">В избранное</button>
         <button class="btn" id="mode" type="button">Режим</button>
+        <span class="mcap mset">Настройки</span>
         <button class="btn" id="fs" type="button">На весь экран</button>
         <button class="btn" id="snd" type="button">Звук: вкл</button>
         <button class="btn" id="afs" type="button">Весь экран при запуске</button>
@@ -2732,6 +2752,8 @@ html.full .rpg.thumb>.rb.bag{position:absolute;top:max(8px,env(safe-area-inset-t
     <button class="sh-row" id="shNet" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.5" fill="currentColor"/></svg><span>Игра по сети<small id="shNetSub"></small></span></button>
     <button class="sh-row" id="shSnd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Звук<small id="shSndSub"></small></span></button>
     <div class="sh-vol"><label class="volr"><span>Громкость</span><input type="range" class="js-vol" id="shVol" min="0" max="100" step="5" aria-label="Громкость"><b class="js-volv"></b></label></div>
+    <button class="sh-row" id="shAfs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5"/><path d="M14 4h6v6M10 20H4v-6"/></svg><span>Весь экран при запуске<small id="shAfsSub"></small></span></button>
+    <button class="sh-row" id="shFull" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Игры во весь экран<small id="shFullSub"></small></span></button>
     <button class="sh-row" id="shVib" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg><span>Вибрация<small id="shVibSub"></small></span></button>
     <button class="sh-row" id="shLang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Язык интерфейса<small id="shLangSub">Русский · нажми, чтобы сменить</small></span></button>
     <button class="sh-row" id="shNews" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 15.2 7 18l1.2-5.6L4 8.6 9.6 8z"/></svg><span>Что нового<small>Изменения в последних версиях</small></span></button>
@@ -2897,7 +2919,7 @@ function openGame(g,remote){
   $('#gname').textContent=$('#mname').textContent=g.name;favBtn();$('#hint').textContent=$('#mhint').textContent=g.hint||'';menuOpen(false);document.documentElement.classList.add('ingame');applyFull();
   if(devMode==='phone'&&autoFs&&(!navigator.userActivation||navigator.userActivation.isActive))goFull();
   $('#slabel').textContent=g.scoreLabel||ru('Счёт');$('#blabel').textContent=g.bestLabel||'Рекорд';numLen($('#score'),'0');
-  stage.innerHTML='';clearOpts();
+  stage.innerHTML='';stage.classList.remove('cards');clearOpts();
   api=makeApi(g);api.again=againReq;againReq=false;api.showBest();try{g.start(api)}catch(e){gameCrash(e);return}if(devMode==='phone'||isFull())liftOpts();fitStage();setTimeout(fitSoon,150);
   if(netNow){netGameOpen=g.id;if(!remote||(NET.role==='host'&&isMulti(g.id)))NET.send({t:'open',game:g.id},null,remote&&remote.pc?remote:null)}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -2919,9 +2941,9 @@ function fitStage(){
     const cs=getComputedStyle(stage),gap=parseFloat(cs.rowGap)||8,oth=kids.filter(k=>k!==main&&!(fl&&k.classList.contains('tpad')));
     const H=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-oth.reduce((s,k)=>s+k.getBoundingClientRect().height+gap,0),Wd=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     let w=Math.min(Wd,H*main.width/main.height);
-    // ландшафт: если сбоку от поля не хватает места под кнопки панели, опускаем поле под них
-    let dn=false;if(fl){const pw=$('#view .bar').getBoundingClientRect().right+6;if((stage.clientWidth-w)/2<pw){dn=true;w=Math.min(w,Math.max(H*.75,H-58)*main.width/main.height)}}stage.classList.toggle('fdown',dn);
-    setW(Math.max(120,w));return}
+    // ландшафт: панель — узкая колонка слева (класс flcol), поле справа во всю высоту, а не опущено под панель
+    let dn=false;if(fl&&!document.documentElement.classList.contains('flcol')){const pw=$('#view .bar').getBoundingClientRect().right+6;if((stage.clientWidth-w)/2<pw){dn=true;w=Math.min(w,Math.max(H*.75,H-58)*main.width/main.height)}}
+    stage.classList.toggle('fdown',dn);setW(Math.max(120,w));return}
   const land=devMode==='phone'&&innerWidth>innerHeight&&innerHeight<=520;
   if(land){if(kids.length>1){stage.classList.add('land');main.style.gridRow='1 / span '+(kids.length-1)}main.classList.add('main');
     const sw=kids.length>1?Math.max(...kids.filter(k=>k!==main).map(k=>k.getBoundingClientRect().width)):0;
@@ -2949,7 +2971,7 @@ let fullPref=store.get('full',true),fullFs=false;
 // full:'phone' — во весь экран только на телефоне; на мониторе все игры открываются окном (решение владельца, v0.27.4). full:true оставлен на случай, если когда-нибудь понадобится и монитор
 function fullOk(g){return !!(g&&(g.full===true||(g.full==='phone'&&devMode==='phone')))}
 function isFull(){return !!(fullOk(cur)&&fullPref&&!$('#view').hidden)}
-function applyFull(){const on=isFull(),h=document.documentElement;h.classList.toggle('full',on);if(!on)stage.classList.remove('fland');
+function applyFull(){const on=isFull(),h=document.documentElement;h.classList.toggle('full',on);h.classList.toggle('flcol',on&&innerWidth>innerHeight&&!(cur&&cur.id==='rpg'));if(!on)stage.classList.remove('fland');
   const b=$('#ovl');if(b){b.hidden=!(fullOk(cur)&&!$('#view').hidden);b.classList.toggle('on',fullPref)}
   // на мониторе «во весь экран» разворачивает и окно браузера, при выходе из игры возвращаем как было
   if(devMode==='monitor'){if(on&&!document.fullscreenElement&&document.fullscreenEnabled&&(!navigator.userActivation||navigator.userActivation.isActive)){fullFs=true;goFull()}
@@ -2957,7 +2979,7 @@ function applyFull(){const on=isFull(),h=document.documentElement;h.classList.to
 let fitQ=0;const fitSoon=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitStage()})};
 // и когда игра прячет или показывает ряд кнопок (hidden у прямого потомка #stage): например, лоток кораблей в «Морском бое» при ручной расстановке
 new MutationObserver(ms=>{if(ms.some(m=>m.type==='childList'||m.target.parentNode===stage))fitSoon()}).observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-addEventListener('resize',fitSoon);
+addEventListener('resize',()=>{document.documentElement.classList.toggle('flcol',isFull()&&innerWidth>innerHeight&&cur.id!=='rpg');fitSoon()});
 /* телефон: выбор режима и сложности (кнопки .opt) — в меню ⋯, чтобы поле было крупнее */
 function clearOpts(){const mo=$('#mopts');mo.innerHTML='';mo.hidden=true}
 function liftOpts(){const mo=$('#mopts'),rows=new Map();
@@ -3344,6 +3366,7 @@ function badges(b,g){const f=isFav(g.id),sv=hasSave(g.id),n=store.get('newG',[])
 function favPress(b,g){b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFav(g)})}
 /* «Что нового»: запись на каждую версию с заметными для игрока изменениями (новые сверху). games — id игр, которые получат метку НОВОЕ */
 const CHANGES=[
+  {v:'0.30.0',t:[ru('Телефон в ландшафте: панель — узкой колонкой слева, поле во всю высоту'),ru('Пинг-понг и Аэрохоккей в портрете — вертикальные, твоя сторона внизу'),ru('Прыгун в портрете крупнее, пасьянсы прижаты к верху экрана'),ru('Иконки на телефоне в 4 колонки, меню ⋯ короче, настройки экрана — в быстрых настройках')],games:[]},
   {v:'0.29.0',t:[ru('Новый звук во всех играх: мягче, без хрипа, громкость ползунком'),ru('Частицы, тряска и всплывающие очки в аркадах, анимации в Парах и 2048'),ru('Рекорд — фанфары и конфетти, на телефоне вибрация (выключается в быстрых настройках)'),ru('На мониторе поле крупнее: кнопки встают справа от него')],games:[]},
   {v:'0.28.0',t:[ru('Избранное: долгое нажатие на иконку (или правая кнопка мыши) или ☆ в меню игры'),ru('Сохранение партий в Судоку, Косынке, Пауке, Обороне и 2048, значок ▶ на иконке'),ru('Судоку: заметки карандашом и подсказка'),ru('Резервная копия прогресса в файл — в меню «Пуск» и быстрых настройках')],games:[]},
   {v:'0.27.14',t:[ru('На мониторе видны все игры, сетка прокручивается вниз'),ru('Палец можно вести по экранным кнопкам, не отрывая'),ru('Мозаика, Цветные линии и Падающие числа перестраиваются после поворота телефона')],games:[]}];
@@ -3351,9 +3374,9 @@ const verCmp=(a,b)=>{a=String(a).split('.').map(Number);b=String(b).split('.').m
 function dlg(title,build){const d=$('#arcdlg');d.innerHTML='';const p=document.createElement('div');p.className='dlg-p';p.setAttribute('role','dialog');const h=document.createElement('b');h.className='dlg-t';h.textContent=title;p.appendChild(h);
   const close=()=>{d.hidden=true;d.innerHTML=''};build(p,close);const ok=document.createElement('button');ok.type='button';ok.className='btn dlg-ok';ok.textContent=ru('Закрыть');ok.onclick=close;p.appendChild(ok);d.appendChild(p);d.hidden=false;d.onclick=e=>{if(e.target===d)close()}}
 function showNews(list){list=list||CHANGES.slice(0,3);dlg(ru('Что нового'),p=>{list.forEach(c=>{const h=document.createElement('div');h.className='dlg-v';h.textContent=ru('Версия ')+c.v;p.appendChild(h);const u=document.createElement('ul');c.t.forEach(t=>{const li=document.createElement('li');li.textContent=t;u.appendChild(li)});p.appendChild(u)})})}
-function newsCheck(){const seen=store.get('seenVer',null),v=window.ARC_VER;if(seen===v)return;store.set('seenVer',v);if(!seen)return;
+function newsCheck(force){const seen=store.get('seenVer',null),v=window.ARC_VER;if(seen===v)return;store.set('seenVer',v);if(!seen)return;
   const fresh=CHANGES.filter(c=>verCmp(c.v,seen)>0&&verCmp(c.v,v)<=0);if(!fresh.length)return;const ng=new Set(store.get('newG',[]));fresh.forEach(c=>(c.games||[]).forEach(id=>ng.add(id)));store.set('newG',[...ng]);
-  if(navigator.webdriver&&!/[?&]news=1/.test(location.search))return;showNews(fresh);if(window.__ready&&!cur){if(devMode==='monitor')renderDesk();else renderPhone()}}
+  if(navigator.webdriver&&!force&&!/[?&]news=1/.test(location.search))return;showNews(fresh);if(window.__ready&&!cur){if(devMode==='monitor')renderDesk();else renderPhone()}}
 /* резервная копия: все записи arc.* в файл .json и обратно (localStorage могут очистить, а в файле прогресс переживёт что угодно) */
 function backupData(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('arc.'))o[k]=localStorage.getItem(k)}}catch(e){}return o}
 function showBackup(){dlg(ru('Резервная копия'),p=>{const t=document.createElement('p');t.className='dlg-x';t.textContent=ru('Рекорды, сохранённые партии, «Бездна» и настройки хранятся в браузере. Сохрани их в файл — так прогресс не пропадёт, если браузер очистят или аркаду откроют на другом компьютере.');p.appendChild(t);
@@ -3370,7 +3393,7 @@ function showBackup(){dlg(ru('Резервная копия'),p=>{const t=docume
       if(!o||o.app!=='pocket-arcade'||!o.data||typeof o.data!=='object'){msg.textContent=ru('Это не файл резервной копии аркады.');return}
       const n=Object.keys(o.data).filter(k=>k.startsWith('arc.')).length;msg.textContent=ru('В файле записей: ')+n+(o.date?' · '+new Date(o.date).toLocaleDateString(LOC):'')+ru('. Текущий прогресс на этом устройстве будет заменён.');
       const go=document.createElement('button');go.type='button';go.className='btn on';go.textContent=ru('Заменить и перезапустить');msg.appendChild(document.createElement('br'));msg.appendChild(go);
-      go.onclick=()=>{try{Object.keys(backupData()).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('arc.')&&typeof v==='string')localStorage.setItem(k,v)})}catch(e){msg.textContent=ru('Не удалось записать: память браузера заполнена.');return}location.reload()}};fr.readAsText(f)}})}
+      go.onclick=()=>{try{Object.keys(backupData()).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('arc.')&&typeof v==='string')localStorage.setItem(k,v)})}catch(e){msg.textContent=ru('Не удалось записать: память браузера заполнена.');return}go.disabled=true;setTimeout(()=>location.reload(),600)}};fr.readAsText(f)}})}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 const favFirst=list=>{const f=store.get('fav',[]);return [...list].sort((p,q)=>{const i=f.indexOf(p.id),j=f.indexOf(q.id);return (i<0?999:i)-(j<0?999:j)})};
 function drawWall(){const cv=$('#wall');if(!cv)return;const w=innerWidth,h=innerHeight,d=Math.min(1.5,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
@@ -3424,9 +3447,10 @@ $('#startm').addEventListener('click',e=>e.stopPropagation());
 document.addEventListener('click',()=>{if(!$('#startm').hidden)closeStart()});
 $('#smSearch').addEventListener('input',renderStart);
 const toggleSound=()=>{sound=!sound;store.set('sound',sound);sndLabel();$('#tbSnd').classList.toggle('off',!sound);$('#tbSnd').title=sound?ru('Звук включён'):ru('Звук выключен');renderStart()};
-function volUI(){document.querySelectorAll('.js-vol').forEach(i=>{i.value=vol});document.querySelectorAll('.js-volv').forEach(b=>{b.textContent=vol+'%'});const v=$('#shVibSub');if(v)v.textContent=vib?ru('Включена'):ru('Выключена')}
+function volUI(){document.querySelectorAll('.js-vol').forEach(i=>{i.value=vol});document.querySelectorAll('.js-volv').forEach(b=>{b.textContent=vol+'%'});const v=$('#shVibSub');if(v)v.textContent=vib?ru('Включена'):ru('Выключена');const f=$('#shAfsSub');if(f)f.textContent=autoFs?ru('Включено'):ru('Выключено');const g=$('#shFullSub');if(g)g.textContent=fullPref?ru('Экшен-игры без панели, на весь экран'):ru('Выключено')}
 document.querySelectorAll('.js-vol').forEach(i=>{i.addEventListener('input',()=>{setVol(+i.value);if(vol&&!sound)toggleSound();volUI()});i.addEventListener('change',()=>SFX.tap());i.addEventListener('click',e=>e.stopPropagation())});
-$('#shVib').onclick=()=>{vib=!vib;store.set('vib',vib);volUI();haptic(40)};volUI();
+$('#shVib').onclick=()=>{vib=!vib;store.set('vib',vib);volUI();haptic(40)};
+$('#shAfs').onclick=()=>{afsBtn.click();volUI()};$('#shFull').onclick=()=>{fullPref=!fullPref;store.set('full',fullPref);volUI()};volUI();
 $('#tbSnd').onclick=toggleSound;$('#smSnd').onclick=toggleSound;$('#tbSnd').classList.toggle('off',!sound);
 $('#tbNet').onclick=()=>{closeStart();showNet()};$('#smNet').onclick=()=>{closeStart();showNet()};$('#wgNetBtn').onclick=showNet;
 $('#tbMode').onclick=()=>{closeStart();setMode('phone')};$('#smMode').onclick=()=>{closeStart();setMode('phone')};
@@ -3476,7 +3500,7 @@ reg({id:'snake',full:'phone',name:ru('Змейка'),tag:'Аркада',desc:ru(
   const turn=code=>{const d=DIR[code];if(!d)return false;started=true;const last=q.length?q[q.length-1]:dir;if((d[0]!==-last.x||d[1]!==-last.y)&&(d[0]!==last.x||d[1]!==last.y)&&q.length<3)q.push({x:d[0],y:d[1]});return true};
   a.key(code=>{if(code==='KeyP')paused=!paused;else turn(code)});
   a.swipe(c,turn);
-  a.pad([{t:'▲',code:'ArrowUp',area:'1/2',lab:ru('Вверх')},{t:'◀',code:'ArrowLeft',area:'2/1',lab:ru('Влево')},{t:'‖',code:'KeyP',area:'2/2',small:true,lab:'Пауза'},{t:'▶',code:'ArrowRight',area:'2/3',lab:ru('Вправо')},{t:'▼',code:'ArrowDown',area:'3/2',lab:'Вниз'}],'dpad');
+  a.pad([{t:'▲',code:'ArrowUp',area:'1/2',lab:ru('Вверх')},{t:'◀',code:'ArrowLeft',area:'2/1',lab:ru('Влево')},{t:'‖',code:'KeyP',area:'1/3',small:true,lab:'Пауза'},{t:'▶',code:'ArrowRight',area:'2/3',lab:ru('Вправо')},{t:'▼',code:'ArrowDown',area:'3/2',lab:'Вниз'}],'dpad');
   function tick(){
     if(q.length)dir=q.shift();
     const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
@@ -3631,18 +3655,24 @@ reg({id:'breakout',full:'phone',name:ru('Кирпичи'),tag:'Аркада',des
   });
 }});
 
+/* поле «вдоль экрана» для игр на двоих (Пинг-понг, Аэрохоккей): в портрете телефона мир поворачивается, своя сторона — внизу.
+   Логика игры не меняется: VV.pos(e) отдаёт координаты мира, VV.world()/VV.screen() — рисовать в мире / поверх экрана, VV.held(код) — клавиши по смыслу мира */
+function vertView(a,W,H,reserve){const V=devMode==='phone'&&innerHeight>innerWidth*1.15,SW=V?H:W,SH=V?W:H,{c,x}=a.canvas(SW,SH,reserve),d=c.width/SW;
+  const M={ArrowLeft:'ArrowUp',ArrowRight:'ArrowDown',ArrowUp:'ArrowRight',ArrowDown:'ArrowLeft',KeyA:'KeyW',KeyD:'KeyS',KeyW:'KeyD',KeyS:'KeyA'};
+  return{c,x,V,SW,SH,pos(e){const q=a.pos(e,c,SW,SH);return V?{x:W-q.y,y:q.x}:q},world(){x.setTransform(V?0:d,V?-d:0,V?d:0,V?0:d,0,V?W*d:0)},screen(){x.setTransform(d,0,0,d,0,0)},
+    held(k){if(!V)return a.down.has(k);for(const p in M)if(M[p]===k&&a.down.has(p))return true;return false}}}
 /* ========== 6. Пинг-понг ========== */
-reg({id:'pong',full:'phone',name:ru('Пинг-понг'),tag:ru('Против компьютера'),net:{key:'pong.mode',val:'net'},desc:ru('Теннис до 7 очков против компьютера или по сети. Удар краем ракетки даёт острый угол.'),scoreLabel:ru('Вы : ИИ'),bestLabel:ru('Побед'),hint:ru('Веди пальцем вверх-вниз по полю, твоя ракетка поедет следом · по сети создатель игры слева (голубая)'),start(a){
+reg({id:'pong',full:'phone',name:ru('Пинг-понг'),tag:ru('Против компьютера'),net:{key:'pong.mode',val:'net'},desc:ru('Теннис до 7 очков против компьютера или по сети. Удар краем ракетки даёт острый угол.'),scoreLabel:ru('Вы : ИИ'),bestLabel:ru('Побед'),hint:ru('Веди пальцем вдоль своей стороны поля, ракетка поедет следом · на телефоне в портрете твоя ракетка внизу · по сети у создателя игры голубая'),start(a){
   const mode=store.get('pong.mode','ai'),net=mode==='net';
   const row=a.el('div','row');[['ai',ru('Против компьютера')],['net',ru('По сети')]].forEach(([m,l])=>a.opt(l,row,()=>{store.set('pong.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const host=!net||NET.role==='host';
-  const W=480,H=320,PH=64,R=6,{c,x}=a.canvas(W,H);
+  const W=480,H=320,PH=64,R=6,VV=vertView(a,W,H),{c,x}=VV;
   let py=H/2,ay=H/2,b,ps=0,as=0,wait=0,dir=1,dead=false,sendT=0,remoteY=H/2,tb=null;
   const lbl=()=>net?(host?ps+' : '+as:as+' : '+ps):ps+' : '+as;
   const reset=d=>{b={x:W/2,y:H/2,vx:0,vy:0,sp:280};wait=0.9;dir=d};reset(1);a.score(lbl(),net?ru('Вы : Соперник'):ru('Вы : ИИ'));
-  a.on(c,'pointermove',e=>{const y=a.pos(e,c,W,H).y;if(host)py=y;else ay=y});
-  a.on(c,'pointerdown',e=>{const y=a.pos(e,c,W,H).y;if(host)py=y;else ay=y});
+  a.on(c,'pointermove',e=>{const y=VV.pos(e).y;if(host)py=y;else ay=y});
+  a.on(c,'pointerdown',e=>{const y=VV.pos(e).y;if(host)py=y;else ay=y});
   function hit(d,cy){const off=clamp((b.y-cy)/(PH/2),-1,1);b.sp=Math.min(640,b.sp*1.06);b.vx=d*b.sp*Math.cos(off);b.vy=b.sp*Math.sin(off);beep(d>0?440:330,.04)}
   function point(d){a.score(lbl());beep(d>0?660:180,.15,'triangle');
     if(ps>=7||as>=7){dead=true;if(net){a.send({end:[ps,as]});a.over(ps>as?ru('Победа!'):ru('Поражение'),ru('Счёт ')+ps+' : '+as);return}
@@ -3658,7 +3688,7 @@ reg({id:'pong',full:'phone',name:ru('Пинг-понг'),tag:ru('Против к
     if(m.end&&!dead){dead=true;const [p1,p2]=m.end;a.over(p2>p1?ru('Победа!'):ru('Поражение'),ru('Счёт ')+p2+' : '+p1)}});
   a.loop(dt=>{
     const hold=net&&NET.peerAway;
-    if(!dead&&!hold){const up=a.down.has('ArrowUp')||a.down.has('KeyW'),dn=a.down.has('ArrowDown')||a.down.has('KeyS');
+    if(!dead&&!hold){const up=VV.held('ArrowUp')||VV.held('KeyW'),dn=VV.held('ArrowDown')||VV.held('KeyS');
       if(host){if(up)py-=380*dt;if(dn)py+=380*dt;py=clamp(py,PH/2,H-PH/2)}else{if(up)ay-=380*dt;if(dn)ay+=380*dt;ay=clamp(ay,PH/2,H-PH/2)}
       if(host){
         if(net)ay+=(remoteY-ay)*Math.min(1,dt*25);
@@ -3668,12 +3698,13 @@ reg({id:'pong',full:'phone',name:ru('Пинг-понг'),tag:ru('Против к
         if(net&&!dead){sendT-=dt;if(sendT<=0){sendT=1/30;a.send({s:[Math.round(b.x),Math.round(b.y),Math.round(py),ps,as,wait>0?1:0]})}}}
       else{sendT-=dt;if(sendT<=0){sendT=1/30;a.send({y:Math.round(ay)})}
         if(tb){b.x+=(tb.x-b.x)*Math.min(1,dt*30);b.y+=(tb.y-b.y)*Math.min(1,dt*30)}}}
-    x.fillStyle=C.bg;x.fillRect(0,0,W,H);x.fillStyle=C.line;for(let y=6;y<H;y+=22)x.fillRect(W/2-1,y,2,12);
-    x.fillStyle='#262b62';x.font='64px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='top';x.fillText(ps,W/2-60,18);x.fillText(as,W/2+60,18);
+    VV.world();x.fillStyle=C.bg;x.fillRect(0,0,W,H);x.fillStyle=C.line;for(let y=6;y<H;y+=22)x.fillRect(W/2-1,y,2,12);
+    x.fillStyle='#262b62';x.font='64px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='top';
+    if(VV.V){VV.screen();x.textBaseline='middle';x.fillText(as,VV.SW/2,VV.SH/2-70);x.fillText(ps,VV.SW/2,VV.SH/2+70);VV.world()}else{x.fillText(ps,W/2-60,18);x.fillText(as,W/2+60,18)}
     x.fillStyle=C.cyan;rr(x,16,py-PH/2,10,PH,4);x.fill();x.fillStyle=C.pink;rr(x,W-26,ay-PH/2,10,PH,4);x.fill();
-    if(net){x.fillStyle=C.dim;x.font='12px Rubik,Ubuntu,sans-serif';x.textBaseline='bottom';x.fillText(ru('ты'),host?21:W-21,H-6)}
+    if(net&&!VV.V){x.fillStyle=C.dim;x.font='12px Rubik,Ubuntu,sans-serif';x.textBaseline='bottom';x.fillText(ru('ты'),host?21:W-21,H-6)}
     if(!dead&&!(net&&!host&&!tb)){x.fillStyle=C.amber;x.beginPath();x.arc(b.x,b.y,R,0,7);x.fill()}
-    if(hold&&!dead)banner(x,W,H,'Пауза',ru('Соперник свернул игру, ждём его'));
+    VV.screen();if(hold&&!dead)banner(x,VV.SW,VV.SH,'Пауза',ru('Соперник свернул игру, ждём его'));
   });
 }});
 
@@ -3799,15 +3830,16 @@ reg({id:'flight',full:'phone',name:ru('Полёт'),tag:'Аркада',desc:ru('
 
 /* ========== 12. Прыгун ========== */
 reg({id:'runner',full:'phone',name:ru('Прыгун'),tag:'Аркада',desc:ru('Бег без конца. Перепрыгивай препятствия, скорость всё растёт.'),hint:ru('Коснись поля, чтобы прыгнуть · держи палец дольше, чтобы прыгнуть выше'),start(a){
-  const W=600,H=220,GR=180,{c,x}=a.canvas(W,H);
-  const pl={x:70,y:GR-34,w:24,h:34,vy:0,on:true};let obs=[],spd=300,dist=0,next=1,started=false,dead=false,run=0,holdPtr=false;
+  // в портрете телефона поле ýже и выше (крупнее бегун), скорость чуть ниже, чтобы времени на прыжок было столько же
+  const PV=devMode==='phone'&&innerHeight>innerWidth*1.15,W=PV?480:600,H=PV?300:220,GR=PV?250:180,SK=PV?.85:1,{c,x}=a.canvas(W,H);
+  const pl={x:PV?50:70,y:GR-34,w:24,h:34,vy:0,on:true};let obs=[],spd=300*SK,dist=0,next=1,started=false,dead=false,run=0,holdPtr=false;
   const jump=()=>{if(dead)return;started=true;if(pl.on){pl.vy=-640;pl.on=false;beep(520,.05,'triangle')}};
   a.key(code=>{if(code==='Space'||code==='ArrowUp'||code==='KeyW')jump()});
   a.on(c,'pointerdown',()=>{holdPtr=true;jump()});a.on(window,'pointerup',()=>{holdPtr=false});
   a.loop(dt=>{
     if(started&&!dead){const hold=holdPtr||a.down.has('Space')||a.down.has('ArrowUp')||a.down.has('KeyW');
       pl.vy+=(hold&&pl.vy<0?1500:2800)*dt;pl.y+=pl.vy*dt;if(pl.y>=GR-pl.h){pl.y=GR-pl.h;pl.vy=0;pl.on=true}
-      spd+=9*dt;dist+=spd*dt;run+=dt;a.score(Math.floor(dist/10));
+      spd+=9*SK*dt;dist+=spd*dt/SK;run+=dt;a.score(Math.floor(dist/10));
       next-=dt;if(next<=0){const tall=Math.random()<.35;const n=Math.random()<.25?2:1;for(let k=0;k<n;k++){const w=14+rnd(14),h=tall?40+rnd(10):22+rnd(16);obs.push({x:W+k*(w+4),w,h})}next=0.75+Math.random()*0.9}
       obs.forEach(o=>o.x-=spd*dt);obs=obs.filter(o=>o.x+o.w>-10);
       for(const o of obs)if(pl.x+4<o.x+o.w&&pl.x+pl.w-4>o.x&&pl.y+pl.h-3>GR-o.h){dead=true;beep(110,.4,'sawtooth');const s=Math.floor(dist/10);a.finish(ru('Споткнулся'),ru('Пробежал: ')+s,s);break}}
@@ -4701,19 +4733,19 @@ reg({id:'gomoku',name:'Гомоку',tag:ru('Настольные'),net:{key:'gm
 }});
 
 /* ========== 25. Аэрохоккей ========== */
-reg({id:'hockey',full:'phone',name:ru('Аэрохоккей'),tag:ru('Против компьютера'),net:{key:'ah.mode',val:'net'},desc:ru('Отбивай шайбу битой и забей в ворота соперника. Игра до 7 голов против компьютера или по сети.'),scoreLabel:ru('Вы : ИИ'),bestLabel:ru('Побед'),hint:ru('Веди пальцем по своей половине поля, бита поедет следом и ударит по шайбе · на клавиатуре: стрелки · по сети у каждого своя бита слева'),start(a){
+reg({id:'hockey',full:'phone',name:ru('Аэрохоккей'),tag:ru('Против компьютера'),net:{key:'ah.mode',val:'net'},desc:ru('Отбивай шайбу битой и забей в ворота соперника. Игра до 7 голов против компьютера или по сети.'),scoreLabel:ru('Вы : ИИ'),bestLabel:ru('Побед'),hint:ru('Веди пальцем по своей половине поля, бита поедет следом и ударит по шайбе · на телефоне в портрете твоя половина внизу · на клавиатуре: стрелки'),start(a){
   const mode=store.get('ah.mode','ai'),net=mode==='net';
   const row=a.el('div','row');[['ai',ru('Против компьютера')],['net',ru('По сети')]].forEach(([m,l])=>a.opt(l,row,()=>{store.set('ah.mode',m);openGame(cur)},mode===m?'on':''));
   if(net&&!a.netGate())return;
   const host=!net||NET.role==='host';
-  const W=480,H=300,GH=110,PR=12,MR=20,MAXS=820,{c,x}=a.canvas(W,H);
+  const W=480,H=300,GH=110,PR=12,MR=20,MAXS=820,VV=vertView(a,W,H),{c,x}=VV;
   // координаты хоста: бита хоста L слева, бита соперника R справа; гость видит поле зеркально
   const L={x:60,y:H/2,vx:0,vy:0,tx:60,ty:H/2},R={x:W-60,y:H/2,vx:0,vy:0,tx:W-60,ty:H/2};
   let pk,ls=0,rs=0,wait=0,dead=false,sendT=0,tp=null,stuck=0;
   const my=host?L:R,mx=X=>host?X:W-X;
   const lbl=()=>host?ls+' : '+rs:rs+' : '+ls;
   const reset=side=>{pk={x:side<0?W*.25:W*.75,y:H/2,vx:0,vy:0};wait=.8};reset(rnd(2)?1:-1);a.score(lbl(),net?ru('Вы : Соперник'):ru('Вы : ИИ'));
-  const aim=e=>{const q=a.pos(e,c,W,H);my.tx=mx(q.x);my.ty=q.y};
+  const aim=e=>{const q=VV.pos(e);my.tx=mx(q.x);my.ty=q.y};
   a.on(c,'pointerdown',aim);a.on(c,'pointermove',aim);
   function moveM(m,dt,lo,hi,spd){m.tx=clamp(m.tx,lo+MR,hi-MR);m.ty=clamp(m.ty,MR,H-MR);let dx=m.tx-m.x,dy=m.ty-m.y;const d=Math.hypot(dx,dy),lim=spd*dt;
     if(d>lim){dx*=lim/d;dy*=lim/d}m.x+=dx;m.y+=dy;m.vx=dt>0?dx/dt:0;m.vy=dt>0?dy/dt:0}
@@ -4743,7 +4775,7 @@ reg({id:'hockey',full:'phone',name:ru('Аэрохоккей'),tag:ru('Проти
     if(Array.isArray(m.s)){const s=m.s;tp={x:s[0],y:s[1]};L.tx=s[2];L.ty=s[3];wait=s[6];if(s[4]!==ls||s[5]!==rs){const mine=s[5]>rs;ls=s[4];rs=s[5];a.score(lbl());beep(mine?660:180,.18,'triangle')}}
     if(m.end&&!dead){dead=true;const [l,r]=m.end;a.over(r>l?ru('Победа!'):ru('Соперник победил'),ru('Счёт ')+r+' : '+l)}});
   a.loop(dt=>{const hold=net&&NET.peerAway;
-    if(!dead&&!hold){const k=a.down,kv=420*dt;
+    if(!dead&&!hold){const k={has:VV.held},kv=420*dt;
       if(k.has('ArrowUp')||k.has('KeyW'))my.ty=my.y-kv*3;if(k.has('ArrowDown')||k.has('KeyS'))my.ty=my.y+kv*3;
       if(k.has('ArrowLeft')||k.has('KeyA'))my.tx=my.x+(host?-1:1)*kv*3;if(k.has('ArrowRight')||k.has('KeyD'))my.tx=my.x+(host?1:-1)*kv*3;
       if(host){moveM(L,dt,0,W/2,1100);
@@ -4754,17 +4786,17 @@ reg({id:'hockey',full:'phone',name:ru('Аэрохоккей'),tag:ru('Проти
         sendT-=dt;if(sendT<=0){sendT=1/30;a.send({m:[Math.round(R.x),Math.round(R.y)]})}
         if(tp){pk.x+=(tp.x-pk.x)*Math.min(1,dt*30);pk.y+=(tp.y-pk.y)*Math.min(1,dt*30)}}}
     // отрисовка
-    x.fillStyle='#0d1830';x.fillRect(0,0,W,H);x.strokeStyle='#2c4f7a';x.lineWidth=2;
+    VV.world();x.fillStyle='#0d1830';x.fillRect(0,0,W,H);x.strokeStyle='#2c4f7a';x.lineWidth=2;
     x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.beginPath();x.arc(W/2,H/2,44,0,7);x.stroke();
     x.beginPath();x.arc(0,H/2,62,-Math.PI/2,Math.PI/2);x.stroke();x.beginPath();x.arc(W,H/2,62,Math.PI/2,Math.PI*1.5);x.stroke();
     x.fillStyle=C.cyan;x.fillRect(0,H/2-GH/2,5,GH);x.fillStyle=C.pink;x.fillRect(W-5,H/2-GH/2,5,GH);
     x.fillStyle='rgba(255,255,255,.08)';x.font='64px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';
-    x.fillText(host?ls:rs,W/2-70,H/2);x.fillText(host?rs:ls,W/2+70,H/2);
+    if(VV.V){VV.screen();x.fillText(host?rs:ls,VV.SW/2,VV.SH/2-80);x.fillText(host?ls:rs,VV.SW/2,VV.SH/2+80);VV.world()}else{x.fillText(host?ls:rs,W/2-70,H/2);x.fillText(host?rs:ls,W/2+70,H/2)}
     for(const m of [L,R]){const isMe=m===my,X=mx(m.x);x.fillStyle=isMe?C.cyan:C.pink;x.beginPath();x.arc(X,m.y,MR,0,7);x.fill();x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.arc(X,m.y,MR*.55,0,7);x.fill();x.fillStyle=isMe?'#c8f4fa':'#ffd0dc';x.beginPath();x.arc(X,m.y,MR*.3,0,7);x.fill()}
     if(!dead&&!(net&&!host&&!tp)){x.fillStyle=wait>0?'rgba(255,181,71,.6)':C.amber;x.beginPath();x.arc(mx(pk.x),pk.y,PR,0,7);x.fill();x.strokeStyle='#8a5a12';x.lineWidth=2;x.beginPath();x.arc(mx(pk.x),pk.y,PR*.6,0,7);x.stroke()}
-    if(hold&&!dead)banner(x,W,H,'Пауза',ru('Соперник свернул игру, ждём его'));
+    VV.screen();if(hold&&!dead)banner(x,VV.SW,VV.SH,'Пауза',ru('Соперник свернул игру, ждём его'));
   });
-  cur.dbg=()=>({ls,rs,L:[L.x,L.y],R:[R.x,R.y],pk:pk&&[pk.x,pk.y],tp:!!tp,W,H});
+  cur.dbg=()=>({V:VV.V,ls,rs,L:[L.x,L.y],R:[R.x,R.y],pk:pk&&[pk.x,pk.y],tp:!!tp,W,H});
 }});
 
 /* ========== Карты: общий код ========== */
@@ -4775,7 +4807,7 @@ function newCardEl(a,c,parent){c.el=a.el('div','pcard',parent);c.el._c=c;c._f=nu
 function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');beep(150,.08)}
 // Стол пасьянса: стопки в сетке (ряд 0 — верх, ряд 1 — раскладка), перетаскивание и касания
 function cardTable(a,o){
-  const box=a.el('div','ctab'),T={box,cw:60,ch:84,busy:false};
+  stage.classList.add('cards');const box=a.el('div','ctab'),T={box,cw:60,ch:84,busy:false};
   o.piles.forEach(p=>{p.cards=p.cards||[];p.slot=a.el('div','pslot',box,p.label||'')});
   const pileOf=c=>{for(const p of o.piles){const i=p.cards.indexOf(c);if(i>=0)return[p,i]}return[null,-1]};
   function put(c,x,y,z){if(!c.el)newCardEl(a,c,box);cardFace(c);const s=c.el.style;s.left=x+'px';s.top=y+'px';s.zIndex=z}
