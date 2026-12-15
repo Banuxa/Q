@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.13';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.27.14';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -204,7 +204,7 @@ const UK={
 "Влево":"Ліворуч",
 "Вправо":"Праворуч",
 "Конец игры":"Кінець гри",
-"Яблок: ":"Яблук: ",
+"Яблок: ":"Яблук: ","Поле заполнено!":"Поле заповнене!",
 "Нажми любую стрелку, чтобы начать":"Натисни будь-яку стрілку, щоб почати",
 "Сдвигай плитки, складывай одинаковые числа и дойди до 2048.":"Зсувай плитки, складай однакові числа й дійди до 2048.",
 "Проведи пальцем по полю в нужную сторону · на клавиатуре: стрелки":"Проведи пальцем по полю в потрібний бік · на клавіатурі: стрілки",
@@ -2117,7 +2117,7 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 [data-mode=monitor] body{padding-bottom:var(--tbh)}
 [data-mode=monitor] .wrap{position:relative;z-index:1;padding-block:14px 20px}
 #desk{position:fixed;inset:0 0 var(--tbh) 0;z-index:1;display:grid;grid-template-columns:1fr minmax(260px,320px);gap:20px;padding:18px max(20px,env(safe-area-inset-right,0px)) 18px max(20px,env(safe-area-inset-left,0px))}
-.dk-icons{display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,120px);grid-auto-columns:108px;gap:4px 8px;align-content:start;justify-content:start;overflow:auto;min-height:0}
+.dk-icons{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,108px);grid-auto-rows:120px;gap:4px 8px;align-content:start;justify-content:start;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding-right:4px}
 .dk-ic{display:grid;justify-items:center;align-content:start;gap:6px;padding:8px 4px;border:1px solid transparent;border-radius:12px;background:transparent;color:#fff;cursor:pointer;font-size:13px;line-height:1.2;text-align:center;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8)}
 .dk-ic svg{width:62px;height:62px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 .dk-ic:hover,.dk-ic:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);outline:none}
@@ -2725,13 +2725,18 @@ function makeApi(g){
     key(fn){fns.push(fn);a.on(window,'keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(PREVENT.has(e.code))e.preventDefault();if(!ov.hidden)return;fn(e.code,e)})},
     /* on-screen buttons: tap sends a key code to the game; hold:true keeps it pressed; rep:ms auto-repeats while held */
     pad(items,cls){const box=a.el('div','tpad'+(cls?' '+cls:'')),side={l:a.el('div','tps l',box),r:a.el('div','tps r',box)};
-      items.forEach((it,i)=>{const b=a.el('button',it.small?'small':'',side[it.s==='r'?'r':'l'],it.t);b.style.order=i;b.type='button';if(it.area)b.style.gridArea=it.area;if(it.lab)b.setAttribute('aria-label',it.lab);
-        let del=0,rep=0;const fire=()=>{if(ov.hidden)fns.forEach(f=>f(it.code))};
-        const release=()=>{b.classList.remove('act');if(it.hold)down.delete(it.code);clearTimeout(del);clearInterval(rep)};
-        b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('act');
-          if(it.hold)down.add(it.code);else{fire();if(it.rep){clearTimeout(del);clearInterval(rep);del=setTimeout(()=>{rep=setInterval(fire,it.rep)},240)}}});
-        ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,release));
-        b.addEventListener('contextmenu',e=>e.preventDefault());subs.push(release)});
+      // палец может съехать на соседнюю кнопку (◀ → ▶) — нажатие переходит на неё
+      const P={},on=(id,it,b)=>{const o={it,b,del:0,rep:0};P[id]=o;b.classList.add('act');const fire=()=>{if(ov.hidden)fns.forEach(f=>f(it.code))};
+          if(it.hold)down.add(it.code);else{fire();if(it.rep)o.del=setTimeout(()=>{o.rep=setInterval(fire,it.rep)},240)}},
+        off=id=>{const o=P[id];if(!o)return;delete P[id];clearTimeout(o.del);clearInterval(o.rep);if(!Object.values(P).some(q=>q.b===o.b))o.b.classList.remove('act');
+          if(o.it.hold&&!Object.values(P).some(q=>q.it.code===o.it.code))down.delete(o.it.code)};
+      items.forEach((it,i)=>{const b=a.el('button',it.small?'small':'',side[it.s==='r'?'r':'l'],it.t);b.style.order=i;b.type='button';b._it=it;if(it.area)b.style.gridArea=it.area;if(it.lab)b.setAttribute('aria-label',it.lab);
+        b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}off(e.pointerId);on(e.pointerId,it,b)});
+        b.addEventListener('contextmenu',e=>e.preventDefault())});
+      box.addEventListener('pointermove',e=>{const o=P[e.pointerId];if(!o)return;const el=document.elementFromPoint(e.clientX,e.clientY),nb=el&&el.closest&&el.closest('button');
+        if(nb&&nb!==o.b&&nb._it&&box.contains(nb)){off(e.pointerId);on(e.pointerId,nb._it,nb)}});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>box.addEventListener(ev,e=>off(e.pointerId)));
+      subs.push(()=>Object.keys(P).forEach(off));
       return box},
     loop(fn){let last=performance.now(),id=0,alive=true;const f=t=>{if(!alive)return;const dt=Math.min(0.05,Math.max(0,(t-last)/1000));last=t;fn(dt);id=requestAnimationFrame(f)};id=requestAnimationFrame(f);subs.push(()=>{alive=false;cancelAnimationFrame(id)})},
     after(ms,fn){const id=setTimeout(fn,ms);subs.push(()=>clearTimeout(id))},
@@ -2744,7 +2749,7 @@ function makeApi(g){
     swipe(el,fn){let sx=0,sy=0,on=false;a.on(el,'pointerdown',e=>{sx=e.clientX;sy=e.clientY;on=true});a.on(el,'pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;fn(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'))})},
     score(v,label){numLen($('#score'),v);if(label!=null)$('#slabel').textContent=label},
     showBest(key){numLen($('#best'),fmtBest(g,store.get('best.'+(key||g.id),null)));$('#mbest').textContent=$('#blabel').textContent+': '+$('#best').textContent},
-    best(v,key){const k='best.'+(key||g.id),b=store.get(k,null);const better=b==null||(g.lower?v<b:v>b);if(better)store.set(k,v);a.showBest(key);return better},
+    best(v,key){const k='best.'+(key||g.id),b=store.get(k,null);const better=b==null?(g.lower||v>0):(g.lower?v<b:v>b);if(better)store.set(k,v);a.showBest(key);return better},
     over(t,s){ov.hidden=false;$('#ovt').textContent=t;$('#ovs').textContent=s||'';$('#ovr').focus()},
     finish(t,s,v,key){const nb=v!=null&&a.best(v,key);a.over(t,s+(nb?ru(' · новый рекорд!'):''));if(nb)beep(880,.25,'triangle',.08)},
     net(fn){NET.handlers.add(fn);subs.push(()=>NET.handlers.delete(fn))},
@@ -2756,6 +2761,9 @@ function makeApi(g){
   return a;
 }
 
+/* игра, что выбирает раскладку при старте: после поворота телефона сохраняем партию и открываем заново под новую форму экрана */
+function reLand(a,LAND,save){let t=0;const g=cur,ap=api;a.on(window,'resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(cur!==g||api!==ap||$('#view').hidden)return;
+  if((devMode==='phone'&&innerWidth>innerHeight*1.2)!==LAND){save();openGame(g)}},250)})}
 function openGame(g,remote){
   const netNow=isNet(g)&&NET.connected;if(netGameOpen&&!(netNow&&netGameOpen===g.id))NET.send({t:'leave',game:netGameOpen});netGameOpen=null;
   closeGame();cur=g;
@@ -3203,12 +3211,17 @@ function deskClock(){const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+
   const dt=d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
   $('#tbTime').textContent=hm;$('#tbDate').textContent=d.toLocaleDateString(LOC,{day:'2-digit',month:'2-digit',year:'numeric'});$('#wgTime').textContent=hm;$('#wgDate').textContent=dt.charAt(0).toUpperCase()+dt.slice(1)}
 setInterval(()=>{if(devMode==='monitor')deskClock()},10000);
+/* рекорды всех игр: 'best.id' или 'best.id'+номер уровня (Косынка 1/3, Паук 1/2/4, Сапёр, Судоку) */
+function allBests(){const m={};let ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('arc.best.'))ks.push(k.slice(9))}}catch(e){}
+  ks.sort();ks.forEach(s=>{const mm=/^(.*?)(\d*)$/.exec(s);let g=games.find(x=>x.id===s);if(!g&&mm[2])g=games.find(x=>x.id===mm[1]);if(!g)return;const v=store.get('best.'+s,null);if(typeof v!=='number')return;if(!m[g.id]||s===g.id)m[g.id]=[g,v]});
+  return games.filter(g=>m[g.id]).map(g=>m[g.id])}
+function bestOf(g){const p=allBests().find(q=>q[0]===g);return p?p[1]:null}
 function renderDesk(){const box=$('#dkIcons');box.innerHTML='';
   games.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='dk-ic';b.innerHTML=icoSvg(g.id)+'<span></span>';b.lastChild.textContent=g.name;b.title=g.desc;b.onclick=()=>launch(g);box.appendChild(b)});
   const rec=store.get('recent',[]).map(id=>games.find(g=>g.id===id)).filter(Boolean),wr=$('#wgRecent');wr.innerHTML='';
   if(!rec.length){const p=document.createElement('p');p.className='wg-empty';p.textContent=ru('Здесь появятся игры, в которые ты играл последними.');wr.appendChild(p)}
   rec.slice(0,4).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='wg-row';b.innerHTML=icoSvg(g.id,'sm')+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>launch(g);wr.appendChild(b)});
-  const wb=$('#wgBest');wb.innerHTML='';const bests=games.map(g=>[g,store.get('best.'+g.id,null)]).filter(p=>p[1]!=null).slice(0,6);
+  const wb=$('#wgBest');wb.innerHTML='';const bests=allBests(),ro=store.get('recent',[]);bests.sort((p,q)=>{const i=ro.indexOf(p[0].id),j=ro.indexOf(q[0].id);return (i<0?99:i)-(j<0?99:j)});bests.splice(6);
   if(!bests.length){const p=document.createElement('p');p.className='wg-empty';p.textContent=ru('Рекордов пока нет. Сыграй во что-нибудь!');wb.appendChild(p)}
   bests.forEach(([g,v])=>{const r=document.createElement('div');r.className='wg-best';r.innerHTML='<span></span><b></b>';r.firstChild.textContent=g.name;r.lastChild.textContent=fmtBest(g,v);wb.appendChild(r)});
   renderTaskApps();deskNet();deskClock()}
@@ -3246,7 +3259,7 @@ function renderPhone(){phClock();phNet();
   const cats=[ru('Все'),...new Set(games.map(g=>g.tag))],cb=$('#phCats');cb.innerHTML='';
   cats.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='ph-chip'+(c===phCat?' on':'');b.textContent=c;b.onclick=()=>{phCat=c;renderPhone()};cb.appendChild(b)});
   const rec=store.get('recent',[]).map(id=>games.find(g=>g.id===id)).filter(Boolean),rb=$('#phRecent');rb.innerHTML='';$('#phRecentSec').hidden=!rec.length;
-  rec.forEach(g=>{const v=store.get('best.'+g.id,null),b=document.createElement('button');b.type='button';b.className='ph-card';b.innerHTML=icoSvg(g.id)+'<span><b></b><small></small></span>';
+  rec.forEach(g=>{const v=bestOf(g),b=document.createElement('button');b.type='button';b.className='ph-card';b.innerHTML=icoSvg(g.id)+'<span><b></b><small></small></span>';
     b.querySelector('b').textContent=g.name;b.querySelector('small').textContent=v==null?g.tag:(g.bestLabel||'Рекорд')+': '+fmtBest(g,v);b.onclick=()=>launch(g);rb.appendChild(b)});
   const q=$('#phSearch').value.trim().toLowerCase(),list=games.filter(g=>(phCat===ru('Все')||g.tag===phCat)&&(!q||g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)));
   $('#phGridTitle').textContent=q?ru('Найдено: ')+list.length:phCat===ru('Все')?ru('Все игры · ')+games.length:phCat;
@@ -3272,7 +3285,7 @@ $('#shLangSub').textContent=LANG==='uk'?'Українська · натисни,
 reg({id:'snake',full:'phone',name:ru('Змейка'),tag:'Аркада',desc:ru('Собирай яблоки и расти. Не врезайся в стены и в собственный хвост.'),hint:ru('Кнопки-стрелки под полем или проведи пальцем по полю · ‖ пауза · на клавиатуре: стрелки, P'),start(a){
   const N=20,S=20,W=N*S,{c,x}=a.canvas(W,W,390);
   let sn=[{x:8,y:10},{x:7,y:10},{x:6,y:10}],dir={x:1,y:0},q=[],food,score=0,acc=0,step=0.14,dead=false,paused=false,started=false;
-  const place=()=>{do{food={x:rnd(N),y:rnd(N)}}while(sn.some(p=>p.x===food.x&&p.y===food.y))};place();
+  const place=()=>{if(sn.length>=N*N){food={x:-9,y:-9};return}do{food={x:rnd(N),y:rnd(N)}}while(sn.some(p=>p.x===food.x&&p.y===food.y))};place();
   const turn=code=>{const d=DIR[code];if(!d)return false;started=true;const last=q.length?q[q.length-1]:dir;if((d[0]!==-last.x||d[1]!==-last.y)&&(d[0]!==last.x||d[1]!==last.y)&&q.length<3)q.push({x:d[0],y:d[1]});return true};
   a.key(code=>{if(code==='KeyP')paused=!paused;else turn(code)});
   a.swipe(c,turn);
@@ -3282,7 +3295,7 @@ reg({id:'snake',full:'phone',name:ru('Змейка'),tag:'Аркада',desc:ru(
     const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
     if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some((p,i)=>i<sn.length-1&&p.x===h.x&&p.y===h.y)){dead=true;beep(110,.4,'sawtooth');a.finish(ru('Конец игры'),ru('Яблок: ')+score,score);return}
     sn.unshift(h);
-    if(h.x===food.x&&h.y===food.y){score++;a.score(score);beep(660,.06);step=Math.max(0.06,step*0.97);place()}else sn.pop();
+    if(h.x===food.x&&h.y===food.y){score++;a.score(score);beep(660,.06);step=Math.max(0.06,step*0.97);place();if(food.x<0){dead=true;a.finish(ru('Поле заполнено!'),ru('Яблок: ')+score,score)}}else sn.pop();
   }
   a.loop(dt=>{
     if(started&&!dead&&!paused){acc+=dt;while(acc>=step&&!dead){acc-=step;tick()}}
@@ -3491,7 +3504,7 @@ reg({id:'ttt',name:ru('Крестики-нолики'),tag:ru('Против ко
   const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   let mode=store.get('ttt.mode',store.get('ttt.hard',false)?'hard':'easy'),st=store.get('ttt.stats',[0,0,0]),two=store.get('ttt.two',[0,0,0]),ns=store.get('ttt.net',[0,0,0]);
   const row=a.el('div','row');[['easy',ru('Обычный')],['hard',ru('Непобедимый')],['two',ru('Вдвоём')],['net',ru('По сети')]].forEach(([m,l])=>a.opt(l,row,()=>{store.set('ttt.mode',m);openGame(cur)},mode===m?'on':''));
-  const net=mode==='net',vs=mode==='easy'||mode==='hard',hard=mode==='hard';
+  const net=mode==='net',vs=mode==='easy'||mode==='hard',hard=mode==='hard';if(hard)a.showBest('ttt2');
   if(net&&!a.netGate())return;
   const me=net?(NET.role==='host'?'X':'O'):'X',sym=p=>p==='X'?'✕':'○';let turn='X';
   const status=a.el('div','status',null,net?(me==='X'?ru('Твой ход ✕'):ru('Ход соперника · ты играешь ○')):vs?ru('Твой ход'):ru('Ходят крестики ✕'));const g=a.el('div','tiles ttt');
@@ -3505,7 +3518,7 @@ reg({id:'ttt',name:ru('Крестики-нолики'),tag:ru('Против ко
   function end(){const w=win(b);if(!w)return false;done=true;
     if(net){if(w==='draw'){ns[1]++;a.over(ru('Ничья'),ru('Никто не уступил'))}else if(w===me){ns[0]++;a.over(ru('Ты победил!'),ru('Счёт ')+ns[0]+' : '+ns[2])}else{ns[2]++;a.over(ru('Соперник победил'),ru('Счёт ')+ns[0]+' : '+ns[2])}store.set('ttt.net',ns);showSt();return true}
     if(!vs){if(w==='X'){two[0]++;a.over(ru('Победили крестики ✕'),ru('Счёт ')+two[0]+' : '+two[2])}else if(w==='O'){two[2]++;a.over(ru('Победили нолики ○'),ru('Счёт ')+two[0]+' : '+two[2])}else{two[1]++;a.over(ru('Ничья'),ru('Никто не уступил'))}store.set('ttt.two',two);showSt();return true}
-    if(w==='X'){st[0]++;store.set('ttt.stats',st);store.set('best.ttt',st[0]);a.showBest();a.over(ru('Победа!'),ru('Компьютер повержен'))}else if(w==='O'){st[2]++;store.set('ttt.stats',st);a.over(ru('Компьютер выиграл'),ru('Попробуй ещё'))}else{st[1]++;store.set('ttt.stats',st);a.over(ru('Ничья'),ru('Никто не уступил'))}
+    if(w==='X'){st[0]++;store.set('ttt.stats',st);if(hard){const hw=store.get('ttt.hw',0)+1;store.set('ttt.hw',hw);store.set('best.ttt2',hw)}else store.set('best.ttt',st[0]);a.showBest(hard?'ttt2':null);a.over(ru('Победа!'),ru('Компьютер повержен'))}else if(w==='O'){st[2]++;store.set('ttt.stats',st);a.over(ru('Компьютер выиграл'),ru('Попробуй ещё'))}else{st[1]++;store.set('ttt.stats',st);a.over(ru('Ничья'),ru('Никто не уступил'))}
     showSt();return true}
   function play(i){if(busy||done||b[i])return;
     if(net){if(turn!==me)return;put(i,me);a.send({mv:i});beep(500,.04);if(end())return;turn=me==='X'?'O':'X';status.textContent=ru('Ход соперника');return}
@@ -5452,13 +5465,13 @@ reg({id:'bomber',full:'phone',name:'Бомбер',tag:ru('Вдвоём'),net:{ke
   const lbl=()=>net?sc[me]+' : '+sc[1-me]:sc[0]+' : '+sc[1];a.score(lbl(),net?ru('Вы : Соперник'):null);
   a.net(m=>{if(host){if(Array.isArray(m.in)){remote.dx=clamp(+m.in[0]||0,-1,1);remote.dy=clamp(+m.in[1]||0,-1,1);remote.tap=Math.max(remote.tap,+m.in[2]||0)}return}
     if(m.s){const s=m.s;if(typeof s.m==='string'&&s.m.length===GW*GH)map=s.m;if(Array.isArray(s.p))s.p.forEach((v,i)=>{Object.assign(P[i],{x:v[0],y:v[1],alive:!!v[2],dir:v[3]})});
-      if(Array.isArray(s.b))BM=s.b.map(v=>({x:v[0],y:v[1],t:v[2]}));if(Array.isArray(s.f))FL=s.f.map(cells=>({cells,t:.1}));if(typeof s.msg==='string')msg=s.msg;
+      if(Array.isArray(s.b))BM=s.b.map(v=>({x:v[0],y:v[1],t:v[2]}));if(Array.isArray(s.f))FL=s.f.map(cells=>({cells,t:.1}));if(typeof s.msg==='string')msg=s.msg.length>1?s.msg:({d:ru('Ничья в раунде'),w:ru('Раунд твой'),l:ru('Раунд за соперником')})[s.msg]||'';
       if(Array.isArray(s.sc)&&(s.sc[0]!==sc[0]||s.sc[1]!==sc[1])){sc=s.sc;a.score(lbl())}}
     if(m.end&&!dead){dead=true;sc=m.end;a.score(lbl());a.over(sc[me]>sc[1-me]?ru('Победа!'):ru('Соперник победил'),ru('Раунды ')+sc[me]+' : '+sc[1-me])}});
   let tapCount=0;
   a.loop(dt=>{const hold=net&&NET.peerAway;
     if(!dead&&!hold){if(host)step(dt);
-      if(net){sendT-=dt;if(sendT<=0){sendT=1/30;if(host){const gmsg=msg?(msg===ru('Раунд твой')?ru('Раунд за соперником'):msg===ru('Раунд за соперником')?ru('Раунд твой'):msg):'';
+      if(net){sendT-=dt;if(sendT<=0){sendT=1/30;if(host){const gmsg=msg===ru('Раунд твой')?'l':msg===ru('Раунд за соперником')?'w':msg?'d':'';   // код, а не текст: у гостя может быть другой язык
           a.send({s:{m:map,p:P.map(p=>[+p.x.toFixed(2),+p.y.toFixed(2),p.alive?1:0,p.dir]),b:BM.map(b=>[b.x,b.y,+b.t.toFixed(1)]),f:FL.map(f=>f.cells),sc,msg:gmsg}})}
         else{const v=input(me);if(v.key&&!keyHeld[0])tapCount++;keyHeld[0]=!!v.key;a.send({in:[+v.dx.toFixed(2),+v.dy.toFixed(2),pads.L.tap+tapCount]})}}}}
     x.fillStyle='#090b1c';x.fillRect(0,0,W,H);x.save();x.translate(PW,0);x.fillStyle='#1d5a3c';x.fillRect(0,0,GW*TS,GH*TS);
@@ -7028,7 +7041,7 @@ reg({id:'mosaic',name:ru('Мозаика'),tag:'Головоломки',desc:ru(
   let g=Array(N*N).fill(0),tray=[null,null,null],score=0,combo=0,dead=false;
   const sv=a.again?null:store.get('mz.save',null);
   if(sv&&sv.g&&sv.g.length===N*N){g=sv.g;tray=sv.t;score=sv.s;combo=sv.c||0}
-  const save=()=>store.set('mz.save',dead?null:{g,t:tray,s:score,c:combo});
+  const save=()=>store.set('mz.save',dead?null:{g,t:tray,s:score,c:combo});reLand(a,LAND,save);
   const fits=(k,r0,c0)=>SH[k].every(([r,q])=>{const R=r0+r,Q=c0+q;return R>=0&&R<N&&Q>=0&&Q<N&&!g[R*N+Q]});
   const anyFit=k=>{for(let r=0;r<N;r++)for(let q=0;q<N;q++)if(fits(k,r,q))return true;return false};
   // новая тройка: случайные фигуры, крупные реже; хотя бы одна должна помещаться (если вообще есть такая)
@@ -7206,7 +7219,7 @@ reg({id:'lines',name:ru('Цветные линии'),tag:'Головоломки
   let S=a.again?null:store.get('ln.save',null),sel=-1,anim=null,born=[],gone=[],dead=false;
   const nextSet=()=>[0,1,2].map(()=>rnd(COLS.length));
   if(!S||!S.g||S.g.length!==N*N){S={g:Array(N*N).fill(0),nx:[0,1,2,3,4].map(()=>rnd(COLS.length)),s:0};spawn()}   // в начале — пять шариков
-  const save=()=>store.set('ln.save',dead?null:S);
+  const save=()=>store.set('ln.save',dead?null:S);reLand(a,LAND,save);
   function lineAt(i){const col=S.g[i];if(!col)return[];const r0=Math.floor(i/N),c0=i%N,out=new Set();
     for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const run=[i];for(const s of[1,-1]){let r=r0+dr*s,q=c0+dc*s;while(r>=0&&r<N&&q>=0&&q<N&&S.g[r*N+q]===col){run.push(r*N+q);r+=dr*s;q+=dc*s}}if(run.length>=5)run.forEach(j=>out.add(j))}
     return[...out]}
@@ -7299,7 +7312,7 @@ reg({id:'merge',name:ru('Падающие числа'),tag:'Головоломк
   let S=a.again?null:store.get('mg.save',null),dead=false,fx=[],pops=[],kcur=2;
   const maxV=()=>Math.max(2,...S.g.map(v=>v||0)),gen=()=>{const top=Math.max(1,Math.log2(maxV())-3);return 2**(1+rnd(Math.min(6,top)))};
   if(!S||!S.g||S.g.length!==CW*RH){S={g:Array(CW*RH).fill(0),s:0,n:[2,2]};S.n=[2,4]}
-  const save=()=>store.set('mg.save',dead?null:S);
+  const save=()=>store.set('mg.save',dead?null:S);reLand(a,LAND,save);
   const idx=(r,q)=>r*CW+q,get=(r,q)=>r>=0&&r<RH&&q>=0&&q<CW?S.g[idx(r,q)]:-1;
   const anim={};   // смещение по вертикали для плитки (по индексу) и «вспышка» после слияния
   function gravity(){const moved=[];for(let q=0;q<CW;q++){let w=RH-1;for(let r=RH-1;r>=0;r--){const v=S.g[idx(r,q)];if(v){if(w!==r){S.g[idx(w,q)]=v;S.g[idx(r,q)]=0;anim[idx(w,q)]={oy:-(w-r)*CS,p:0};moved.push(idx(w,q))}w--}}}return moved}
