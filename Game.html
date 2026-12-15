@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.32.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.33.0';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1609,7 +1609,10 @@ const UK={
 "Задания дня: три цели на сегодня, одинаковые у всех, и серия дней подряд (один пропуск в неделю прощается)":"Завдання дня: три цілі на сьогодні, однакові для всіх, і серія днів поспіль (один пропуск на тиждень пробачається)",
 "Медали — бронза, серебро и золото за рекорды в бесконечных играх, видны на иконках":"Медалі — бронза, срібло й золото за рекорди в нескінченних іграх, видно на іконках",
 "Код рекорда на экране итога: QR и цифры для сканера коллеги":"Код рекорду на екрані підсумку: QR і цифри для сканера колеги",
-"Доска офиса: таблица рекордов коллег из их кодов, за неделю и за всё время":"Дошка офісу: таблиця рекордів колег з їхніх кодів, за тиждень і за весь час"
+"Доска офиса: таблица рекордов коллег из их кодов, за неделю и за всё время":"Дошка офісу: таблиця рекордів колег з їхніх кодів, за тиждень і за весь час",
+"Надёжнее: ошибка в одной игре больше не ломает остальные":"Надійніше: помилка в одній грі більше не ламає інші",
+"Работает в старых Firefox: поле масштабируется и без новых возможностей браузера":"Працює в старих Firefox: поле масштабується й без нових можливостей браузера",
+"Шарики и Пинбол рисуются быстрее — плавнее на слабых компьютерах":"Кульки й Пінбол малюються швидше — плавніше на слабких комп'ютерах"
 };
 const M=new Map(lang==='uk'?Object.entries(UK):[]),R=new Map();
 if(lang==='ru')for(const k in UK)R.set(UK[k],k);
@@ -2079,7 +2082,8 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .kcmb b{font-weight:600;font-size:13px}.kcmb small{grid-column:1;color:var(--dim);font-size:11.5px}
 .kcmb .kcs{grid-row:1/3;grid-column:2;display:flex;gap:2px}
 .kfoot{color:var(--dim);font-size:12px;margin:8px 0 0}
-#stage.land>.poker~.status,#stage.land>.status:has(~.poker){max-width:200px;font-size:14px}
+#stage.land>.poker~.status{max-width:200px;font-size:14px}
+#stage.land>.status:has(~.poker){max-width:200px;font-size:14px}
 .durak{display:grid;gap:10px;width:min(100%,660px);justify-items:center}
 .dlobby{display:grid;gap:12px;justify-items:center;text-align:center;padding:8px 0}
 .dlobby[hidden],.dopp[hidden],.dmid[hidden],.dhand[hidden]{display:none}
@@ -2089,7 +2093,8 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .dpl.att{border-color:var(--amber)}.dpl.def{border-color:var(--cyan)}.dpl.out{opacity:.45}
 .dopp.many{min-height:0;align-items:stretch;flex-wrap:wrap;gap:6px}
 .dlrules{color:var(--dim);font-size:14px;margin:0}
-#stage.land>.durak~.status,#stage.land>.status:has(~.durak){max-width:190px;font-size:14px}
+#stage.land>.durak~.status{max-width:190px;font-size:14px}
+#stage.land>.status:has(~.durak){max-width:190px;font-size:14px}
 .durak .pcard{position:relative;flex:0 0 auto;transition:transform .15s,box-shadow .15s}
 .dopp,.dhand{display:flex;align-items:flex-end;justify-content:center;width:100%;min-height:calc(var(--cw)*1.45)}
 .dopp{min-height:calc(var(--cw)*1)}
@@ -2121,6 +2126,7 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 [data-mode=phone] .fleets.placing .fleet:last-child{display:none}
 [data-mode=phone] .fleets:not(.placing){align-items:flex-start;gap:12px 16px}
 [data-mode=phone] .fleets:not(.placing) .fleet:first-child{zoom:.5}
+.nozoom[data-mode=phone] .fleets:not(.placing) .fleet:first-child{transform:scale(.5);transform-origin:top left;margin:0 -50% -25% 0}
 [data-mode=phone] .fleets:not(.placing) .fleet:last-child{order:-1}
 /* телефон, ландшафт, бой: поле противника на всю высоту, справа колонкой — сколько у него кораблей и твой флот в миниатюре */
 [data-mode=phone] #stage.land .fleets:not(.placing){display:grid;grid-template-columns:auto minmax(0,130px);grid-template-rows:auto auto 1fr;gap:4px 12px;align-items:start;justify-items:start}
@@ -2151,6 +2157,7 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .sea button.miss{background:#141d45;color:var(--dim)}
 .sea.locked{opacity:.7}
 /* RPG */
+.wrap.w-rpg{max-width:none}
 .wrap:has(.rpg){max-width:none}
 .rpg{display:flex;align-items:center;justify-content:center;gap:16px;width:min(calc(100vw - 32px),1900px);user-select:none;-webkit-user-select:none}
 .rpg-m{position:relative;flex:0 0 auto}
@@ -2858,6 +2865,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 "use strict";
+/* каждая игра — в своём <script>: синтаксическая ошибка или исключение при загрузке ломает только её; ошибки загрузки считает __loadErr */
+window.addEventListener('error',()=>{if(!window.__ready)window.__loadErr=(window.__loadErr||0)+1});
 i18nDom(document.documentElement);   // статичная разметка — на выбранный язык (строки в коде переводит ru())
 const $=s=>document.querySelector(s);
 /* восстановление из резервной копии переживает перезагрузку через window.name: запись localStorage прямо перед reload иногда теряется */
@@ -2988,6 +2997,7 @@ function makeApi(g){
 function reLand(a,LAND,save){let t=0;const g=cur,ap=api;a.on(window,'resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(cur!==g||api!==ap||$('#view').hidden)return;
   if((devMode==='phone'&&innerWidth>innerHeight*1.2)!==LAND){save();openGame(g)}},250)})}
 function openGame(g,remote){
+  document.querySelectorAll('.wrap').forEach(w=>w.classList.toggle('w-rpg',g.id==='rpg'));   // замена .wrap:has(.rpg) для браузеров без :has
   const netNow=isNet(g)&&NET.connected;if(netGameOpen&&!(netNow&&netGameOpen===g.id))NET.send({t:'leave',game:netGameOpen});netGameOpen=null;
   closeGame();cur=g;
   $('#menu').hidden=true;$('#desk').hidden=true;$('#netv').hidden=true;$('#view').hidden=false;ov.hidden=true;pushRecent(g.id);if(window.__ready){closeStart();renderTaskApps();phShow(false)}
@@ -3001,9 +3011,15 @@ function openGame(g,remote){
   window.scrollTo(0,0);
 }
 
+/* масштаб DOM-поля: CSS zoom, а где его нет (Firefox до 126) — transform: scale с отрицательными полями вместо занятого места */
+const ZOOM_OK=!/[?&]nozoom=1/.test(location.search)&&!!(window.CSS&&CSS.supports&&CSS.supports('zoom','2'));   // ?nozoom=1 — проверить запасной путь
+function setZoom(el,z){if(ZOOM_OK){el.style.zoom=z;return}
+  if(z===''||z==null){if(el.dataset.zf){el.style.transform='';el.style.transformOrigin='';el.style.margin='';delete el.dataset.zf}return}
+  const k=+z,w=el.offsetWidth,h=el.offsetHeight;el.dataset.zf='1';el.style.transformOrigin='top center';el.style.transform='scale('+k+')';el.style.margin='0 '+(w*(k-1)/2)+'px '+(h*(k-1))+'px'}
+if(!ZOOM_OK)document.documentElement.classList.add('nozoom');
 /* ландшафт телефона: поле слева во всю высоту, остальное справа */
 function fitStage(){
-  stage.classList.remove('land','fdown');const kids=[...stage.children];kids.forEach(k=>{k.classList.remove('main');k.style.zoom='';k.style.gridRow=''});
+  stage.classList.remove('land','fdown');const kids=[...stage.children];kids.forEach(k=>{k.classList.remove('main');setZoom(k,'');k.style.gridRow=''});
   stage.querySelectorAll('canvas.cv').forEach(c=>{if(c.dataset.w0!==undefined){c.style.width=c.dataset.w0;c.style.minWidth=c.dataset.m0;delete c.dataset.w0}});
   if(!cur||$('#view').hidden||!kids.length)return;
   // поле — самый крупный элемент, но не ряд кнопок, строка статуса или экранные кнопки
@@ -3025,14 +3041,14 @@ function fitStage(){
     const H=innerHeight-$('#stagewrap').getBoundingClientRect().top-12,Wd=stage.parentElement.clientWidth-sw-24;
     if(isCv){setW(Math.max(120,Math.min(Wd,H*main.width/main.height)));return}
     if(main.querySelector('canvas'))return;
-    const r=main.getBoundingClientRect(),z=Math.min(1,H/r.height,Wd/r.width);if(z<.98)main.style.zoom=z.toFixed(3);return}
+    const r=main.getBoundingClientRect(),z=Math.min(1,H/r.height,Wd/r.width);if(z<.98)setZoom(main,z.toFixed(3));return}
   // монитор: поле слева во всю высоту окна, кнопки справа — если так поле станет заметно крупнее (а не 60 % окна пусто)
   if(devMode==='monitor'&&kids.length>1&&!stage.classList.contains('nomland')){const r0=main.getBoundingClientRect(),wr=$('#stagewrap').getBoundingClientRect(),hint=$('#hint').getBoundingClientRect().height;
     const H=innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||60)-wr.top-hint-40;
     if(H>r0.height*1.2){stage.classList.add('land');main.style.gridRow='1 / span '+(kids.length-1);main.classList.add('main');
       const sw=Math.max(...kids.filter(k=>k!==main).map(k=>k.getBoundingClientRect().width)),Wd=$('#stagewrap').clientWidth-sw-60;
       if(isCv){setW(Math.max(r0.width,Math.min(Wd,H*main.width/main.height)));return}
-      if(main.querySelector('canvas'))return;const r=main.getBoundingClientRect(),z=Math.min(1.6,H/r.height,Wd/r.width);if(z>1.04||z<.98)main.style.zoom=z.toFixed(3);return}}
+      if(main.querySelector('canvas'))return;const r=main.getBoundingClientRect(),z=Math.min(1.6,H/r.height,Wd/r.width);if(z>1.04||z<.98)setZoom(main,z.toFixed(3));return}}
   // монитор и портрет: если окно не помещается по высоте, уменьшаем поле
   const lim=devMode==='monitor'?innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh'))||60)-24:innerHeight-8;
   const over=devMode==='monitor'?$('#view').getBoundingClientRect().bottom-lim:stage.getBoundingClientRect().height+$('#stagewrap').getBoundingClientRect().top-lim;
@@ -3040,7 +3056,7 @@ function fitStage(){
   if(over<-12&&isCv&&devMode==='phone'){const r=main.getBoundingClientRect(),cw=stage.clientWidth,t=Math.min(cw,r.width*(r.height-over-4)/r.height);if(t>r.width+4)setW(t);return}
   if(over<=2)return;
   const r=main.getBoundingClientRect(),k=Math.max(.6,(r.height-over)/r.height);
-  if(isCv)setW(r.width*k);else if(!main.querySelector('canvas'))main.style.zoom=k.toFixed(3)}
+  if(isCv)setW(r.width*k);else if(!main.querySelector('canvas'))setZoom(main,k.toFixed(3))}
 /* «Во весь экран» (игры с full:true): поле на всё окно, панель — кнопки в углу; store 'full', по умолчанию включено */
 let fullPref=store.get('full',true),fullFs=false;
 // full:'phone' — во весь экран только на телефоне; на мониторе все игры открываются окном (решение владельца, v0.27.4). full:true оставлен на случай, если когда-нибудь понадобится и монитор
@@ -3067,7 +3083,7 @@ function gameCrash(e){if(!cur||$('#view').hidden)return;try{console.error(e)}cat
   ov.hidden=false;$('#ovt').textContent=ru('Ошибка в игре');$('#ovs').textContent='«'+cur.name+ru('» остановлена из-за ошибки (')+String((e&&e.message)||e||ru('неизвестно')).slice(0,140)+ru('). Другие игры работают.');$('#ovm').focus()}
 addEventListener('error',e=>gameCrash(e.error||e.message));
 addEventListener('unhandledrejection',e=>gameCrash(e.reason));
-function toMenu(){if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';clearOpts();$('#view').hidden=true;document.documentElement.classList.remove('ingame');applyFull();menuOpen(false);$('#netv').hidden=true;goHome()}
+function toMenu(){document.querySelectorAll('.wrap.w-rpg').forEach(w=>w.classList.remove('w-rpg'));if(netGameOpen){NET.send({t:'leave',game:netGameOpen});netGameOpen=null}closeGame();cur=null;stage.innerHTML='';clearOpts();$('#view').hidden=true;document.documentElement.classList.remove('ingame');applyFull();menuOpen(false);$('#netv').hidden=true;goHome()}
 function goHome(){if(!window.__ready)return;if(devMode==='monitor'){phShow(false);$('#menu').hidden=true;$('#desk').hidden=false;renderDesk();drawWall()}else{$('#desk').hidden=true;$('#menu').hidden=true;phShow(true);renderPhone();drawWall()}}
 function renderMenu(){
   const tags=[ru('Все'),...new Set(games.map(g=>g.tag))];
@@ -3442,6 +3458,7 @@ function badges(b,g){const f=isFav(g.id),sv=hasSave(g.id),n=store.get('newG',[])
 function favPress(b,g){b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFav(g)})}
 /* «Что нового»: запись на каждую версию с заметными для игрока изменениями (новые сверху). games — id игр, которые получат метку НОВОЕ */
 const CHANGES=[
+  {v:'0.33.0',t:[ru('Надёжнее: ошибка в одной игре больше не ломает остальные'),ru('Работает в старых Firefox: поле масштабируется и без новых возможностей браузера'),ru('Шарики и Пинбол рисуются быстрее — плавнее на слабых компьютерах')],games:[]},
   {v:'0.32.0',t:[ru('Задания дня: три цели на сегодня, одинаковые у всех, и серия дней подряд (один пропуск в неделю прощается)'),ru('Медали — бронза, серебро и золото за рекорды в бесконечных играх, видны на иконках'),ru('Код рекорда на экране итога: QR и цифры для сканера коллеги'),ru('Доска офиса: таблица рекордов коллег из их кодов, за неделю и за всё время')],games:[]},
   {v:'0.31.0',t:[ru('Четыре в ряд, Реверси, Гомоку: четыре уровня компьютера, от «Новичка» до «Сильного»'),ru('Точки: теперь можно играть против компьютера (три уровня)'),ru('Нарды: три уровня компьютера; рекорд побед — отдельно для каждого уровня'),ru('Пары: поля 4×4, 5×4 и 6×6'),ru('Выключи свет: лестница из 30 уровней'),ru('Кирпичи: новые раскладки, прочные кирпичи и бонусы — шире, жизнь, медленнее')],games:[]},
   {v:'0.30.0',t:[ru('Телефон в ландшафте: панель — узкой колонкой слева, поле во всю высоту'),ru('Пинг-понг и Аэрохоккей в портрете — вертикальные, твоя сторона внизу'),ru('Прыгун в портрете крупнее, пасьянсы прижаты к верху экрана'),ru('Иконки на телефоне в 4 колонки, меню ⋯ короче, настройки экрана — в быстрых настройках')],games:[]},
@@ -3645,6 +3662,9 @@ const langNext=()=>setLang(LANG==='uk'?'ru':'uk');
 $('#smLang').textContent=LANG==='uk'?'Мова: УКР':'Язык: РУС';$('#smLang').onclick=langNext;
 $('#shLangSub').textContent=LANG==='uk'?'Українська · натисни, щоб змінити':'Русский · нажми, чтобы сменить';$('#shLang').onclick=langNext;
 
+</script>
+<script>
+"use strict";
 /* ========== 1. Змейка ========== */
 reg({id:'snake',full:'phone',name:ru('Змейка'),tag:'Аркада',desc:ru('Собирай яблоки и расти. Не врезайся в стены и в собственный хвост.'),hint:ru('Кнопки-стрелки под полем или проведи пальцем по полю · ‖ пауза · на клавиатуре: стрелки, P'),start(a){
   const N=20,S=20,W=N*S,{c,x}=a.canvas(W,W,390);
@@ -3671,6 +3691,9 @@ reg({id:'snake',full:'phone',name:ru('Змейка'),tag:'Аркада',desc:ru(
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 2. 2048 ========== */
 reg({id:'2048',name:'2048',tag:'Головоломки',desc:ru('Сдвигай плитки, складывай одинаковые числа и дойди до 2048.'),hint:ru('Проведи пальцем по полю в нужную сторону · на клавиатуре: стрелки'),start(a){
   const TC={2:['#2b3068','#eeedf7'],4:['#363c85','#eeedf7'],8:['#5ad6e6','#0c0e22'],16:['#3fb3d9','#0c0e22'],32:['#86e39c','#0c0e22'],64:['#5bcf79','#0c0e22'],128:['#ffd166','#1c1400'],256:['#ffb547','#1c1400'],512:['#ff9b5e','#1c1400'],1024:['#ff6f91','#1c1400'],2048:['#d58bff','#1c1400']};
@@ -3693,6 +3716,9 @@ reg({id:'2048',name:'2048',tag:'Головоломки',desc:ru('Сдвигай 
   a.key(code=>{move(code);save()});a.swipe(wrap,code=>{move(code);save()});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 3. Сапёр ========== */
 reg({id:'mines',name:ru('Сапёр'),tag:'Головоломки',desc:ru('Открой все клетки без мин. Цифра показывает, сколько мин вокруг.'),lower:true,fmt:v=>v+' с',bestLabel:ru('Лучшее время'),scoreLabel:ru('Мин осталось'),hint:ru('Коснись клетки, чтобы открыть · флажок: долгое нажатие или режим «⚑ Флажок» · касание цифры открывает соседей'),start(a){
   const LV=[{n:ru('Новичок'),w:9,h:9,m:10},{n:ru('Любитель'),w:16,h:16,m:40},{n:ru('Профи'),w:24,h:16,m:80}];
@@ -3729,6 +3755,9 @@ reg({id:'mines',name:ru('Сапёр'),tag:'Головоломки',desc:ru('От
   upd();a.every(500,()=>{if(!done)upd()});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 4. Блоки ========== */
 reg({id:'blocks',full:'phone',name:'Блоки',tag:'Аркада',desc:ru('Падающие фигуры. Собирай сплошные линии, и они исчезают.'),hint:ru('◀ ▶ двигать (можно держать) · ⟳ повернуть · ▼ вниз · ⤓ уронить сразу · ⇄ карман — отложить фигуру на потом (раз за фигуру) · ‖ пауза'),start(a){
   const W=10,H=20,S=24,CW=W*S+124,{c,x}=a.canvas(CW,H*S,330);
@@ -3777,6 +3806,9 @@ reg({id:'blocks',full:'phone',name:'Блоки',tag:'Аркада',desc:ru('Па
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 5. Арканоид ========== */
 reg({id:'breakout',full:'phone',name:ru('Кирпичи'),tag:'Аркада',desc:ru('Отбивай мяч платформой и разбей все кирпичи. С каждым уровнем мяч быстрее.'),hint:ru('Веди пальцем по полю, платформа поедет следом · коснись поля, чтобы запустить мяч'),start(a){
   const W=480,H=360,R=6,PY=H-26,{c,x}=a.canvas(W,H);
@@ -3823,6 +3855,9 @@ function vertView(a,W,H,reserve){const V=devMode==='phone'&&innerHeight>innerWid
   const M={ArrowLeft:'ArrowUp',ArrowRight:'ArrowDown',ArrowUp:'ArrowRight',ArrowDown:'ArrowLeft',KeyA:'KeyW',KeyD:'KeyS',KeyW:'KeyD',KeyS:'KeyA'};
   return{c,x,V,SW,SH,pos(e){const q=a.pos(e,c,SW,SH);return V?{x:W-q.y,y:q.x}:q},world(){x.setTransform(V?0:d,V?-d:0,V?d:0,V?0:d,0,V?W*d:0)},screen(){x.setTransform(d,0,0,d,0,0)},
     held(k){if(!V)return a.down.has(k);for(const p in M)if(M[p]===k&&a.down.has(p))return true;return false}}}
+</script>
+<script>
+"use strict";
 /* ========== 6. Пинг-понг ========== */
 reg({id:'pong',full:'phone',name:ru('Пинг-понг'),tag:ru('Против компьютера'),net:{key:'pong.mode',val:'net'},desc:ru('Теннис до 7 очков против компьютера или по сети. Удар краем ракетки даёт острый угол.'),scoreLabel:ru('Вы : ИИ'),bestLabel:ru('Побед'),hint:ru('Веди пальцем вдоль своей стороны поля, ракетка поедет следом · на телефоне в портрете твоя ракетка внизу · по сети у создателя игры голубая'),start(a){
   const mode=store.get('pong.mode','ai'),net=mode==='net';
@@ -3870,6 +3905,9 @@ reg({id:'pong',full:'phone',name:ru('Пинг-понг'),tag:ru('Против к
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 7. Мемори ========== */
 reg({id:'memory',name:ru('Пары'),tag:'Головоломки',desc:ru('Переворачивай карточки по две и найди все пары за наименьшее число ходов.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Касайся карточек, чтобы перевернуть'),start(a){
   const SY=[['★',C.amber],['♥',C.pink],['♠',C.cyan],['♦',C.orange],['♣',C.green],['●',C.violet],['▲',C.blue],['■','#eeedf7'],['☾',C.amber],['♪',C.cyan],['✚',C.pink],['☀',C.orange],['✦',C.violet],['♛',C.green],['⚑',C.blue],['✿','#eeedf7'],['◆',C.cyan],['☂',C.pink]];
@@ -3884,6 +3922,9 @@ reg({id:'memory',name:ru('Пары'),tag:'Головоломки',desc:ru('Пе�
       else{lock=true;a.after(380,()=>{a.fxEl(btns[p],'fx-bad');a.fxEl(btns[q],'fx-bad')});a.after(750,()=>{btns[p].classList.remove('open');btns[q].classList.remove('open');openI=[];lock=false})}}}
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 8. Крестики-нолики ========== */
 reg({id:'ttt',name:ru('Крестики-нолики'),tag:ru('Настольные'),net:{key:'ttt.mode',val:'net'},desc:ru('Классика 3×3: против компьютера, вдвоём на одном экране или по сети с другого устройства.'),scoreLabel:ru('В / Н / П'),bestLabel:ru('Побед'),hint:ru('Против компьютера ты играешь крестиками · вдвоём ходите по очереди · по сети создатель игры ставит ✕'),start(a){
   const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -3913,6 +3954,9 @@ reg({id:'ttt',name:ru('Крестики-нолики'),tag:ru('Настольн�
   a.net(m=>{if(m.mv==null||done||turn===me||b[m.mv])return;put(m.mv,turn);beep(350,.04);if(end())return;turn=me;status.textContent=ru('Твой ход ')+sym(me)});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 9. Четыре в ряд ========== */
 reg({id:'c4',name:ru('Четыре в ряд'),tag:ru('Настольные'),net:{key:'c4.mode',val:'net'},desc:ru('Бросай фишки в столбцы. Первым выстрой четыре в ряд по горизонтали, вертикали или диагонали. Против компьютера или по сети.'),bestLabel:ru('Побед'),scoreLabel:ru('В / Н / П'),hint:ru('Коснись любой клетки столбца, чтобы бросить туда фишку · по сети создатель игры играет розовыми'),start(a){
   const RW=6,CL=7,mode=store.get('c4.mode','ai'),net=mode==='net',two=mode==='two';let st=store.get('c4.stats',[0,0,0]),ns=store.get('c4.net',[0,0,0]),tw=store.get('c4.two',[0,0,0]);
@@ -3967,6 +4011,9 @@ reg({id:'c4',name:ru('Четыре в ряд'),tag:ru('Настольные'),ne
   cur.dbg=()=>({b:b.map(r=>r.join('')).join('/'),turn,lvl,mode,done,ai:()=>aiMove()});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 10. Пятнашки ========== */
 reg({id:'p15',name:ru('Пятнашки'),tag:'Головоломки',desc:ru('Расставь фишки от 1 до 15 по порядку, двигая их на пустое место.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Коснись фишки в одном ряду или столбце с пустым местом, и она сдвинется'),start(a){
   let b=[...Array(15).keys()].map(i=>i+1).concat(0),blank=15,moves=0,done=false;
@@ -3982,6 +4029,9 @@ reg({id:'p15',name:ru('Пятнашки'),tag:'Головоломки',desc:ru('
   render();a.key(code=>{if(!done&&arrow(code))after()});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 11. Полёт ========== */
 reg({id:'flight',full:'phone',name:ru('Полёт'),tag:'Аркада',desc:ru('Взмахивай крыльями и пролетай в просветы между колоннами.'),hint:ru('Касайся поля, чтобы взмахнуть крыльями'),start(a){
   const W=360,H=480,BX=90,BR=13,GAP=145,PW=58,GR=H-24,{c,x}=a.canvas(W,H);
@@ -4009,6 +4059,9 @@ reg({id:'flight',full:'phone',name:ru('Полёт'),tag:'Аркада',desc:ru('
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 12. Прыгун ========== */
 reg({id:'runner',full:'phone',name:ru('Прыгун'),tag:'Аркада',desc:ru('Бег без конца. Перепрыгивай препятствия, скорость всё растёт.'),hint:ru('Коснись поля, чтобы прыгнуть · держи палец дольше, чтобы прыгнуть выше'),start(a){
   // в портрете телефона поле ýже и выше (крупнее бегун), скорость чуть ниже, чтобы времени на прыжок было столько же
@@ -4035,6 +4088,9 @@ reg({id:'runner',full:'phone',name:ru('Прыгун'),tag:'Аркада',desc:ru
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 13. Заливка ========== */
 reg({id:'flood',name:'Заливка',tag:'Головоломки',desc:ru('Перекрашивай угловую область, пока всё поле не станет одного цвета. На это даётся 25 ходов.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Касайся цветных кнопок под полем или клетки нужного цвета на поле'),start(a){
   const N=14,S=26,LIM=25,PAL=[C.pink,C.amber,C.green,C.cyan,C.violet,'#f4f4fa'],{c,x}=a.canvas(N*S,N*S);
@@ -4049,6 +4105,9 @@ reg({id:'flood',name:'Заливка',tag:'Головоломки',desc:ru('Пе
   draw();a.key(code=>{const m=/^(?:Digit|Numpad)([1-6])$/.exec(code);if(m)pick(+m[1]-1)});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 14. Выключи свет ========== */
 reg({id:'lights',name:ru('Выключи свет'),tag:'Головоломки',desc:ru('Клик переключает лампу и её четырёх соседей. Погаси все лампы.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Касайся клеток. У каждой головоломки есть решение'),start(a){
   // лестница уровней: 1–4 — поле 4×4, дальше 5×5; головоломка уровня всегда одна и та же (сид — номер уровня), решается не больше чем за K ходов
@@ -4063,6 +4122,9 @@ reg({id:'lights',name:ru('Выключи свет'),tag:'Головоломки'
   const render=()=>btns.forEach((b,i)=>b.classList.toggle('lit',on[i]));render();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 15. Повтори ========== */
 reg({id:'simon',name:'Повтори',tag:ru('Реакция'),desc:ru('Запомни, в каком порядке загорались цвета, и повтори. Каждый раунд добавляет ещё один шаг.'),scoreLabel:ru('Длина'),bestLabel:'Рекорд',hint:ru('Касайся цветных кнопок · со звуком запоминать проще'),start(a){
   const COL=[C.green,C.pink,C.amber,C.cyan],FR=[392,330,262,523];
@@ -4080,6 +4142,9 @@ reg({id:'simon',name:'Повтори',tag:ru('Реакция'),desc:ru('Запо
   a.key(code=>{const m=/^(?:Digit|Numpad)([1-4])$/.exec(code);if(m)press(+m[1]-1)});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 16. Крот ========== */
 reg({id:'mole',name:ru('Крот'),tag:ru('Реакция'),desc:ru('30 секунд: бей жёлтых кротов, а розовых не трогай, они отнимают 3 очка.'),hint:ru('Касайся жёлтых кротов, как только они вылезут'),start(a){
   let time=30,t=0,running=false,score=0,spawnT=0;
@@ -4097,6 +4162,9 @@ reg({id:'mole',name:ru('Крот'),tag:ru('Реакция'),desc:ru('30 секу
   a.key(code=>{const m=/^(?:Digit|Numpad)([1-9])$/.exec(code);if(m)hit(MAP[m[1]])});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 17. Метеориты ========== */
 reg({id:'meteors',full:'phone',name:ru('Метеориты'),tag:'Аркада',desc:ru('Корабль в поле метеоритов. Стреляй, крупные камни раскалываются на мелкие.'),hint:ru('Держи кнопки: ⟲ ⟳ поворот · ▲ двигатель · ● огонь (можно нажимать несколько сразу) · края экрана переходят друг в друга'),start(a){
   const W=520,H=400,RAD=[0,11,20,36],PTS=[0,100,50,20],{x}=a.canvas(W,H,330);
@@ -4128,6 +4196,9 @@ reg({id:'meteors',full:'phone',name:ru('Метеориты'),tag:'Аркада',
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 18. Судоку ========== */
 reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:ru('В каждой строке, столбце и квадрате 3×3 должны стоять цифры от 1 до 9 без повторов.'),lower:true,fmt:v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),scoreLabel:ru('Время'),bestLabel:ru('Лучшее время'),hint:ru('Коснись пустой клетки, потом цифры внизу · ✕ стирает'),start(a){
   const LV=[[ru('Лёгкая'),38],[ru('Средняя'),48],[ru('Сложная'),54]];let L=store.get('sudoku.lv',1);const key=L===1?'sudoku':'sudoku'+L;a.showBest(key);
@@ -4166,6 +4237,9 @@ reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:ru('В к
 }});
 
 
+</script>
+<script>
+"use strict";
 /* ========== 19. Шашки ========== */
 reg({id:'checkers',name:'Шашки',tag:ru('Настольные'),net:{key:'ck.mode',val:'net'},desc:ru('Русские шашки: бить обязательно, дамка ходит на любое расстояние. Компьютер четырёх уровней — от новичка до сильного, вдвоём на одном экране или по сети.'),bestLabel:ru('Побед'),scoreLabel:ru('Белые : Чёрные'),hint:ru('Коснись своей шашки (они подсвечены), затем клетки, куда идти · если бьёшь несколько, касайся клеток по очереди'),start(a){
   let mode=store.get('ck.mode','ai');
@@ -4243,6 +4317,9 @@ reg({id:'checkers',name:'Шашки',tag:ru('Настольные'),net:{key:'ck
   render();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 20. Шахматы ========== */
 /* Движок: правила, оценка позиции и поиск хода. Функция самодостаточная — её текст запускается в фоновом Worker,
    чтобы экран не замирал, пока компьютер думает (если Worker недоступен, считаем в основном потоке). */
@@ -4471,6 +4548,9 @@ reg({id:'chess',name:ru('Шахматы'),tag:ru('Настольные'),net:{ke
     if(host)a.send(setupMsg());else a.send({hello:1})}
   render();aiTurn();
 }});
+</script>
+<script>
+"use strict";
 /* ========== 21. Морской бой ========== */
 reg({id:'sea',name:ru('Морской бой'),tag:ru('Настольные'),net:{key:'sea.mode',val:'net'},desc:ru('Флот из 10 кораблей против компьютера. Попал, значит стреляешь ещё раз. Потопи всех первым.'),lower:true,scoreLabel:ru('Выстрелы'),bestLabel:ru('Меньше всего выстрелов'),hint:ru('Расставь флот случайно или вручную · в бою касайся клеток поля противника · ✕ попадание, • промах'),start(a){
   const SH=[4,3,3,2,2,2,1,1,1,1];
@@ -4710,6 +4790,9 @@ function platformer(a,cfg){
   }
 }
 
+</script>
+<script>
+"use strict";
 /* ========== 22. Нарды (длинные) ========== */
 reg({id:'nardy',name:ru('Нарды'),tag:ru('Настольные'),net:{key:'nd.mode',val:'net'},desc:ru('Длинные нарды: проведи все 15 шашек по кругу в свой дом и сбрось их с доски раньше соперника. Бить нельзя, зато можно запирать. Против компьютера, вдвоём или по сети.'),bestLabel:ru('Побед'),scoreLabel:ru('Сброшено: белые : чёрные'),hint:ru('Брось кубики, коснись своей шашки (подсвечена), затем подсвеченного пункта · шашки идут против часовой стрелки, твой дом справа внизу · с головы за ход снимается одна шашка · по сети создатель игры играет белыми'),start(a){
   const mode=store.get('nd.mode','ai'),net=mode==='net';
@@ -4823,6 +4906,9 @@ reg({id:'nardy',name:ru('Нарды'),tag:ru('Настольные'),net:{key:'n
   render();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 23. Реверси ========== */
 reg({id:'reversi',name:ru('Реверси'),tag:ru('Настольные'),net:{key:'rv.mode',val:'net'},desc:ru('Зажимай ряды фишек соперника между своими, и они перевернутся в твой цвет. В конце побеждает тот, чьих фишек больше. Против компьютера, вдвоём или по сети.'),bestLabel:ru('Побед'),scoreLabel:ru('Чёрные : Белые'),hint:ru('Касайся подсвеченных клеток: туда можно поставить фишку · если ходов нет, ход переходит сопернику · по сети создатель игры играет чёрными'),start(a){
   const mode=store.get('rv.mode','ai'),net=mode==='net';
@@ -4872,6 +4958,9 @@ reg({id:'reversi',name:ru('Реверси'),tag:ru('Настольные'),net:{
   render();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 24. Гомоку ========== */
 reg({id:'gomoku',name:'Гомоку',tag:ru('Настольные'),net:{key:'gm.mode',val:'net'},desc:ru('Пять в ряд на доске 15×15. Ставь камни на пересечения линий и первым выстрой пять своих подряд по горизонтали, вертикали или диагонали. Против компьютера, вдвоём или по сети.'),bestLabel:ru('Побед'),scoreLabel:ru('В / Н / П'),hint:ru('Коснись пересечения: появится прозрачный камень, коснись его ещё раз, чтобы поставить (на большой доске и мышью ставится сразу) · по сети создатель игры играет чёрными'),start(a){
   const mode=store.get('gm.mode','ai'),net=mode==='net';let st=store.get('gm.stats',[0,0,0]),ns=store.get('gm.net',[0,0,0]),two=store.get('gm.two',[0,0,0]);
@@ -4934,6 +5023,9 @@ reg({id:'gomoku',name:'Гомоку',tag:ru('Настольные'),net:{key:'gm
   showSt();if(mode==='ai')a.showBest(bkey);render();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 25. Аэрохоккей ========== */
 reg({id:'hockey',full:'phone',name:ru('Аэрохоккей'),tag:ru('Против компьютера'),net:{key:'ah.mode',val:'net'},desc:ru('Отбивай шайбу битой и забей в ворота соперника. Игра до 7 голов против компьютера или по сети.'),scoreLabel:ru('Вы : ИИ'),bestLabel:ru('Побед'),hint:ru('Веди пальцем по своей половине поля, бита поедет следом и ударит по шайбе · на телефоне в портрете твоя половина внизу · на клавиатуре: стрелки'),start(a){
   const mode=store.get('ah.mode','ai'),net=mode==='net';
@@ -5044,6 +5136,9 @@ function cardTable(a,o){
   a.on(window,'resize',()=>T.render());a.after(60,()=>T.render());
   return T}
 
+</script>
+<script>
+"use strict";
 /* ========== 26. Косынка ========== */
 reg({id:'klondike',name:ru('Косынка'),tag:ru('Карты'),desc:ru('Классический пасьянс: собери все карты по мастям от туза до короля. В раскладке кладут карты по убыванию, чередуя красные и чёрные.'),lower:true,fmt:v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),scoreLabel:ru('Время'),bestLabel:ru('Лучшее время'),hint:ru('Перетаскивай карты пальцем или просто коснись карты, и она сама переедет на подходящее место · касание колоды открывает карты · ↶ отменяет ход · «В дом» собирает всё, что можно'),start(a){
   const d3=store.get('kl.draw',1)===3,key='klondike'+(d3?3:1);a.showBest(key);
@@ -5100,6 +5195,9 @@ reg({id:'klondike',name:ru('Косынка'),tag:ru('Карты'),desc:ru('Кл�
   upd();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 27. Паук ========== */
 reg({id:'spider',name:ru('Паук'),tag:ru('Карты'),desc:ru('Пасьянс из двух колод: собери восемь полных рядов от короля до туза одной масти, и они уйдут со стола. Одна, две или четыре масти.'),scoreLabel:ru('Счёт'),bestLabel:'Рекорд',hint:ru('Перетаскивай карты или коснись карты: она переедет на карту старше на единицу · двигать можно ряд одной масти · колода справа сверху сдаёт по карте в каждый столбец · ↶ отменяет ход'),start(a){
   const ns=[1,2,4].includes(store.get('sp.suits',1))?store.get('sp.suits',1):1,key='spider'+ns;a.showBest(key);
@@ -5138,6 +5236,9 @@ reg({id:'spider',name:ru('Паук'),tag:ru('Карты'),desc:ru('Пасьян�
   upd();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 28. Дурак ========== */
 /* Против компьютера (вдвоём) или по сети на 2–6 телефонах. Правила: подкидной или переводной; подкидывают все или только ходивший.
    По сети источник истины — первое устройство (хост): гости шлют ходы {act}, хост проверяет, применяет и рассылает каждому его вид {v}
@@ -5302,6 +5403,9 @@ reg({id:'durak',name:ru('Дурак'),tag:ru('Карты'),net:{key:'dk.mode',va
 }});
 let durakAuto='';
 
+</script>
+<script>
+"use strict";
 /* ========== 29. Покер ========== */
 /* Техасский холдем, турнир на выбывание. Темп (pk.tempo): быстрый — 3000 фишек, блайнды растут каждые 6 раздач; обычный — 10 000 и 10; долгий — 20 000 и 12.
    Против компьютера (1, 3 или 5 соперников, уровни pk.lvl: Лёгкие / Обычные / Сильные; турнир сохраняется в pk.save и продолжается при открытии)
@@ -5733,6 +5837,9 @@ reg({id:'poker',name:'Покер',tag:ru('Карты'),net:{key:'pk.mode',val:'n
   else{render();a.after(300,()=>{if(!V)a.send({need:1})})}
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 30. Точки и квадраты ========== */
 reg({id:'dots',name:ru('Точки и квадраты'),tag:ru('Настольные'),net:{key:'db.mode',val:'net'},desc:ru('По очереди соединяйте соседние точки. Кто замкнул квадрат, забирает его и ходит ещё раз. Больше квадратов — победа. Против компьютера, вдвоём на одном экране или по сети.'),scoreLabel:ru('Голубые : Розовые'),bestLabel:ru('Побед'),hint:ru('Коснись между двумя соседними точками и отпусти — линия проведена (подсветилась не та — веди палец к нужной или убери его с поля) · замкнул квадрат — ходи ещё раз · по сети создатель игры играет голубыми и ходит первым'),start(a){
   const mode=store.get('db.mode','ai'),net=mode==='net',ai=mode==='ai';let two=store.get('db.two',[0,0,0]),nst=store.get('db.net',[0,0,0]),ast=store.get('db.ai',[0,0,0]);
@@ -5815,6 +5922,9 @@ function twinPads(a,c,W,H,PW,label){
 const KEYS1={u:['KeyW'],d:['KeyS'],l:['KeyA'],r:['KeyD'],f:['Space','KeyF']},KEYS2={u:['ArrowUp'],d:['ArrowDown'],l:['ArrowLeft'],r:['ArrowRight'],f:['Enter','NumpadEnter','Slash']};
 const keyVec=(down,K)=>{const h=k=>K[k].some(c=>down.has(c));return{dx:(h('r')?1:0)-(h('l')?1:0),dy:(h('d')?1:0)-(h('u')?1:0),f:h('f')}};
 
+</script>
+<script>
+"use strict";
 /* ========== 31. Танчики ========== */
 reg({id:'tanks',full:'phone',name:'Танчики',tag:ru('Вдвоём'),net:{key:'tk.mode',val:'net'},desc:ru('Два танка на арене с ящиками и бронёй. Снаряд отскакивает от брони один раз, ящики разбиваются. Кто первым подобьёт соперника 5 раз, тот победил.'),scoreLabel:ru('Голубой : Розовый'),bestLabel:ru('Побед'),hint:ru('У каждого игрока свой край экрана: вверху джойстик (веди пальцем), внизу «Огонь» · клавиатура: WASD и пробел, стрелки и Enter · по сети твой танк управляется с левого края'),start(a){
   const mode=store.get('tk.mode','two'),net=mode==='net';
@@ -5876,6 +5986,9 @@ reg({id:'tanks',full:'phone',name:'Танчики',tag:ru('Вдвоём'),net:{k
   cur.dbg=()=>({sc:sc.slice(),T:T.map(t=>[Math.round(t.x),Math.round(t.y),t.alive]),B:B.length,shots:shots.slice(),map:map.length,W,H,PW});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 32. Бомбер ========== */
 reg({id:'bomber',full:'phone',name:'Бомбер',tag:ru('Вдвоём'),net:{key:'bm.mode',val:'net'},desc:ru('Лабиринт из колонн и ящиков. Ставь бомбы, взрывай ящики, собирай усилители и поймай соперника в огонь. Раунды до трёх побед.'),scoreLabel:ru('Голубой : Розовый'),bestLabel:ru('Побед'),hint:ru('У каждого игрока свой край экрана: вверху джойстик, внизу «Бомба» · усилители: ● ещё бомба, ✦ дальше огонь, » быстрее · клавиатура: WASD и пробел, стрелки и Enter'),start(a){
   const mode=store.get('bm.mode','two'),net=mode==='net';
@@ -5950,6 +6063,9 @@ reg({id:'bomber',full:'phone',name:'Бомбер',tag:ru('Вдвоём'),net:{ke
   cur.dbg=()=>({sc:sc.slice(),P:P.map(p=>[+p.x.toFixed(2),+p.y.toFixed(2),p.alive]),BM:BM.length,FL:FL.length,map,W,H,PW});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 33. Пинбол ========== */
 reg({id:'pinball',full:'phone',name:ru('Пинбол'),tag:'Аркада',desc:ru('Стол с бамперами, рогатками, мишенями, вертушкой и ловушкой. Сбей мишени слева — ловушка запустит мультибол; зажги три верхние дорожки — растёт множитель. Три шарика на игру.'),
  hint:ru('Касание слева от середины — левый флиппер, справа — правый (можно обоими) · запуск: держи палец и отпусти · флипперы переключают огни верхних дорожек · сбей 3 мишени слева и попади в ловушку — мультибол · зажги 3 мишени справа — лишний шарик · клавиатура: ← → или Z /, пробел — запуск'),start(a){
@@ -6036,19 +6152,20 @@ reg({id:'pinball',full:'phone',name:ru('Пинбол'),tag:'Аркада',desc:r
       const b=act[0];if(b&&!b.lane&&!b.hold&&Math.hypot(b.vx,b.vy)<15&&!FL.some(f=>f.up)){still+=dt;if(still>2.5){b.vy=-320;b.vx=(Math.random()-.5)*200;still=0}}else still=0}
     bumpers.forEach(o=>{o.h=Math.max(0,o.h-dt)});segs.forEach(s=>{if(s.h)s.h=Math.max(0,s.h-dt)});if(msg){msg.time-=dt;if(msg.time<=0)msg=null}
     draw()});
+  // неподвижная часть стола рисуется один раз в отдельный canvas
+  let tbl=null;function table(){const k=Math.min(3,Math.max(1,window.devicePixelRatio||1));tbl=document.createElement('canvas');tbl.width=Math.ceil(W*k);tbl.height=Math.ceil(H*k);const t=tbl.getContext('2d');t.scale(k,k);
+    t.fillStyle='#120f2e';t.fillRect(0,0,W,H);const g=t.createLinearGradient(0,0,0,H);g.addColorStop(0,'#211b5c');g.addColorStop(.6,'#151240');g.addColorStop(1,'#0b0a20');t.fillStyle=g;t.fillRect(14,0,270,H);
+    t.fillStyle='#0f0d2a';t.fillRect(284,170,22,H);t.strokeStyle='rgba(169,155,255,.18)';t.lineWidth=2;t.beginPath();t.arc(151,200,74,0,7);t.stroke();
+    [[38,1],[260,-1]].forEach(([sx,s])=>{t.fillStyle='rgba(255,111,145,.18)';t.beginPath();t.moveTo(sx,360);t.lineTo(sx+38*s,446);t.lineTo(sx,420);t.fill()})}
   function draw(){
-    x.fillStyle='#120f2e';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#211b5c');g.addColorStop(.6,'#151240');g.addColorStop(1,'#0b0a20');x.fillStyle=g;x.fillRect(14,0,270,H);
-    x.fillStyle='#0f0d2a';x.fillRect(284,170,22,H);
+    if(!tbl)table();x.drawImage(tbl,0,0,W,H);
     // огни-вставки на столе
     const lamp=(px,py,on,col,r)=>{x.fillStyle=on?col:'#2a2f66';x.globalAlpha=on?1:.8;x.beginPath();x.arc(px,py,r||5,0,7);x.fill();if(on){x.globalAlpha=.25;x.beginPath();x.arc(px,py,(r||5)*2.2,0,7);x.fill()}x.globalAlpha=1};
-    x.strokeStyle='rgba(169,155,255,.18)';x.lineWidth=2;x.beginPath();x.arc(151,200,74,0,7);x.stroke();
     for(let i=0;i<3;i++)lamp(149,300+i*22,i<mult-1,C.amber,4);
     x.font='9px Rubik,Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=mbLit?C.pink:'#4a4f86';x.fillText('МУЛЬТИБОЛ',66,232);
     lamp(149,380,saveT>0,C.green,5);x.fillStyle=saveT>0?C.green:'#4a4f86';x.fillText(ru('СПАСЕНИЕ'),149,396);
     // стены
     x.lineCap='round';segs.forEach(s=>{if(s.off||s.onHit)return;x.strokeStyle=s.sling?(s.h>0?'#fff':C.pink):'#6267b2';x.lineWidth=s.sling?4:3;x.beginPath();x.moveTo(s.x1,s.y1);x.lineTo(s.x2,s.y2);x.stroke()});
-    // рогатки: заливка треугольников
-    [[38,1],[260,-1]].forEach(([sx,s])=>{x.fillStyle='rgba(255,111,145,.18)';x.beginPath();x.moveTo(sx,360);x.lineTo(sx+38*s,446);x.lineTo(sx,420);x.fill()});
     // мишени
     drops.forEach(d=>{if(d.down){x.fillStyle='#2a2f66';x.fillRect(14,d.y+7,4,4);return}x.fillStyle=C.orange;x.fillRect(14,d.y,9,18);x.fillStyle='#fff';x.fillRect(20,d.y+3,2,12)});
     stands.forEach(d=>{x.fillStyle=d.s.h>0?'#fff':d.on?C.green:'#3a7a52';x.fillRect(276,d.y,8,18);lamp(262,d.y+9,d.on,C.green,3)});
@@ -6076,6 +6193,9 @@ reg({id:'pinball',full:'phone',name:ru('Пинбол'),tag:'Аркада',desc:r
   cur.dbgSet=o=>{const b=act[0];if(b)Object.assign(b,o)};
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 34. Тир ========== */
 reg({id:'shoot',full:'phone',name:'Тир',tag:ru('Реакция'),desc:ru('Минута в тире: сбивай мишени, бутылки и летающие тарелки. Красные мишени с крестом не трогай. Попадания подряд увеличивают множитель.'),hint:ru('Касайся мишеней, чтобы выстрелить · в обойме 8 патронов: «Перезарядить» или касание при пустой обойме · клавиатура: R — перезарядка'),start(a){
   const W=480,H=320,{c,x}=a.canvas(W,H,250);
@@ -6118,6 +6238,9 @@ reg({id:'shoot',full:'phone',name:'Тир',tag:ru('Реакция'),desc:ru('М�
   cur.dbg=()=>({score,ammo,time:+time.toFixed(1),T:T.map(t=>({x:t.x,y:t.y,vx:t.vx,kind:t.kind})),W,H});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 35. Три полосы ========== */
 reg({id:'lanes',full:'phone',name:ru('Три полосы'),tag:'Аркада',desc:ru('Бег по дороге в три полосы навстречу препятствиям. Перескакивай низкие барьеры, подныривай под высокие, обходи стены и собирай монеты.'),fmt:v=>v+' м',scoreLabel:ru('Метры'),bestLabel:'Рекорд',hint:ru('Проведи пальцем по полю: влево/вправо — сменить полосу, вверх — прыжок, вниз — подкат · кнопки под полем делают то же · клавиатура: стрелки или WASD'),start(a){
   const W=320,H=460,HOR=130,BOT=420,K=.11,{c,x}=a.canvas(W,H,320);
@@ -6155,6 +6278,9 @@ reg({id:'lanes',full:'phone',name:ru('Три полосы'),tag:'Аркада',d
   cur.dbg=()=>({lane,dist:Math.floor(dist),over,started,coins,O:O.length});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 36. Оборона ========== */
 const tdWv=n=>{const m=n%10,h=n%100;return m===1&&h!==11?ru(' волна'):m>=2&&m<=4&&(h<12||h>14)?ru(' волны'):ru(' волн')};
 reg({id:'td',name:'Оборона',tag:'Головоломки',desc:ru('Tower defense: строй башни вдоль дороги и не пропусти врагов к базе. Пушка бьёт быстро, мороз замедляет, ракета задевает толпу. 20 волн, каждая пятая — с боссом.'),fmt:v=>v+tdWv(v),scoreLabel:ru('Волна'),bestLabel:'Рекорд',hint:ru('Выбери башню внизу и коснись свободной клетки (не дороги) · коснись башни, чтобы улучшить или продать · «▶ Волна» выпускает врагов, «×2» ускоряет игру'),start(a){
@@ -6210,6 +6336,9 @@ reg({id:'td',name:'Оборона',tag:'Головоломки',desc:ru('Tower d
   cur.dbg=()=>({money,lives,wave,active,E:E.length,TW:TW.size,road:[...road],W,H,TS,GW});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 37. Звёздный прыгун ========== */
 reg({id:'jumper',full:'phone',name:ru('Звёздный прыгун'),tag:ru('Платформеры'),desc:ru('Космонавт Тоша бежит по островам: прыгай жукам на головы, бей бонус-блоки снизу и доберись до флага. Три уровня.'),hint:ru('◀ ▶ бег · ⤒ прыжок (держи дольше, чтобы прыгнуть выше) · прыгай на врагов сверху · 50 звёзд дают жизнь'),start(a){
   const day={sky:['#3d7bd9','#a9dcff'],hill:'#79c37a',hill2:'#4f9f5a',dirt:'#8a5a34',dirt2:'#6d4426',grass:'#5fcf6a',grass2:'#3f9e4a',brick:'#b8663f',brick2:'#7d3f22',plat:'#e9d7b0',clouds:true};
@@ -6255,6 +6384,9 @@ reg({id:'jumper',full:'phone',name:ru('Звёздный прыгун'),tag:ru('�
       x.fillStyle='#ff6f91';x.fillRect(-2,8,4,3);x.restore()}});
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 38. Броня ========== */
 reg({id:'armadillo',full:'phone',name:'Броня',tag:ru('Платформеры'),desc:ru('Броненосец на скорости: разгоняйся, катись шаром по склонам, взлетай на пружинах. Кристаллы защищают от ударов. Два длинных уровня.'),hint:ru('◀ ▶ разгон · ⤒ прыжок шаром · ▼ на бегу — свернуться и катиться · в шаре бьёшь врагов · без кристаллов удар отнимает жизнь'),start(a){
   const canyon={sky:['#ff8f5e','#ffd59a'],hill:'#e07b54',hill2:'#c4603f',dirt:'#b8643f',dirt2:'#8f4a2c',grass:'#f2c46b',grass2:'#d49a45',brick:'#8a4b8f',brick2:'#5f2f66',plat:'#ffe8c2',mesa:true};
@@ -6291,6 +6423,9 @@ reg({id:'armadillo',full:'phone',name:'Броня',tag:ru('Платформер�
 }});
 
 
+</script>
+<script>
+"use strict";
 /* ========== 39. Бездна (RPG-подземелье) ========== */
 reg({id:'rpg',full:'phone',name:ru('Бездна'),tag:'RPG',net:{key:'rpg.mode',val:'net',multi:true},desc:ru('Подземелье без конца: четыре мира, восемь боссов, таланты, кузнец, святилища и тайные комнаты. Осколки бездны остаются и после смерти.'),fmt:v=>ru('этаж ')+v,scoreLabel:ru('Этаж'),bestLabel:ru('Глубже всего'),hint:ru('Джойстик слева: ходьба · справа: атака (держи), два навыка, рывок, зелья, действие и сумка · клавиатура: WASD, пробел — атака, K и L — навыки, Shift — рывок, 1 и 2 — зелья, E — действие, I — сумка, T — таланты'),start(a){
   const phone=devMode==='phone';
@@ -7396,6 +7531,9 @@ reg({id:'rpg',full:'phone',name:ru('Бездна'),tag:'RPG',net:{key:'rpg.mode'
   startScreen();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 40. Слова (украинские и русские) ========== */
 /* Угадай слово из 5 букв за 6 попыток. Словари — леммы из орфографических словарей LibreOffice:
    украинский uk_UA (проект dict_uk, MPL 1.1); русский ru_RU — Copyright (c) 1997-2008, Alexander I. Lebedev, All rights reserved,
@@ -7483,6 +7621,9 @@ reg({id:'words',name:'Слова',tag:'Головоломки',desc:ru('Угад
   else say(st.g.length?ru('Попытка ')+(st.g.length+1)+ru(' из 6'):(mode==='day'?'Слово дня · ':'')+ru('Угадай слово из пяти букв'));
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 41. Мозаика (фигуры на поле 8×8, бесконечная) ========== */
 reg({id:'mosaic',name:ru('Мозаика'),tag:'Головоломки',desc:ru('Перетаскивай фигуры на поле 8×8. Заполненный ряд или столбец исчезает. Игра бесконечная — пока есть куда поставить фигуру. Партия сохраняется.'),
   hint:ru('Тяни фигуру снизу на поле (она поднимается над пальцем) · или коснись фигуры, а потом клетки поля · убирай ряды и столбцы, несколько сразу и подряд — больше очков · клавиатура: 1–3 фигура, стрелки, Enter'),
@@ -7563,6 +7704,9 @@ reg({id:'mosaic',name:ru('Мозаика'),tag:'Головоломки',desc:ru(
   checkEnd();
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 42. Башня (бесконечная, в одно касание) ========== */
 reg({id:'stack',full:'phone',name:ru('Башня'),tag:'Аркада',desc:ru('Блок ездит над башней — коснись, чтобы уронить его. Что не попало на башню, отрезается. Точное попадание не уменьшает блок.'),hint:ru('Коснись поля или нажми пробел, чтобы уронить блок · три точных попадания подряд расширяют блок'),start(a){
   const W=360,H=560,BH=26,{c,x}=a.canvas(W,H);
@@ -7595,6 +7739,9 @@ reg({id:'stack',full:'phone',name:ru('Башня'),tag:'Аркада',desc:ru('�
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 43. Зигзаг (бесконечная, в одно касание) ========== */
 reg({id:'zigzag',full:'phone',name:ru('Зигзаг'),tag:'Аркада',desc:ru('Шарик катится по узкой дорожке над пропастью. Касание меняет направление — успей повернуть на каждом углу.'),hint:ru('Коснись поля или нажми пробел, чтобы повернуть · кристаллы — +5 очков · скорость растёт'),start(a){
   const W=360,H=560,TW=56,TH=32,D=18,{c,x}=a.canvas(W,H);
@@ -7632,6 +7779,9 @@ reg({id:'zigzag',full:'phone',name:ru('Зигзаг'),tag:'Аркада',desc:ru
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 44. Колбы (сортировка шариков, бесконечные уровни) ========== */
 reg({id:'sort',name:ru('Колбы'),tag:'Головоломки',desc:ru('Разложи шарики по колбам так, чтобы в каждой был один цвет. Уровни бесконечные: цветов всё больше. Прогресс сохраняется.'),scoreLabel:ru('Уровень'),bestLabel:ru('Рекорд'),
   hint:ru('Коснись колбы, потом другой — верхние шарики одного цвета перельются, если сверху такой же цвет или колба пуста · «Отменить ход» и «＋ Колба» (одна на уровень) помогут, если зашёл в тупик'),start(a){
@@ -7673,6 +7823,9 @@ reg({id:'sort',name:ru('Колбы'),tag:'Головоломки',desc:ru('Ра�
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 45. Цветные линии (бесконечная, пошаговая) ========== */
 reg({id:'lines',name:ru('Цветные линии'),tag:'Головоломки',desc:ru('Переставляй шарики на поле 9×9. Пять и больше одного цвета в ряд (и по диагонали) исчезают. После каждого хода без линии появляются три новых шарика. Партия сохраняется.'),
   hint:ru('Коснись шарика, потом пустой клетки — он перекатится, если есть свободный путь · линия из 5+ шариков исчезает · сверху — какие шарики появятся следующими'),start(a){
@@ -7711,6 +7864,9 @@ reg({id:'lines',name:ru('Цветные линии'),tag:'Головоломки
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 46. Три в ряд (бесконечная) ========== */
 reg({id:'match3',name:ru('Три в ряд'),tag:'Головоломки',desc:ru('Меняй местами соседние камни, чтобы собрать три и больше одинаковых в ряд. Без лимита ходов: копи очки сколько хочешь. Каскады дают множитель. Партия сохраняется.'),
   hint:ru('Проведи пальцем по камню в сторону соседа или коснись двух соседних камней · у каждого цвета своя форма · если ходов нет, поле перемешается само · долго думаешь — подсветится подсказка'),start(a){
@@ -7766,6 +7922,9 @@ reg({id:'match3',name:ru('Три в ряд'),tag:'Головоломки',desc:r
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 47. Падающие числа (бесконечная) ========== */
 reg({id:'merge',name:ru('Падающие числа'),tag:'Головоломки',desc:ru('Бросай плитки с числами в столбцы. Одинаковые соседи сливаются и удваиваются — как в 2048, но сверху вниз. Игра идёт, пока есть куда бросать. Партия сохраняется.'),
   hint:ru('Коснись столбца — плитка упадёт в него · одинаковые плитки рядом (снизу, слева, справа) сливаются · сверху видно следующую плитку · клавиатура: 1–5 или стрелки и Enter'),start(a){
@@ -7810,6 +7969,9 @@ reg({id:'merge',name:ru('Падающие числа'),tag:'Головоломк
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 48. Шарики (стрелялка шариками, бесконечная) ========== */
 reg({id:'bubbles',full:'phone',name:ru('Шарики'),tag:'Аркада',desc:ru('Стреляй цветными шариками вверх. Три и больше одного цвета вместе лопаются, а то, что ни на чём не держится, падает. Каждые несколько выстрелов сверху опускается новый ряд.'),
   hint:ru('Веди пальцем по полю — линия покажет прицел, отпусти — выстрел · шарик отскакивает от стен · коснись своего шарика внизу, чтобы поменять его на следующий'),start(a){
@@ -7847,7 +8009,11 @@ reg({id:'bubbles',full:'phone',name:ru('Шарики'),tag:'Аркада',desc:r
   a.on(c,'pointermove',e=>{if(aiming)setAim(a.pos(e,c,W,H))});
   a.on(c,'pointerup',()=>{if(aiming){aiming=false;fire()}});a.on(c,'pointercancel',()=>{aiming=false});
   a.key(code=>{if(code==='Space'||code==='Enter'||code==='ArrowUp')fire();else if(code==='KeyC'||code==='ArrowDown'){const t=bcur;bcur=nxt;nxt=t}});
-  const bub=(X,Y,col,s,al)=>{x.globalAlpha=al==null?1:al;const gr=x.createRadialGradient(X-s*.35,Y-s*.4,s*.1,X,Y,s);gr.addColorStop(0,'#fff');gr.addColorStop(.3,col);gr.addColorStop(1,col);x.fillStyle=gr;x.beginPath();x.arc(X,Y,s-1,0,7);x.fill();x.globalAlpha=1};
+  // шарик — готовый спрайт (градиент рисуется один раз на цвет и размер, а не каждый кадр)
+  const SPR={},DPRb=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+  const sprite=(col,s)=>{const k=col+'|'+Math.round(s*4);let c2=SPR[k];if(c2)return c2;c2=document.createElement('canvas');c2.width=c2.height=Math.ceil(2*s*DPRb);const g=c2.getContext('2d');g.scale(DPRb,DPRb);
+    const gr=g.createRadialGradient(s*.65,s*.6,s*.1,s,s,s);gr.addColorStop(0,'#fff');gr.addColorStop(.3,col);gr.addColorStop(1,col);g.fillStyle=gr;g.beginPath();g.arc(s,s,s-1,0,7);g.fill();return SPR[k]=c2};
+  const bub=(X,Y,col,s,al)=>{x.globalAlpha=al==null?1:al;x.drawImage(sprite(col,s),X-s,Y-s,2*s,2*s);x.globalAlpha=1};
   a.loop(dt=>{
     if(!dead){if(a.down.has('ArrowLeft'))aim=Math.max(-Math.PI+.15,aim-dt*1.6);if(a.down.has('ArrowRight'))aim=Math.min(-.15,aim+dt*1.6)}
     if(ball){const n=4;for(let k=0;k<n&&ball;k++){ball.x+=ball.vx*dt/n;ball.y+=ball.vy*dt/n;if(ball.x<R){ball.x=R;ball.vx*=-1}if(ball.x>W-R){ball.x=W-R;ball.vx*=-1}
@@ -7866,6 +8032,9 @@ reg({id:'bubbles',full:'phone',name:ru('Шарики'),tag:'Аркада',desc:r
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 49. Переход (бесконечная) ========== */
 reg({id:'cross',full:'phone',name:ru('Переход'),tag:'Аркада',desc:ru('Прыгай вперёд сквозь дороги и реки. На дороге берегись машин, через реку — по брёвнам. Стоять на месте долго нельзя.'),
   hint:ru('Коснись поля или ▲ — прыжок вперёд · ◀ ▶ ▼ или свайп — в сторону и назад · на бревне тебя несёт течением · деревья не пропускают'),start(a){
@@ -7912,6 +8081,9 @@ reg({id:'cross',full:'phone',name:ru('Переход'),tag:'Аркада',desc:r
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 50. Нарезка (бесконечная) ========== */
 reg({id:'slice',full:'phone',name:ru('Нарезка'),tag:ru('Реакция'),desc:ru('Плоды подлетают снизу — режь их взмахом пальца. Не задень бомбу и не пропусти три плода. Несколько плодов одним взмахом — бонус.'),
   hint:ru('Проведи пальцем (или мышью с зажатой кнопкой) по плоду, чтобы разрезать · бомба с фитилём — конец игры · упавший целым плод — минус жизнь'),start(a){
@@ -7953,6 +8125,9 @@ reg({id:'slice',full:'phone',name:ru('Нарезка'),tag:ru('Реакция'),
   });
 }});
 
+</script>
+<script>
+"use strict";
 /* ========== 51. Freedoom (separate file) ========== */
 reg({id:'freedoom',name:'Freedoom',tag:'Шутер',desc:ru('Шутер от первого лица на открытом движке DOOM с бесплатными уровнями Freedoom. Музыка, звук, сохранения, сенсорное управление.'),href:'doom.html',note:ru('Открывается файлом doom.html из той же папки')});
 
@@ -7964,7 +8139,7 @@ window.__allGames=true;
 (function(){
   const note=t=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;padding:10px 14px;border-radius:10px;background:#5a1d2b;color:#fff;font:15px Ubuntu,sans-serif';document.body.appendChild(d)};
   try{document.querySelectorAll('.js-ver').forEach(e=>e.textContent=window.ARC_VER||'?')}catch(e){}
-  try{window.__ready=true;goHome();try{newsCheck()}catch(e){};if(!window.__allGames)note(ru('Часть игр не загрузилась из-за ошибки в коде. Остальные работают.'))}
+  try{window.__ready=true;goHome();try{newsCheck()}catch(e){};if(!window.__allGames||window.__loadErr)note(ru('Часть игр не загрузилась из-за ошибки в коде. Остальные работают.'))}
   catch(e){note(ru('Аркада не загрузилась: ошибка в коде (')+((e&&e.message)||e)+').')}
 })();
 </script>

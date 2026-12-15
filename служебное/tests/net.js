@@ -130,9 +130,9 @@ await A.tap('.dlobby .btn:has-text("Раздать")');await wait(800);
  console.log('Durak finished after',k,'rounds: A',ta,'| B',tb,'| same loser:',sa.loser===sb.loser,'| cards:',sa.total,'| consistent:',(ta==='Ничья'&&tb==='Ничья')||(ta==='Победа!'&&tb==='Ты остался дураком')||(tb==='Победа!'&&ta==='Ты остался дураком'));}
 /* Dots and boxes */
 await A.tap('#ovm');await A.tap('.ph-app:has-text("Точки и квадраты")');await A.tap('#more');await A.tap('#mopts .btn:has-text("По сети")');await wait(400);console.log('Dots on B:',await gname(B));
-{const tapE=async p=>{const bb=await (await p.$('#stage canvas')).boundingBox();const q=await p.evaluate(()=>{const d=cur.dbg(),e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await wait(120)};
+{const tapE=async p=>{if(await p.isVisible('#ov'))return await wait(150);const bb=await (await p.$('#stage canvas')).boundingBox();const q=await p.evaluate(()=>{const d=cur.dbg(),e=d.free[Math.floor(Math.random()*d.free.length)],m=d.mid(e);return{x:m.x/d.W,y:m.y/d.W}});await p.touchscreen.tap(bb.x+q.x*bb.width,bb.y+q.y*bb.height);await wait(120)};
  await tapE(B);console.log('Dots: B cannot move first, free edges on A:',(await A.evaluate(()=>cur.dbg().free.length)));
- for(let k=0;k<200;k++){const da=await A.evaluate(()=>cur.dbg());if(da.done)break;await tapE(da.turn===0?A:B)}
+ for(let k=0;k<200;k++){const da=await A.evaluate(()=>cur.dbg());if(da.done||await B.evaluate(()=>!!(cur&&cur.dbg().done)))break;await tapE(da.turn===0?A:B)}
  await wait(300);const da=await A.evaluate(()=>cur.dbg()),db=await B.evaluate(()=>cur.dbg());
  console.log('Dots finished: A',await A.textContent('#ovt'),da.sc.join(':'),'| B',await B.textContent('#ovt'),db.sc.join(':'),'| same score:',da.sc.join()===db.sc.join());}
 /* Tanks */
