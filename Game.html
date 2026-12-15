@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.31.0';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.32.0';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1574,7 +1574,42 @@ const UK={
 "Нарды: три уровня компьютера; рекорд побед — отдельно для каждого уровня":"Нарди: три рівні комп'ютера; рекорд перемог — окремо для кожного рівня",
 "Пары: поля 4×4, 5×4 и 6×6":"Пари: поля 4×4, 5×4 і 6×6",
 "Выключи свет: лестница из 30 уровней":"Вимкни світло: драбина з 30 рівнів",
-"Кирпичи: новые раскладки, прочные кирпичи и бонусы — шире, жизнь, медленнее":"Цеглинки: нові розкладки, міцні цеглини й бонуси — ширше, життя, повільніше"
+"Кирпичи: новые раскладки, прочные кирпичи и бонусы — шире, жизнь, медленнее":"Цеглинки: нові розкладки, міцні цеглини й бонуси — ширше, життя, повільніше",
+" дн.":" дн.",
+"Все задания дня выполнены! ":"Усі завдання дня виконано! ",
+"Всё время":"Увесь час",
+"Вчерашний пропуск прощён — серия продолжается":"Вчорашній пропуск пробачено — серія триває",
+"Добавлено: ":"Додано: ",
+"Доска офиса":"Дошка офісу",
+"За эту неделю кодов пока нет.":"За цей тиждень кодів поки немає.",
+"Задание дня выполнено: ":"Завдання дня виконано: ",
+"Код коллеги: отсканируй или вставь":"Код колеги: відскануй або встав",
+"Код рекорда":"Код рекорду",
+"Коллега":"Колега",
+"Медаль — ":"Медаль — ",
+"Медаль: ":"Медаль: ",
+"Мой код рекорда":"Мій код рекорду",
+"Неделя":"Тиждень",
+"Победи компьютер: ":"Переможи комп'ютер: ",
+"Пока пусто. Попроси коллег показать код рекорда.":"Поки порожньо. Попроси колег показати код рекорду.",
+"Покажи QR коллеге — его сканер введёт код в «Доску офиса». Или скопируй цифры.":"Покажи QR колезі — його сканер введе код у «Дошку офісу». Або скопіюй цифри.",
+"Рекорды коллег на этом устройстве. Код рекорда — кнопка на экране итога игры: отсканируй его сюда или вставь цифры.":"Рекорди колег на цьому пристрої. Код рекорду — кнопка на екрані підсумку гри: відскануй його сюди або встав цифри.",
+"Серия: ":"Серія: ",
+"Сыграй партию: ":"Зіграй партію: ",
+"Я":"Я",
+"бронза":"бронза",
+"золото":"золото",
+"медали ":"медалі ",
+"набери ":"набери ",
+"серебро":"срібло",
+"серия ":"серія ",
+"уложись в ":"встигни за ",
+"Задания дня":"Завдання дня",
+"Рекорды коллег по кодам":"Рекорди колег за кодами",
+"Задания дня: три цели на сегодня, одинаковые у всех, и серия дней подряд (один пропуск в неделю прощается)":"Завдання дня: три цілі на сьогодні, однакові для всіх, і серія днів поспіль (один пропуск на тиждень пробачається)",
+"Медали — бронза, серебро и золото за рекорды в бесконечных играх, видны на иконках":"Медалі — бронза, срібло й золото за рекорди в нескінченних іграх, видно на іконках",
+"Код рекорда на экране итога: QR и цифры для сканера коллеги":"Код рекорду на екрані підсумку: QR і цифри для сканера колеги",
+"Доска офиса: таблица рекордов коллег из их кодов, за неделю и за всё время":"Дошка офісу: таблиця рекордів колег з їхніх кодів, за тиждень і за весь час"
 };
 const M=new Map(lang==='uk'?Object.entries(UK):[]),R=new Map();
 if(lang==='ru')for(const k in UK)R.set(UK[k],k);
@@ -1660,6 +1695,17 @@ button{font:inherit}
 .dlg-t{font-family:var(--display);font-weight:400;font-size:22px;color:var(--amber)}
 .dlg-v{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--cyan);text-transform:uppercase}
 .dlg-p ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.day-l{display:grid;gap:6px}
+.day-t{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(16,14,40,.72);color:var(--fg);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.day-t i{font-style:normal;width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid var(--dim);color:var(--dim);font-size:12px;font-weight:700}
+.day-t.ok{opacity:.7}.day-t.ok i{border-color:var(--green);background:var(--green);color:#0c0e22}.day-t.ok span{text-decoration:line-through}
+.day-f{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--amber);font-size:13px}.day-f .btn{min-height:40px;padding:6px 12px;font-size:13px}
+.ic-bd .md{left:-2px;top:40px;width:18px;height:18px;display:grid;place-items:center;font-size:12px;background:#1c1640}
+.ic-bd .md.m1{color:#d08a4e}.ic-bd .md.m2{color:#cfd6e6}.ic-bd .md.m3{color:#ffd166}
+.rec-box{display:grid;place-items:center}.rec-qr{image-rendering:pixelated;border-radius:6px}
+.rec-in{min-height:44px;box-sizing:border-box;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0e22;color:var(--fg);font:inherit;font-size:15px}
+.rec-msg{color:var(--dim);font-size:13px}.rec-msg:empty{display:none}.rec-msg.bad{color:var(--pink)}
+.rec-ol{margin:0;padding-left:22px;display:grid;gap:4px;font-size:14px}.rec-ol li span{margin-right:8px}.rec-ol li b{float:right;color:var(--amber)}.rec-ol li.me{color:var(--cyan)}
 .dlg-x{margin:0;color:var(--dim);font-size:14px;line-height:1.4}.dlg-x:empty{display:none}
 .dlg-row{display:flex;flex-wrap:wrap;gap:8px}.dlg-row .btn,.dlg-ok,.dlg-x .btn{min-height:44px}.dlg-x .btn{margin-top:8px}
 #fxl{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
@@ -2655,7 +2701,7 @@ html.full .rpg.thumb>.rb.bag{position:absolute;top:max(8px,env(safe-area-inset-t
     </div>
     <div id="stagewrap">
       <div id="stage"></div>
-      <div id="ov" hidden><div class="box"><div id="ovt"></div><div id="ovn"></div><div id="ovs"></div><div class="row"><button class="btn on" id="ovr" type="button">Ещё раз</button><button class="btn" id="ovm" type="button">В меню</button></div></div></div>
+      <div id="ov" hidden><div class="box"><div id="ovt"></div><div id="ovn"></div><div id="ovs"></div><div class="row"><button class="btn on" id="ovr" type="button">Ещё раз</button><button class="btn" id="ovm" type="button">В меню</button><button class="btn" id="ovc" type="button" hidden>Код рекорда</button></div></div></div>
     </div>
     <p class="hint" id="hint"></p>
   </section>
@@ -2728,6 +2774,7 @@ html.full .rpg.thumb>.rb.bag{position:absolute;top:max(8px,env(safe-area-inset-t
   <div class="dk-icons" id="dkIcons"></div>
   <aside class="dk-side">
     <div class="wg wg-clock"><b id="wgTime">00:00</b><span id="wgDate"></span></div>
+    <div class="wg" id="wgDay"><h4>Задания дня</h4><div class="wg-list day-l" id="wgDayL"></div></div>
     <div class="wg"><h4>Продолжить</h4><div class="wg-list" id="wgRecent"></div></div>
     <div class="wg"><h4>Мои рекорды</h4><div class="wg-list" id="wgBest"></div></div>
     <div class="wg"><h4>Игра по сети</h4><p id="wgNet"></p><button class="btn" id="wgNetBtn" type="button">Подключить</button></div>
@@ -2743,6 +2790,7 @@ html.full .rpg.thumb>.rb.bag{position:absolute;top:max(8px,env(safe-area-inset-t
     <button class="btn" id="smSnd" type="button">Звук</button>
     <label class="volr"><span>Громкость</span><input type="range" class="js-vol" id="smVol" min="0" max="100" step="5" aria-label="Громкость"><b class="js-volv"></b></label>
     <button class="btn" id="smLang" type="button" title="Язык интерфейса">Язык: РУС</button>
+    <button class="btn" id="smBoard" type="button">Доска офиса</button>
     <button class="btn" id="smNews" type="button">Что нового</button>
     <button class="btn" id="smBak" type="button">Резервная копия</button>
     <span class="ver-tag sm-ver">бета <span class="js-ver"></span></span>
@@ -2757,6 +2805,7 @@ html.full .rpg.thumb>.rb.bag{position:absolute;top:max(8px,env(safe-area-inset-t
   </header>
   <label class="ph-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="phSearch" type="search" placeholder="Найти игру" aria-label="Найти игру" autocomplete="off"></label>
   <div class="ph-cats" id="phCats"></div>
+  <section class="ph-sec" id="phDaySec"><h3 class="ph-h">Задания дня</h3><div class="day-l" id="phDayL"></div></section>
   <section class="ph-sec" id="phFavSec" hidden><h3 class="ph-h">Избранное</h3><div class="ph-grid" id="phFav"></div></section>
   <section class="ph-sec" id="phRecentSec"><h3 class="ph-h">Продолжить</h3><div class="ph-recent" id="phRecent"></div></section>
   <section class="ph-sec"><h3 class="ph-h" id="phGridTitle">Все игры</h3><div class="ph-grid" id="phGrid"></div></section>
@@ -2779,6 +2828,7 @@ html.full .rpg.thumb>.rb.bag{position:absolute;top:max(8px,env(safe-area-inset-t
     <button class="sh-row" id="shFull" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Игры во весь экран<small id="shFullSub"></small></span></button>
     <button class="sh-row" id="shVib" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg><span>Вибрация<small id="shVibSub"></small></span></button>
     <button class="sh-row" id="shLang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Язык интерфейса<small id="shLangSub">Русский · нажми, чтобы сменить</small></span></button>
+    <button class="sh-row" id="shBoard" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span>Доска офиса<small>Рекорды коллег по кодам</small></span></button>
     <button class="sh-row" id="shNews" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5 5.6.6-4.2 3.8 1.2 5.6L12 15.2 7 18l1.2-5.6L4 8.6 9.6 8z"/></svg><span>Что нового<small>Изменения в последних версиях</small></span></button>
     <button class="sh-row" id="shBak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 18v2h16v-2"/></svg><span>Резервная копия<small>Прогресс в файл и обратно</small></span></button>
     <button class="sh-row" id="shMode" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><span>Переключить на режим монитора<small>Рабочий стол для большого экрана</small></span></button>
@@ -2810,6 +2860,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 "use strict";
 i18nDom(document.documentElement);   // статичная разметка — на выбранный язык (строки в коде переводит ru())
 const $=s=>document.querySelector(s);
+/* восстановление из резервной копии переживает перезагрузку через window.name: запись localStorage прямо перед reload иногда теряется */
+try{if(String(window.name).startsWith('arcbak:')){const d=JSON.parse(window.name.slice(7));window.name='';for(const k in d)if(k.startsWith('arc.')&&typeof d[k]==='string')localStorage.setItem(k,d[k])}}catch(e){window.name=''}
 const store={get(k,d){try{const v=localStorage.getItem('arc.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('arc.'+k,JSON.stringify(v))}catch(e){
   // память браузера заполнена или запрещена — скажем один раз, а не молча потеряем прогресс
   if(!store.warned){store.warned=1;setTimeout(()=>{try{toast(ru('Не удалось сохранить прогресс: память браузера заполнена или недоступна. Сделай резервную копию в меню.'))}catch(_){}},50)}}}};
@@ -2917,9 +2969,9 @@ function makeApi(g){
     swipe(el,fn){let sx=0,sy=0,on=false;a.on(el,'pointerdown',e=>{sx=e.clientX;sy=e.clientY;on=true});a.on(el,'pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;fn(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'))})},
     score(v,label){numLen($('#score'),v);if(label!=null)$('#slabel').textContent=label},
     showBest(key){numLen($('#best'),fmtBest(g,store.get('best.'+(key||g.id),null)));$('#mbest').textContent=$('#blabel').textContent+': '+$('#best').textContent},
-    best(v,key){const k='best.'+(key||g.id),b=store.get(k,null);const better=b==null?(g.lower||v>0):(g.lower?v<b:v>b);if(better)store.set(k,v);a.showBest(key);return better},
-    over(t,s){ov.hidden=false;$('#ovn').textContent='';$('#ovt').textContent=t;$('#ovs').textContent=s||'';$('#ovr').focus()},
-    finish(t,s,v,key){const nb=v!=null&&a.best(v,key);a.over(t,s+(nb?ru(' · новый рекорд!'):''));
+    best(v,key){const k='best.'+(key||g.id),b=store.get(k,null);const better=b==null?(g.lower||v>0):(g.lower?v<b:v>b);if(better)store.set(k,v);a.showBest(key);dailyHit('best',g.id,v,key||g.id);return better},
+    over(t,s){ov.hidden=false;$('#ovc').hidden=true;dailyHit('over',g.id);$('#ovn').textContent='';$('#ovt').textContent=t;$('#ovs').textContent=s||'';$('#ovr').focus()},
+    finish(t,s,v,key){const nb=v!=null&&a.best(v,key);a.over(t,s+(nb?ru(' · новый рекорд!'):''));{const bk=key||g.id,oc=$('#ovc');if(v!=null&&store.get('best.'+bk,null)!=null){oc.hidden=false;oc.onclick=()=>showCode(bk)}}
       // итог: крупный счёт набегает, на рекорд — фанфары и конфетти
       const n=$('#ovn');if(typeof v==='number'&&v>0&&!g.lower&&!g.fmt&&isFinite(v)){const t0=performance.now(),D=Math.min(900,300+v*8),step=t=>{if(ov.hidden||n.dataset.k!==String(t0))return;const k=Math.min(1,(t-t0)/D);n.textContent=Math.round(v*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};n.dataset.k=String(t0);n.textContent='0';requestAnimationFrame(step)}
       if(nb){SFX.record();fxConfetti();haptic([30,60,30,60,60])}else{beep(523,.16,'triangle',.05);beep(392,.26,'triangle',.05,.13);haptic(40)}},
@@ -3381,7 +3433,8 @@ function favBtn(){const b=$('#fav');if(!b||!cur)return;const on=isFav(cur.id);se
 function toggleFav(g){let f=store.get('fav',[]);const on=!f.includes(g.id);f=f.filter(x=>x!==g.id);if(on)f.unshift(g.id);store.set('fav',f);
   toast((on?ru('★ В избранном: '):ru('Убрано из избранного: '))+g.name);favBtn();if(window.__ready&&!cur){if(devMode==='monitor')renderDesk();else renderPhone()}if(!$('#startm').hidden)renderStart();if(devMode==='monitor')renderTaskApps()}
 // значки на иконке: НОВОЕ, ▶ сохранённая партия, ★ избранное
-function badges(b,g){const f=isFav(g.id),sv=hasSave(g.id),n=store.get('newG',[]).includes(g.id);if(!f&&!sv&&!n)return;const w=document.createElement('i');w.className='ic-bd';
+function badges(b,g){const f=isFav(g.id),sv=hasSave(g.id),n=store.get('newG',[]).includes(g.id),md=medalOf(g.id);if(!f&&!sv&&!n&&!md)return;const w=document.createElement('i');w.className='ic-bd';
+  if(md){const e=document.createElement('em');e.className='md m'+md;e.textContent='●';e.title=ru('Медаль: ')+MEDN[md-1];w.appendChild(e)}
   if(n){const e=document.createElement('em');e.className='nw';e.textContent=ru('НОВОЕ');w.appendChild(e)}
   if(sv){const e=document.createElement('em');e.className='sv';e.textContent='▶';e.title=ru('Партия сохранена');w.appendChild(e)}
   if(f){const e=document.createElement('em');e.className='fv';e.textContent='★';w.appendChild(e)}b.appendChild(w)}
@@ -3389,6 +3442,7 @@ function badges(b,g){const f=isFav(g.id),sv=hasSave(g.id),n=store.get('newG',[])
 function favPress(b,g){b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFav(g)})}
 /* «Что нового»: запись на каждую версию с заметными для игрока изменениями (новые сверху). games — id игр, которые получат метку НОВОЕ */
 const CHANGES=[
+  {v:'0.32.0',t:[ru('Задания дня: три цели на сегодня, одинаковые у всех, и серия дней подряд (один пропуск в неделю прощается)'),ru('Медали — бронза, серебро и золото за рекорды в бесконечных играх, видны на иконках'),ru('Код рекорда на экране итога: QR и цифры для сканера коллеги'),ru('Доска офиса: таблица рекордов коллег из их кодов, за неделю и за всё время')],games:[]},
   {v:'0.31.0',t:[ru('Четыре в ряд, Реверси, Гомоку: четыре уровня компьютера, от «Новичка» до «Сильного»'),ru('Точки: теперь можно играть против компьютера (три уровня)'),ru('Нарды: три уровня компьютера; рекорд побед — отдельно для каждого уровня'),ru('Пары: поля 4×4, 5×4 и 6×6'),ru('Выключи свет: лестница из 30 уровней'),ru('Кирпичи: новые раскладки, прочные кирпичи и бонусы — шире, жизнь, медленнее')],games:[]},
   {v:'0.30.0',t:[ru('Телефон в ландшафте: панель — узкой колонкой слева, поле во всю высоту'),ru('Пинг-понг и Аэрохоккей в портрете — вертикальные, твоя сторона внизу'),ru('Прыгун в портрете крупнее, пасьянсы прижаты к верху экрана'),ru('Иконки на телефоне в 4 колонки, меню ⋯ короче, настройки экрана — в быстрых настройках')],games:[]},
   {v:'0.29.0',t:[ru('Новый звук во всех играх: мягче, без хрипа, громкость ползунком'),ru('Частицы, тряска и всплывающие очки в аркадах, анимации в Парах и 2048'),ru('Рекорд — фанфары и конфетти, на телефоне вибрация (выключается в быстрых настройках)'),ru('На мониторе поле крупнее: кнопки встают справа от него')],games:[]},
@@ -3417,7 +3471,7 @@ function showBackup(){dlg(ru('Резервная копия'),p=>{const t=docume
       if(!o||o.app!=='pocket-arcade'||!o.data||typeof o.data!=='object'){msg.textContent=ru('Это не файл резервной копии аркады.');return}
       const n=Object.keys(o.data).filter(k=>k.startsWith('arc.')).length;msg.textContent=ru('В файле записей: ')+n+(o.date?' · '+new Date(o.date).toLocaleDateString(LOC):'')+ru('. Текущий прогресс на этом устройстве будет заменён.');
       const go=document.createElement('button');go.type='button';go.className='btn on';go.textContent=ru('Заменить и перезапустить');msg.appendChild(document.createElement('br'));msg.appendChild(go);
-      go.onclick=()=>{try{Object.keys(backupData()).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('arc.')&&typeof v==='string')localStorage.setItem(k,v)})}catch(e){msg.textContent=ru('Не удалось записать: память браузера заполнена.');return}go.disabled=true;setTimeout(()=>location.reload(),600)}};fr.readAsText(f)}})}
+      go.onclick=()=>{try{Object.keys(backupData()).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(k.startsWith('arc.')&&typeof v==='string')localStorage.setItem(k,v)})}catch(e){msg.textContent=ru('Не удалось записать: память браузера заполнена.');return}go.disabled=true;try{window.name='arcbak:'+JSON.stringify(o.data)}catch(e){}setTimeout(()=>location.reload(),600)}};fr.readAsText(f)}})}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 const favFirst=list=>{const f=store.get('fav',[]);return [...list].sort((p,q)=>{const i=f.indexOf(p.id),j=f.indexOf(q.id);return (i<0?999:i)-(j<0?999:j)})};
 function drawWall(){const cv=$('#wall');if(!cv)return;const w=innerWidth,h=innerHeight,d=Math.min(1.5,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
@@ -3444,6 +3498,81 @@ function allBests(){const m={};let ks=[];try{for(let i=0;i<localStorage.length;i
   ks.sort();ks.forEach(s=>{const mm=/^(.*?)(\d*)$/.exec(s);let g=games.find(x=>x.id===s);if(!g&&mm[2])g=games.find(x=>x.id===mm[1]);if(!g)return;const v=store.get('best.'+s,null);if(typeof v!=='number')return;if(!m[g.id]||s===g.id)m[g.id]=[g,v]});
   return games.filter(g=>m[g.id]).map(g=>m[g.id])}
 function bestOf(g){const p=allBests().find(q=>q[0]===g);return p?p[1]:null}
+/* ===== Каждый день и с коллегами: задания дня, серия, медали, код рекорда, доска офиса =====
+   Задания одинаковы у всех в один день (сид — номер дня): «набери» (a.best), «победи компьютер» (рост счётчика побед best.*), «сыграй партию» (a.over).
+   Серия — дни подряд хотя бы с одним заданием; один пропуск в неделю прощается. Медали — пороги рекорда в бесконечных играх (MED). */
+const dayNum=(d=new Date())=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5);
+const weekOf=n=>Math.floor((n+3)/7);
+const gById=id=>games.find(g=>g.id===id);
+function gidOf(k){if(gById(k))return k;const a=k.replace(/\d$/,'');if(a!==k&&gById(a))return a;const b=k.replace(/\d+$/,'');return gById(b)?b:null}
+const WINS=['ttt','c4','checkers','chess','nardy','reversi','gomoku','durak','dots','pong','hockey'];
+const GOALS=[['snake',20],['2048',3000],['flight',15],['stack',20],['simon',8],['cross',25],['zigzag',60],['mole',25],['sort',5],['lanes',600],['breakout',1500],['flood',21],['p15',250],['mines',150],['slice',40]];
+const PLAYS=['blocks','mosaic','lines','match3','merge','bubbles','meteors','runner','jumper','pinball','shoot','klondike','spider','sudoku','words','memory','lights','td','armadillo','sea'];
+const MED={snake:[10,25,50],'2048':[2000,8000,20000],flight:[10,25,50],stack:[15,30,60],zigzag:[40,120,250],sort:[5,15,30],cross:[20,50,100],slice:[30,80,150],simon:[8,14,20],mole:[20,35,50],lanes:[500,1500,3000],breakout:[1000,3000,8000],mosaic:[500,2000,5000],lines:[200,800,2000],merge:[500,2000,6000],bubbles:[500,2000,6000],match3:[500,2000,5000],blocks:[1000,5000,15000],meteors:[1000,5000,15000]};
+const MEDN=[ru('бронза'),ru('серебро'),ru('золото')];
+function medalOf(id,v){const m=MED[id];if(!m)return 0;if(v==null)v=store.get('best.'+id,null);if(typeof v!=='number')return 0;return v>=m[2]?3:v>=m[1]?2:v>=m[0]?1:0}
+const medalCount=()=>{let n=0;for(const id in MED)if(gById(id))n+=medalOf(id);return [n,Object.keys(MED).filter(gById).length*3]};
+function dayTasks(n=dayNum()){let sd=(n*2654435761+97)>>>0;const R=k=>{sd=(sd*1664525+1013904223)>>>0;return sd%k};
+  const gl=GOALS.filter(q=>gById(q[0])),wl=WINS.filter(gById),pl=PLAYS.filter(gById),G=gl[R(gl.length)];
+  return [{k:'s',g:G[0],v:G[1]},{k:'w',g:wl[R(wl.length)]},{k:'p',g:pl[R(pl.length)]}]}
+function taskText(t){const g=gById(t.g);if(!g)return '';return t.k==='s'?g.name+' — '+(g.lower?ru('уложись в '):ru('набери '))+fmtBest(g,t.v):t.k==='w'?ru('Победи компьютер: ')+g.name:ru('Сыграй партию: ')+g.name}
+function dayState(){const n=dayNum();let s=store.get('daily',null);if(!s||s.d!==n)s={d:n,done:[0,0,0]};return s}
+function streakNow(){const s=store.get('streak',{n:0,last:-9,fw:-1}),t=dayNum();return s.last>=t-1||(s.last===t-2&&s.fw!==weekOf(t))?s.n:0}
+function streakBump(){const s=store.get('streak',{n:0,last:-9,fw:-1,best:0}),t=dayNum();if(s.last===t)return;
+  if(s.last===t-1)s.n++;else if(s.last===t-2&&s.fw!==weekOf(t)){s.n++;s.fw=weekOf(t);toast(ru('Вчерашний пропуск прощён — серия продолжается'))}else s.n=1;
+  s.last=t;s.best=Math.max(s.best||0,s.n);store.set('streak',s)}
+function dailyHit(type,id,v,key){try{const T=dayTasks(),st=dayState();let hit=false;
+  T.forEach((t,i)=>{if(st.done[i]||t.g!==id)return;const g=gById(id);
+    const ok=t.k==='p'?type==='over':t.k==='w'?type==='win':type==='best'&&key===id&&typeof v==='number'&&(g.lower?v>0&&v<=t.v:v>=t.v);
+    if(ok){st.done[i]=1;hit=true;const all=st.done.every(Boolean);store.set('daily',st);streakBump();SFX.good();toast((all?ru('Все задания дня выполнены! '):ru('Задание дня выполнено: '))+taskText(t)+' · '+ru('серия ')+streakNow()+ru(' дн.'))}});
+  if(hit&&!$('#desk').hidden)renderDay()}catch(e){}}
+// рекорды: день рекорда (для «недели» на доске), медали и победы для заданий
+{const set0=store.set;store.set=function(k,v){let pv;const isB=typeof k==='string'&&k.startsWith('best.')&&typeof v==='number';if(isB)pv=store.get(k,null);const r=set0.call(store,k,v);
+  if(isB&&v!==pv){try{const key=k.slice(5),id=gidOf(key);if(id){const bd=store.get('bestDay',{});bd[key]=dayNum();set0.call(store,'bestDay',bd);
+    if(WINS.includes(id)&&v>(pv||0))dailyHit('win',id);const m0=medalOf(id,pv),m1=medalOf(id,v);if(key===id&&m1>m0)a0toast(ru('Медаль — ')+MEDN[m1-1]+': '+gById(id).name)}}catch(e){}}return r}}
+function a0toast(t){setTimeout(()=>toast(t),1200)}
+function renderDay(){const T=dayTasks(),st=dayState(),[mn,mt]=medalCount(),sk=streakNow();
+  for(const id of ['wgDayL','phDayL']){const box=$('#'+id);if(!box)continue;box.innerHTML='';
+    T.forEach((t,i)=>{const g=gById(t.g),b=document.createElement('button');b.type='button';b.className='day-t'+(st.done[i]?' ok':'');b.innerHTML='<i></i><span></span>';b.firstChild.textContent=st.done[i]?'✓':'○';b.lastChild.textContent=taskText(t);b.onclick=()=>{if(g)launch(g)};box.appendChild(b)});
+    const f=document.createElement('div');f.className='day-f';const sp=document.createElement('span');sp.textContent=ru('Серия: ')+sk+ru(' дн.')+' · '+ru('медали ')+mn+'/'+mt;f.appendChild(sp);
+    const bb=document.createElement('button');bb.type='button';bb.className='btn';bb.textContent=ru('Доска офиса');bb.onclick=()=>{closeStart();showBoard()};f.appendChild(bb);box.appendChild(f)}}
+/* код рекорда: только цифры — 2, ключ рекорда, значение, день, имя, контрольные 2 цифры (≈ 30–70 цифр, QR версии 2–4) */
+const ARC_CHA=' 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГҐДЕЄЁЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ-_.',KCH='0123456789abcdefghijklmnopqrstuvwxyz';
+const pad0=(v,n)=>String(v).padStart(n,'0'),ck97=s=>{let q=0;for(const c of s)q=(q*10+ +c)%97;return pad0(q,2)};
+function recCode(k,v,d,nm){const kk=[...k].map(c=>KCH.indexOf(c)).filter(i=>i>=0).slice(0,9),vv=String(Math.max(0,Math.round(v))).slice(0,9),nn=[...(nm||'').toUpperCase()].map(c=>ARC_CHA.indexOf(c)).filter(i=>i>=0).slice(0,14);
+  const s='2'+kk.length+kk.map(i=>pad0(i,2)).join('')+vv.length+vv+pad0(Math.max(0,Math.min(9999,d)),4)+pad0(nn.length,2)+nn.map(i=>pad0(i,2)).join('');return s+ck97(s)}
+function recParse(s){s=String(s).replace(/\D/g,'');if(s.length<12||s[0]!=='2')return null;const b=s.slice(0,-2);if(ck97(b)!==s.slice(-2))return null;
+  let i=1;const kl=+b[i++];let k='';for(let j=0;j<kl;j++){k+=KCH[+b.substr(i,2)]||'';i+=2}const vl=+b[i++];const v=+b.substr(i,vl);i+=vl;const d=+b.substr(i,4);i+=4;const nl=+b.substr(i,2);i+=2;
+  let nm='';for(let j=0;j<nl;j++){nm+=ARC_CHA[+b.substr(i,2)]||'';i+=2}if(i!==b.length||!vl||!gidOf(k))return null;return{k,v,d,n:cleanName(nm)||ru('Коллега')}}
+function qrInto(parent,code,px){const q=qrcode(0,'L');q.addData(code,'Numeric');q.make();const n=q.getModuleCount(),mg=4,dpr=Math.max(1,window.devicePixelRatio||1),sz=Math.max(2,Math.floor(px*dpr/(n+2*mg))),c=document.createElement('canvas');c.className='rec-qr';
+  c.width=c.height=(n+2*mg)*sz;c.style.width=c.style.height=(c.width/dpr)+'px';const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+mg)*sz,(r+mg)*sz,sz,sz);parent.appendChild(c);return c}
+const recName=k=>{const id=gidOf(k),g=gById(id);return g?g.name+(k===id?'':' · '+k.slice(id.length)):k};
+function showCode(k){const v=store.get('best.'+k,null);if(typeof v!=='number')return;const g=gById(gidOf(k));
+  dlg(ru('Код рекорда'),p=>{const t=document.createElement('p');t.className='dlg-x';t.textContent=recName(k)+': '+fmtBest(g,v)+'. '+ru('Покажи QR коллеге — его сканер введёт код в «Доску офиса». Или скопируй цифры.');p.appendChild(t);
+    const nmI=document.createElement('input');nmI.className='rec-in';nmI.placeholder=ru('Твоё имя');nmI.maxLength=14;nmI.value=myName();p.appendChild(nmI);
+    const box=document.createElement('div');box.className='rec-box';p.appendChild(box);const cin=document.createElement('input');cin.className='rec-in';cin.readOnly=true;
+    const draw=()=>{box.innerHTML='';const code=recCode(k,v,(store.get('bestDay',{})[k])??dayNum(),myName()||ru('Я'));qrInto(box,code,170);cin.value=code};draw();p.appendChild(cin);
+    nmI.addEventListener('input',()=>{store.set('net.name',cleanName(nmI.value));draw()});
+    const r=document.createElement('div');r.className='dlg-row';const cp=document.createElement('button');cp.type='button';cp.className='btn on';cp.textContent=ru('Копировать');
+    cp.onclick=async()=>{try{await navigator.clipboard.writeText(cin.value);toast(ru('Код скопирован'))}catch(e){cin.focus();cin.select();try{document.execCommand('copy')}catch(_){}}};r.appendChild(cp);
+    const bd=document.createElement('button');bd.type='button';bd.className='btn';bd.textContent=ru('Доска офиса');bd.onclick=()=>showBoard();r.appendChild(bd);p.appendChild(r)})}
+function boardAdd(e){const all=store.get('board',[])||[];const i=all.findIndex(q=>q.k===e.k&&q.n===e.n);const g=gById(gidOf(e.k));
+  if(i>=0){const o=all[i];if(g.lower?e.v<o.v:e.v>o.v)all[i]=e;else if(e.v===o.v)o.d=Math.max(o.d,e.d)}else all.unshift(e);store.set('board',all.slice(0,500))}
+let boardWeek=false;
+function showBoard(){dlg(ru('Доска офиса'),(p,close)=>{const t=document.createElement('p');t.className='dlg-x';t.textContent=ru('Рекорды коллег на этом устройстве. Код рекорда — кнопка на экране итога игры: отсканируй его сюда или вставь цифры.');p.appendChild(t);
+    const tr=document.createElement('div');tr.className='dlg-row';[[false,ru('Всё время')],[true,ru('Неделя')]].forEach(([w,l])=>{const b=document.createElement('button');b.type='button';b.className='btn'+(boardWeek===w?' on':'');b.textContent=l;b.onclick=()=>{boardWeek=w;showBoard()};tr.appendChild(b)});p.appendChild(tr);
+    const inp=document.createElement('input');inp.className='rec-in';inp.inputMode='numeric';inp.placeholder=ru('Код коллеги: отсканируй или вставь');p.appendChild(inp);const msg=document.createElement('small');msg.className='rec-msg';p.appendChild(msg);let tm=0;
+    const add=()=>{clearTimeout(tm);const v=inp.value.trim();if(!v)return;const e=recParse(v);if(!e){msg.textContent=ru('Код не подошёл — проверь цифры');msg.className='rec-msg bad';return}boardAdd(e);toast(ru('Добавлено: ')+e.n+' · '+recName(e.k));showBoard()};
+    inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key==='Tab'){ev.preventDefault();add()}});inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(add,600)});
+    const from=dayNum()-6,all=(store.get('board',[])||[]).filter(e=>!boardWeek||e.d>=from),bd=store.get('bestDay',{}),keys=[...new Set(all.map(e=>e.k))].filter(gidOf);
+    if(!keys.length){const e=document.createElement('p');e.className='dlg-x';e.textContent=boardWeek?ru('За эту неделю кодов пока нет.'):ru('Пока пусто. Попроси коллег показать код рекорда.');p.appendChild(e)}
+    keys.forEach(k=>{const g=gById(gidOf(k)),mine=store.get('best.'+k,null),rows=all.filter(e=>e.k===k).map(e=>({n:e.n,v:e.v}));
+      if(typeof mine==='number'&&(!boardWeek||(bd[k]??-9)>=from))rows.push({n:(myName()||ru('Я'))+ru(' (ты)'),v:mine,me:1});
+      rows.sort((x,y)=>g.lower?x.v-y.v:y.v-x.v);const h=document.createElement('div');h.className='dlg-v';h.textContent=recName(k);p.appendChild(h);
+      const ol=document.createElement('ol');ol.className='rec-ol';rows.slice(0,8).forEach(r=>{const li=document.createElement('li');if(r.me)li.className='me';li.innerHTML='<span></span><b></b>';li.firstChild.textContent=r.n;li.lastChild.textContent=fmtBest(g,r.v);ol.appendChild(li)});p.appendChild(ol)});
+    const my=allBests().slice(0,12);if(my.length){const h=document.createElement('div');h.className='dlg-v';h.textContent=ru('Мой код рекорда');p.appendChild(h);const r=document.createElement('div');r.className='dlg-row';
+      my.forEach(([g])=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=g.name;b.onclick=()=>showCode(g.id);r.appendChild(b)});p.appendChild(r)}
+    setTimeout(()=>{if(devMode==='monitor')inp.focus()},50)})}
 function renderDesk(){const box=$('#dkIcons');box.innerHTML='';
   favFirst(games).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='dk-ic';b.innerHTML=icoSvg(g.id)+'<span></span>';b.lastChild.textContent=g.name;b.title=g.desc+ru(' · правая кнопка мыши или долгое нажатие — в избранное');b.onclick=()=>launch(g);badges(b,g);favPress(b,g);box.appendChild(b)});
   const rec=store.get('recent',[]).map(id=>games.find(g=>g.id===id)).filter(Boolean),wr=$('#wgRecent');wr.innerHTML='';
@@ -3452,7 +3581,7 @@ function renderDesk(){const box=$('#dkIcons');box.innerHTML='';
   const wb=$('#wgBest');wb.innerHTML='';const bests=allBests(),ro=store.get('recent',[]);bests.sort((p,q)=>{const i=ro.indexOf(p[0].id),j=ro.indexOf(q[0].id);return (i<0?99:i)-(j<0?99:j)});bests.splice(6);
   if(!bests.length){const p=document.createElement('p');p.className='wg-empty';p.textContent=ru('Рекордов пока нет. Сыграй во что-нибудь!');wb.appendChild(p)}
   bests.forEach(([g,v])=>{const r=document.createElement('div');r.className='wg-best';r.innerHTML='<span></span><b></b>';r.firstChild.textContent=g.name;r.lastChild.textContent=fmtBest(g,v);wb.appendChild(r)});
-  renderTaskApps();deskNet();deskClock()}
+  renderTaskApps();renderDay();deskNet();deskClock()}
 function renderTaskApps(){const t=$('#tbApps');t.innerHTML='';const fv=store.get('fav',[]).slice(0,8),ids=[...fv,...store.get('recent',[]).filter(x=>!fv.includes(x))].slice(0,Math.max(6,fv.length+3));if(cur&&!ids.includes(cur.id))ids.push(cur.id);
   ids.map(id=>games.find(g=>g.id===id)).filter(Boolean).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='tb-app'+(cur&&cur.id===g.id?' on':'');b.title=g.name;b.setAttribute('aria-label',g.name);b.innerHTML=icoSvg(g.id);b.onclick=()=>{if(cur&&cur.id===g.id)return;launch(g)};t.appendChild(b)})}
 /* start menu */
@@ -3500,7 +3629,7 @@ function renderPhone(){phClock();phNet();
   const gb=$('#phGrid');gb.innerHTML='';list.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='ph-app';b.innerHTML=icoSvg(g.id)+'<span></span>';b.lastChild.textContent=g.name;b.onclick=()=>launch(g);badges(b,g);favPress(b,g);gb.appendChild(b)});
   if(!list.length){const p=document.createElement('p');p.className='ph-empty';p.textContent=ru('Ничего не нашлось. Попробуй другое слово.');gb.appendChild(p)}
   const dk=$('#phDockApps');dk.innerHTML='';[...new Set([...fv,...rec,...games])].slice(0,3).forEach(g=>{const b=document.createElement('button');b.type='button';b.className='dk-btn';b.setAttribute('aria-label',g.name);b.title=g.name;b.innerHTML=icoSvg(g.id);b.onclick=()=>launch(g);dk.appendChild(b)});
-  $('#shSndSub').textContent=sound?ru('Включён'):ru('Выключен')}
+  renderDay();$('#shSndSub').textContent=sound?ru('Включён'):ru('Выключен')}
 $('#phSearch').addEventListener('input',renderPhone);
 $('#phNet').onclick=()=>showNet();
 const phSheet=on=>{$('#phsheet').hidden=!on};
@@ -3510,7 +3639,7 @@ $('#shNet').onclick=()=>{phSheet(false);showNet()};
 $('#shSnd').onclick=()=>{toggleSound();renderPhone()};
 $('#shMode').onclick=()=>{phSheet(false);setMode('monitor')};
 $('#shClose').onclick=()=>phSheet(false);
-$('#shNews').onclick=()=>{phSheet(false);showNews()};$('#shBak').onclick=()=>{phSheet(false);showBackup()};$('#smNews').onclick=()=>{closeStart();showNews()};$('#smBak').onclick=()=>{closeStart();showBackup()};
+$('#shNews').onclick=()=>{phSheet(false);showNews()};$('#shBoard').onclick=()=>{phSheet(false);showBoard()};$('#smBoard').onclick=()=>{closeStart();showBoard()};$('#shBak').onclick=()=>{phSheet(false);showBackup()};$('#smNews').onclick=()=>{closeStart();showNews()};$('#smBak').onclick=()=>{closeStart();showBackup()};
 /* язык интерфейса: РУС ⇄ УКР (переключение перезагружает аркаду, см. блок «ЯЗЫК» в <head>) */
 const langNext=()=>setLang(LANG==='uk'?'ru':'uk');
 $('#smLang').textContent=LANG==='uk'?'Мова: УКР':'Язык: РУС';$('#smLang').onclick=langNext;

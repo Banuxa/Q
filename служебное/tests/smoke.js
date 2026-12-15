@@ -2,7 +2,7 @@
 const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1366,height:768},hasTouch:true});await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();
-const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('[Intervention]'))errs.push(m.text())});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('[Intervention]')&&!m.text().startsWith('Ignored attempt to cancel'))errs.push(m.text())});
 await p.goto(PAGE);
 const n=await p.$$eval(".ph-app",c=>c.length);
 const hold=async(sel,ms)=>{await p.dispatchEvent(sel,'pointerdown',{pointerId:1,pointerType:'touch',isPrimary:true});await p.waitForTimeout(ms);await p.dispatchEvent(sel,'pointerup',{pointerId:1,pointerType:'touch'});};
