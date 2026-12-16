@@ -1,6 +1,6 @@
 // Запуск: node служебное/tests/domino.js — «Домино»: партия против трёх компьютеров до конца (кости не теряются, 28),
 // потом по сети на трёх телефонах (хост + два гостя): лобби, «Раздать кости», случайные допустимые ходы до конца партии — итог одинаков у всех.
-// Плюс «Японский кроссворд»: картинка дня одинакова, решение касаниями и протяжкой даёт «Картинка готова!», партия сохраняется.
+// Плюс «Японский кроссворд»: картинка дня одинакова, решение касаниями и протяжкой даёт итог с названием картинки; все картинки набора решаются логикой, партия сохраняется.
 const path=require('path');const PAGE='file://'+path.resolve(__dirname,'..','..','Game.html');
 const {chromium}=require('playwright');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -44,6 +44,8 @@ await G[1].close();await wait(27000);const ab=await A.evaluate(()=>cur.dbg().ove
 const P=await mk('N');await P.evaluate(()=>{store.set('nn.sz',1);store.set('nn.day',true);openGame(games.find(g=>g.id==='nono'))});await wait(300);
 const d1=await P.evaluate(()=>cur.dbg());await P.evaluate(()=>{toMenu();openGame(games.find(g=>g.id==='nono'))});await wait(300);const d2=await P.evaluate(()=>cur.dbg());
 if(d1.seed!==d2.seed||d1.sol.join()!==d2.sol.join())errs.push('кроссворд: картинка дня разная');
+{const r=await P.evaluate(()=>{const o=[];for(const N of [5,10,15])NNP[N].forEach((_,i)=>{const q=nnPic(N,i),f=q.g.reduce((x,v)=>x+v,0);if(!nnSolvable(N,q.rows,q.cols)||f<N)o.push(N+':'+q.name)});return [o,[5,10,15].map(N=>NNP[N].length)]});
+ console.log('картинки:',r[1].join('/'),'нерешаемых логикой:',r[0].length);if(r[0].length)errs.push('кроссворд: не решаются логикой: '+r[0].join(', '))}
 {const bb=await (await P.$('#stage canvas')).boundingBox(),d=d2,pt=(i)=>{const r=(i/d.N)|0,q=i%d.N;return[bb.x+(d.LW+q*d.S+d.S/2)*bb.width/d.W,bb.y+(d.TH+r*d.S+d.S/2)*bb.height/d.H]};
  // первая строка — протяжкой через все клетки (лишние потом стираем касанием), остальное касаниями
  const r0=[...Array(d.N).keys()];const s0=pt(r0[0]),s1=pt(r0[d.N-1]);await P.mouse.move(...s0);await P.mouse.down();await P.mouse.move(...s1,{steps:12});await P.mouse.up();

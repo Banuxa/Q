@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.1';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.2';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1664,7 +1664,21 @@ const UK={
 "Новая игра «Японский кроссворд»: картинки 5×5, 10×10 и 15×15 и картинка дня, одинаковая у всех":"Нова гра «Японський кросворд»: картинки 5×5, 10×10 і 15×15 та картинка дня, однакова в усіх",
 "Новая игра «Домино» с базаром: против 1–3 компьютеров или по сети до 4 игроков":"Нова гра «Доміно» з базаром: проти 1–3 комп'ютерів або по мережі до 4 гравців",
 "Новая игра «Балда»: словесная дуэль на поле 5×5 на русском или украинском — против компьютера, вдвоём или по сети":"Нова гра «Балда»: словесна дуель на полі 5×5 російською або українською — проти комп'ютера, удвох або по мережі",
-"костей: ":"кісток: "
+"костей: ":"кісток: ",
+"Ёлка":"Ялинка",
+"Бабочка":"Метелик",
+"Домик":"Будиночок",
+"Звезда":"Зірка",
+"Зонтик":"Парасолька",
+"Колокол":"Дзвін",
+"Кошка":"Кішка",
+"Кружка":"Кухоль",
+"Парусник":"Вітрильник",
+"Рыба":"Риба",
+"Сердце":"Серце",
+"Стрелка":"Стрілка",
+"Улыбка":"Усмішка",
+"Яблоко":"Яблуко"
 };
 const M=new Map(lang==='uk'?Object.entries(UK):[]),R=new Map();
 if(lang==='ru')for(const k in UK)R.set(UK[k],k);
@@ -8210,9 +8224,8 @@ reg({id:'slice',full:'phone',name:ru('Нарезка'),tag:ru('Реакция'),
 <script>
 "use strict";
 /* ========== 51. Японский кроссворд ========== */
-/* Картинки генерируются: случайные пятна (заливка + сглаживание), берётся только та, что решается одной логикой по строкам и столбцам
-   (lineSolve) — значит, решение единственное и угадывать не нужно. «Картинка дня» — сид из даты, одинаковая у всех. */
-function nnRng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+/* Картинки — набор NNP (по размерам), каждая решается одной логикой по строкам и столбцам (nnSolvable — для проверки в тестах),
+   значит, решение единственное и угадывать не нужно. «Картинка дня» — номер из даты, одинаковая у всех; иначе — ещё не решённая. */
 const nnClue=a=>{const o=[];let r=0;for(const v of a){if(v===1)r++;else if(r){o.push(r);r=0}}if(r)o.push(r);return o};
 /* решение одной линии: ln — -1 неизвестно, 0 пусто, 1 закрашено; вернёт уточнённую линию или null (противоречие) */
 function nnLine(cl,ln){const n=ln.length,k=cl.length,memo=new Map();
@@ -8231,13 +8244,12 @@ function nnSolvable(N,rows,cols){const g=new Array(N*N).fill(-1);let ch=true;
   while(ch){ch=false;for(let r=0;r<N;r++){const ln=g.slice(r*N,r*N+N),o=nnLine(rows[r],ln);if(!o)return false;for(let c=0;c<N;c++)if(o[c]!==ln[c]){g[r*N+c]=o[c];ch=true}}
     for(let c=0;c<N;c++){const ln=[];for(let r=0;r<N;r++)ln.push(g[r*N+c]);const o=nnLine(cols[c],ln);if(!o)return false;for(let r=0;r<N;r++)if(o[r]!==ln[r]){g[r*N+c]=o[r];ch=true}}}
   return g.every(v=>v>=0)}
-function nnMake(N,seed){const R=nnRng(seed);
-  for(let t=0;t<400;t++){let g=Array.from({length:N*N},()=>R()<.55?1:0);
-    for(let s=0;s<(N>5?2:1);s++){const h=g.slice();for(let r=0;r<N;r++)for(let c=0;c<N;c++){let m=0,n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const y=r+dr,x=c+dc;if(y>=0&&y<N&&x>=0&&x<N){n++;m+=g[y*N+x]}}h[r*N+c]=m*2>n?1:m*2<n?0:g[r*N+c]}g=h}
-    const fill=g.reduce((s,v)=>s+v,0);if(fill<N*N*.35||fill>N*N*.75)continue;
-    const rows=[],cols=[];for(let r=0;r<N;r++)rows.push(nnClue(g.slice(r*N,r*N+N)));for(let c=0;c<N;c++){const l=[];for(let r=0;r<N;r++)l.push(g[r*N+c]);cols.push(nnClue(l))}
-    if(nnSolvable(N,rows,cols))return{g,rows,cols}}
-  return null}
+/* Картинки (свои, нарисованы для аркады): [название, строки — шестнадцатеричные битовые маски слева направо]. Каждая проверена: решается одной логикой по линиям. */
+const NNP={5:[[ru('Сердце'),'a.1f.1f.e.4'],[ru('Домик'),'4.e.1f.a.a'],[ru('Стрелка'),'4.e.15.4.4'],[ru('Ёлка'),'4.e.e.1f.4'],[ru('Гриб'),'e.1f.4.4.e'],[ru('Улыбка'),'e.15.1f.11.e'],[ru('Кораблик'),'4.6.4.1f.e'],[ru('Ракета'),'4.e.e.1f.15']],
+  10:[[ru('Кошка'),'102.186.1fe.3ff.37b.3ff.3cf.3ff.1fe.fc'],[ru('Рыба'),'0.39.fd.17f.3ff.1ff.fd.39.0.0'],[ru('Домик'),'30.78.fc.1fe.3ff.102.16a.16a.162.1fe'],[ru('Ёлка'),'30.78.fc.30.fc.1fe.78.1fe.3ff.30'],[ru('Сердце'),'186.3cf.3ff.3ff.3ff.1fe.fc.78.30.0'],[ru('Зонтик'),'30.fc.1fe.3ff.2b5.30.30.30.130.e0'],[ru('Гриб'),'78.1b6.3ff.2fd.3ff.30.78.78.78.fc'],[ru('Машина'),'0.78.b4.132.3ff.3ff.3b7.cc.0.0'],[ru('Колокол'),'30.78.fc.fc.fc.1fe.1fe.3ff.0.30'],[ru('Кружка'),'0.3f8.3fe.3f9.3f9.3f9.3fb.3fc.3f8.1f0'],[ru('Ключ'),'1e0.330.210.21f.335.1e5.0.0.0.0'],[ru('Звезда'),'30.30.78.3ff.1fe.fc.fc.1ce.186.303']],
+  15:[[ru('Чайник'),'1c0.80.7f0.ff8.5ffc.7ffe.3fff.1fff.1ffe.1ffc.ff8.7f0.ff8.0.0'],[ru('Сова'),'1004.180c.1ffc.3f7e.3366.3366.3f7e.1f7c.1e3c.1f7c.1ffc.1bec.1ffc.ff8.c18'],[ru('Парусник'),'80.c0.e0.1e0.3e0.7e0.fe0.1fe0.3fe0.80.80.7fff.3ffe.1ffc.7fff'],[ru('Кактус'),'1c0.3e0.3e0.33e0.33e6.33e6.3fe6.1fe6.3fe.3fc.3e0.3e0.1ffc.ff8.7f0'],[ru('Черепаха'),'0.3e0.550.ff8.1554.3ffb.3ffb.1ff0.1830.1830.0.0.0.0.0'],[ru('Бабочка'),'0.380e.7c9f.7ebf.7ebf.3ebe.1ebc.ff8.1ebc.3ebe.7c9f.788f.3006.0.0'],[ru('Ракета'),'80.1c0.3e0.3e0.360.220.360.3e0.3e0.7f0.ff8.1ddc.19cc.80.140'],[ru('Яблоко'),'c0.180.d38.1d7c.3ffe.7fff.7ff7.7ff7.7ff7.7ff7.7fff.3ffe.3ffe.1ffc.770']]};
+function nnPic(N,idx){const L=NNP[N],it=L[((idx%L.length)+L.length)%L.length],g=[];it[1].split('.').forEach(h=>{const v=parseInt(h,16);for(let c=N-1;c>=0;c--)g.push((v>>c)&1)});
+  const rows=[],cols=[];for(let r=0;r<N;r++)rows.push(nnClue(g.slice(r*N,r*N+N)));for(let c=0;c<N;c++){const l=[];for(let r=0;r<N;r++)l.push(g[r*N+c]);cols.push(nnClue(l))}return{g,rows,cols,name:it[0]}}
 reg({id:'nono',name:ru('Японский кроссворд'),tag:'Головоломки',lower:true,fmt:v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),scoreLabel:ru('Время'),bestLabel:ru('Лучшее время'),
   desc:ru('Числа у строк и столбцов — длины закрашенных отрезков по порядку. Закрась клетки так, чтобы сошлись все числа, и проявится картинка. Решается логикой, без угадывания.'),
   hint:ru('Коснись клетки, чтобы закрасить; веди пальцем — закрасишь ряд · ✕ ставит крестик (точно пусто) · строка, где всё сошлось, бледнеет'),start(a){
@@ -8245,9 +8257,10 @@ reg({id:'nono',name:ru('Японский кроссворд'),tag:'Голово�
   const row=a.el('div','row');SZ.forEach((n,i)=>a.opt(n+'×'+n,row,()=>{store.set('nn.sz',i);store.set('nn.day',false);openGame(cur)},i===sz&&!day?'on':''));
   a.opt(ru('Картинка дня'),row,()=>{store.set('nn.sz',1);store.set('nn.day',true);openGame(cur)},day?'on':'');
   // сохранённая партия того же размера продолжается, «Заново» начинает новую
-  const sv=a.again?null:store.get('nn.save',null),ok=sv&&sv.n===N&&!!sv.day===day&&(!day||sv.seed===dayNum()+77000)&&Array.isArray(sv.st)&&sv.st.length===N*N;
-  let seed=ok?sv.seed:day?dayNum()+77000:(Math.random()*1e9)|0,P=nnMake(N,seed);
-  for(let t=0;!P&&t<20;t++){seed=(seed*7+13)>>>0;P=nnMake(N,seed)}
+  const sv=a.again?null:store.get('nn.save',null),ok=sv&&sv.v===2&&sv.n===N&&!!sv.day===day&&(!day||sv.seed===dayNum())&&Array.isArray(sv.st)&&sv.st.length===N*N;
+  const got=store.get('nn.got',{}),gl=(got[N]||[]).filter(i=>i<NNP[N].length);
+  const pickNew=()=>{let F=NNP[N].map((_,i)=>i).filter(i=>!gl.includes(i));if(!F.length)F=NNP[N].map((_,i)=>i).filter(i=>i!==gl[gl.length-1]);return F[rnd(F.length)]};
+  const seed=ok?sv.seed:day?dayNum():pickNew(),P=nnPic(N,seed);
   const st=ok?sv.st.slice():new Array(N*N).fill(0);   // 0 пусто, 1 закрашено, 2 крестик
   let hints=ok?sv.h|0:0,t0=playNow()-(ok?(sv.el|0)*1000:0),done=false,mode=1,undo=[];
   const CL=Math.max(...P.rows.map(r=>r.length),1),CT=Math.max(...P.cols.map(r=>r.length),1),S=N>10?24:N>5?30:44,LW=Math.max(2,CL)*S*.62,TH=Math.max(2,CT)*S*.62,W=LW+N*S+2,H=TH+N*S+2;
@@ -8266,7 +8279,7 @@ reg({id:'nono',name:ru('Японский кроссворд'),tag:'Голово�
     for(let i=0;i<N*N;i++){if(!P.g[i])continue;const r=(i/N)|0,q=i%N,t=clamp(k-(r+q),0,1);if(!t)continue;const m=S*(1-t)/2;
       x.fillStyle=C.amber;x.fillRect(LW+q*S+m-.3,TH+r*S+m-.3,S-2*m+.6,S-2*m+.6)}
     x.textAlign='center';x.textBaseline='middle';x.fillStyle=C.amber;x.font=Math.round(Math.min(TH*.32,LW*.2,26))+'px "Russo One",sans-serif';
-    if(TH>24)x.fillText(ru('Картинка готова!'),LW+N*S/2,TH/2);status.textContent=ru('Картинка готова!')}
+    if(TH>24)x.fillText(P.name+'!',LW+N*S/2,TH/2);status.textContent=ru('Картинка готова: ')+P.name}
   function draw(){if(done){drawPic();return}x.fillStyle=C.bg;x.fillRect(0,0,W,H);
     x.textAlign='center';x.textBaseline='middle';x.font=Math.round(S*.46)+'px Rubik,Ubuntu,sans-serif';
     for(let r=0;r<N;r++){const cl=P.rows[r],okL=same(nnClue(line(r,false)),cl);if(r%2===0){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(0,TH+r*S,LW,S)}x.fillStyle=okL?'#4a4f86':C.fg;
@@ -8278,10 +8291,10 @@ reg({id:'nono',name:ru('Японский кроссворд'),tag:'Голово�
     x.strokeStyle='#8a8fd0';x.lineWidth=1.5;for(let k=0;k<=N;k+=5){x.beginPath();x.moveTo(LW+k*S,TH);x.lineTo(LW+k*S,TH+N*S);x.moveTo(LW,TH+k*S);x.lineTo(LW+N*S,TH+k*S);x.stroke()}
     x.strokeRect(LW,TH,N*S,N*S);
     status.textContent=done?ru('Картинка готова!'):(day?ru('Картинка дня · '):'')+N+'×'+N+(hints?ru(' · подсказок: ')+hints:'')}
-  function save(){store.set('nn.save',done?null:{n:N,day,seed,st,el:Math.round((playNow()-t0)/1000),h:hints})}
+  function save(){store.set('nn.save',done?null:{v:2,n:N,day,seed,st,el:Math.round((playNow()-t0)/1000),h:hints})}
   function check(){if(done)return;for(let r=0;r<N;r++)if(!same(nnClue(line(r,false)),P.rows[r]))return;for(let q=0;q<N;q++)if(!same(nnClue(line(q,true)),P.cols[q]))return;
-    done=true;for(let i=0;i<N*N;i++)if(st[i]===2)st[i]=0;draw();store.set('nn.save',null);if(day)store.set('nn.dd',dayNum());const s=el();a.score(cur.fmt(s));
-    SFX.good();let shown=false;const fin=()=>{if(shown)return;shown=true;rv=1;draw();a.finish(ru('Картинка готова!'),ru('Время: ')+cur.fmt(s)+(hints?ru(' · подсказок: ')+hints:''),s,key)};
+    done=true;for(let i=0;i<N*N;i++)if(st[i]===2)st[i]=0;draw();store.set('nn.save',null);if(!day){const G=store.get('nn.got',{}),l=(G[N]||[]).filter(i=>i!==seed);l.push(seed%NNP[N].length);G[N]=l.length>=NNP[N].length?[l[l.length-1]]:l;store.set('nn.got',G)}if(day)store.set('nn.dd',dayNum());const s=el();a.score(cur.fmt(s));
+    SFX.good();let shown=false;const fin=()=>{if(shown)return;shown=true;rv=1;draw();a.finish(P.name+'!',ru('Время: ')+cur.fmt(s)+(hints?ru(' · подсказок: ')+hints:''),s,key)};
     a.loop(dt=>{if(rv<1){rv=Math.min(1,rv+dt/1.2);draw();if(rv>=1)a.burst(LW+N*S/2,TH+N*S/2,[C.cyan,C.amber,C.pink],30)}});
     a.after(3800,fin);a.on(c,'pointerup',()=>{if(rv>=1)fin()})}
   function hint(){if(done)return;const bad=[];for(let i=0;i<N*N;i++){const want=P.g[i]?1:0,have=st[i]===1?1:0;if(want!==have||(want===0&&st[i]!==2))bad.push(i)}
