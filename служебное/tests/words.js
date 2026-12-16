@@ -20,6 +20,14 @@ console.log('Украинский словарь:',info.all,'слов, зага�
 ok(info.all>4000&&info.ans>300&&info.ruAll>4000&&info.ruAns>300&&!info.bad.length,'словарь: '+JSON.stringify(info.bad.slice(0,5)));
 ok(info.s1==='12000'&&info.s2==='11111'&&info.s3==='22222','оценка: '+[info.s1,info.s2,info.s3]);
 ok(info.keys===35,'кнопок клавиатуры '+info.keys);
+// касание клавиши: над ней всплывает увеличенная буква, после отпускания пропадает
+{const k=await p.$('.wkr:nth-child(2) .wk:nth-child(3)'),R=await k.boundingBox(),ch=(await k.textContent()).trim(),cdp=await ctx.newCDPSession(p);
+ const pt=[{x:R.x+R.width/2,y:R.y+R.height/2}];await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pt});await p.waitForTimeout(80);
+ const tip=await p.evaluate(()=>{const t=document.querySelector('.kbtip');if(!t||t.hidden)return null;const r=t.getBoundingClientRect();return{tx:t.textContent,w:r.width,b:r.bottom,cx:r.left+r.width/2}});
+ ok(tip&&tip.tx===ch&&tip.w>=44&&tip.b<=R.y&&Math.abs(tip.cx-(R.x+R.width/2))<R.width,'увеличенная буква над клавишей: '+JSON.stringify(tip));
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(80);
+ ok(await p.evaluate(()=>document.querySelector('.kbtip').hidden),'увеличенная буква не пропала');
+ await p.waitForTimeout(300);for(let i=0;i<5;i++)await p.tap('.wk[title="Стереть"]')}
 const tapWord=async w=>{for(const ch of w)await p.tap(`.wk:text-is("${ch}")`);await p.tap('.wk[title="Проверить слово"]');await p.waitForTimeout(950)};
 // неизвестное слово
 await tapWord('ааааа');ok(/нет в словаре/.test(await p.textContent('.wdm')),'неизвестное слово принято');
