@@ -48,7 +48,9 @@ if(d1.seed!==d2.seed||d1.sol.join()!==d2.sol.join())errs.push('кроссвор�
  console.log('картинки:',r[1].join('/'),'нерешаемых логикой:',r[0].length);if(r[0].length)errs.push('кроссворд: не решаются логикой: '+r[0].join(', '))}
 {const bb=await (await P.$('#stage canvas')).boundingBox(),d=d2,pt=(i)=>{const r=(i/d.N)|0,q=i%d.N;return[bb.x+(d.LW+q*d.S+d.S/2)*bb.width/d.W,bb.y+(d.TH+r*d.S+d.S/2)*bb.height/d.H]};
  // первая строка — протяжкой через все клетки (лишние потом стираем касанием), остальное касаниями
- const r0=[...Array(d.N).keys()];const s0=pt(r0[0]),s1=pt(r0[d.N-1]);await P.mouse.move(...s0);await P.mouse.down();await P.mouse.move(...s1,{steps:12});await P.mouse.up();
+ const r0=[...Array(d.N).keys()];const s0=pt(r0[0]),s1=pt(r0[d.N-1]);await P.mouse.move(...s0);await P.mouse.down();await P.mouse.move(...s1,{steps:12});
+ const hl=await P.evaluate(()=>cur.dbg().hl);if(!hl||hl.n!==d.N||hl.i!==d.N-1)errs.push('кроссворд: при протяжке не видно длины ('+JSON.stringify(hl)+')');
+ await P.mouse.up();if(await P.evaluate(()=>cur.dbg().hl))errs.push('кроссворд: подсветка не пропала после отпускания');
  const st=await P.evaluate(()=>cur.dbg().st);if(st.slice(0,d.N).some(v=>v!==1))errs.push('кроссворд: протяжка не закрасила строку');
  await P.evaluate(()=>{toMenu();openGame(games.find(g=>g.id==='nono'))});await wait(300);const st2=await P.evaluate(()=>cur.dbg().st);if(st2.slice(0,d.N).some(v=>v!==1))errs.push('кроссворд: партия не сохранилась');
  for(let i=0;i<d.N*d.N;i++){const want=d.sol[i],have=st2[i]===1?1:0;if(want!==have){const [x,y]=pt(i);await P.mouse.click(x,y)}}

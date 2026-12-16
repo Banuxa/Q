@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.4';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.5';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -8295,15 +8295,23 @@ reg({id:'nono',name:ru('Японский кроссворд'),tag:'Голово�
     x.textAlign='center';x.textBaseline='middle';x.fillStyle=C.amber;x.font=Math.round(Math.min(TH*.32,LW*.2,26))+'px "Russo One",sans-serif';
     if(TH>24)x.fillText(P.name+'!',LW+N*S/2,TH/2);status.textContent=ru('Картинка готова: ')+P.name}
   function draw(){if(done){drawPic();return}x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+    // под пальцем: строка и столбец подсвечены вместе с их числами — клетки мелкие, палец их закрывает
+    const hc=drag&&drag.cur!=null?drag.cur:-1,hr=hc<0?-1:(hc/N)|0,hq=hc<0?-1:hc%N;
+    if(hc>=0){x.fillStyle='rgba(255,181,71,.16)';x.fillRect(0,TH+hr*S,LW+N*S,S);x.fillRect(LW+hq*S,0,S,TH+N*S)}
     x.textAlign='center';x.textBaseline='middle';x.font=Math.round(S*.46)+'px Rubik,Ubuntu,sans-serif';
-    for(let r=0;r<N;r++){const cl=P.rows[r],okL=same(nnClue(line(r,false)),cl);if(r%2===0){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(0,TH+r*S,LW,S)}x.fillStyle=okL?'#4a4f86':C.fg;
+    for(let r=0;r<N;r++){const cl=P.rows[r],okL=same(nnClue(line(r,false)),cl);if(r%2===0){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(0,TH+r*S,LW,S)}x.fillStyle=r===hr?C.amber:okL?'#4a4f86':C.fg;
       const a2=cl.length?cl:[0];a2.forEach((v,k)=>x.fillText(String(v),LW-(a2.length-k-.5)*S*.62,TH+r*S+S/2))}
-    for(let q=0;q<N;q++){const cl=P.cols[q],okL=same(nnClue(line(q,true)),cl);if(q%2===0){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(LW+q*S,0,S,TH)}x.fillStyle=okL?'#4a4f86':C.fg;
+    for(let q=0;q<N;q++){const cl=P.cols[q],okL=same(nnClue(line(q,true)),cl);if(q%2===0){x.fillStyle='rgba(255,255,255,.035)';x.fillRect(LW+q*S,0,S,TH)}x.fillStyle=q===hq?C.amber:okL?'#4a4f86':C.fg;
       const a2=cl.length?cl:[0];a2.forEach((v,k)=>x.fillText(String(v),LW+q*S+S/2,TH-(a2.length-k-.5)*S*.62))}
     for(let i=0;i<N*N;i++){const r=(i/N)|0,q=i%N,X=LW+q*S,Y=TH+r*S;x.fillStyle=st[i]===1?(done?C.amber:C.cyan):'#1b1f48';x.fillRect(X+1,Y+1,S-2,S-2);
       if(st[i]===2){x.strokeStyle='#7f83b5';x.lineWidth=2;x.beginPath();x.moveTo(X+S*.3,Y+S*.3);x.lineTo(X+S*.7,Y+S*.7);x.moveTo(X+S*.7,Y+S*.3);x.lineTo(X+S*.3,Y+S*.7);x.stroke()}}
     x.strokeStyle='#8a8fd0';x.lineWidth=1.5;for(let k=0;k<=N;k+=5){x.beginPath();x.moveTo(LW+k*S,TH);x.lineTo(LW+k*S,TH+N*S);x.moveTo(LW,TH+k*S);x.lineTo(LW+N*S,TH+k*S);x.stroke()}
     x.strokeRect(LW,TH,N*S,N*S);
+    if(hc>=0){x.strokeStyle=C.amber;x.lineWidth=2;x.strokeRect(LW+hq*S+1,TH+hr*S+1,S-2,S-2);
+      // длина протяжки — над пальцем, чтобы было видно, сколько клеток уже закрашено подряд
+      if(drag.n>1){const bw=Math.max(S*1.5,30),bh=Math.max(S*1.1,24),bx=clamp(LW+hq*S+S/2,bw/2,W-bw/2),by=clamp(TH+hr*S-bh*.9,bh/2,H-bh/2);
+        x.fillStyle='rgba(10,12,30,.88)';rr(x,bx-bw/2,by-bh/2,bw,bh,8);x.fill();x.strokeStyle=C.amber;x.lineWidth=1.5;x.stroke();
+        x.fillStyle=C.amber;x.font=Math.round(bh*.68)+'px "Russo One",sans-serif';x.fillText(String(drag.n),bx,by+1)}}
     status.textContent=done?ru('Картинка готова!'):(day?ru('Картинка дня · '):'')+N+'×'+N+(hints?ru(' · подсказок: ')+hints:'')}
   function save(){store.set('nn.save',done?null:{v:2,n:N,day,seed,st,el:Math.round((playNow()-t0)/1000),h:hints})}
   function check(){if(done)return;for(let r=0;r<N;r++)if(!same(nnClue(line(r,false)),P.rows[r]))return;for(let q=0;q<N;q++)if(!same(nnClue(line(q,true)),P.cols[q]))return;
@@ -8318,15 +8326,16 @@ reg({id:'nono',name:ru('Японский кроссворд'),tag:'Голово�
   let drag=null;const cellAt=e=>{const p=a.pos(e,c,W,H),q=Math.floor((p.x-LW)/S),r=Math.floor((p.y-TH)/S);return q>=0&&q<N&&r>=0&&r<N?r*N+q:-1};
   const apply=i=>{if(i<0||st[i]===drag.v)return;if(drag.v!==0&&st[i]!==0&&st[i]!==drag.v)return;drag.ch.push([i,st[i]]);st[i]=drag.v;haptic(8);draw()};
   a.on(c,'pointerdown',e=>{if(done)return;const i=cellAt(e);if(i<0)return;try{c.setPointerCapture(e.pointerId)}catch(_){}
-    drag={i0:i,v:st[i]===mode?0:mode,ax:null,ch:[]};beep(st[i]===mode?300:520,.03);apply(i)});
+    drag={i0:i,v:st[i]===mode?0:mode,ax:null,ch:[],cur:i,n:1};beep(st[i]===mode?300:520,.03);apply(i);draw()});
   a.on(c,'pointermove',e=>{if(!drag)return;let i=cellAt(e);if(i<0)return;const r0=(drag.i0/N)|0,q0=drag.i0%N,r=(i/N)|0,q=i%N;
     if(drag.ax==null&&i!==drag.i0)drag.ax=r===r0?'r':q===q0?'c':Math.abs(r-r0)<Math.abs(q-q0)?'r':'c';if(drag.ax==='r')i=r0*N+q;else if(drag.ax==='c')i=r*N+q0;
-    const a0=drag.ax==='r'?q0:r0,a1=drag.ax==='r'?q:r;for(let k=Math.min(a0,a1);k<=Math.max(a0,a1);k++)apply(drag.ax==='r'?r0*N+k:k*N+q0)});
-  const end=()=>{if(!drag)return;if(drag.ch.length)undo.push(drag.ch);if(undo.length>60)undo.shift();drag=null;save();check()};
+    const a0=drag.ax==='r'?q0:r0,a1=drag.ax==='r'?q:r;for(let k=Math.min(a0,a1);k<=Math.max(a0,a1);k++)apply(drag.ax==='r'?r0*N+k:k*N+q0);
+    if(drag.cur!==i){drag.cur=i;drag.n=Math.abs(a1-a0)+1;draw()}});
+  const end=()=>{if(!drag)return;if(drag.ch.length)undo.push(drag.ch);if(undo.length>60)undo.shift();drag=null;draw();save();check()};
   a.on(c,'pointerup',end);a.on(c,'pointercancel',end);
   a.key(code=>{if(code==='KeyX')setMode(mode===1?2:1);else if(code==='KeyZ'&&undo.length){const u=undo.pop();u.forEach(([i,v])=>{st[i]=v});draw();save()}});
   a.every(1000,()=>{if(!done)a.score(cur.fmt(el()))});a.score(cur.fmt(el()));
-  cur.dbg=()=>({N,done,sol:P.g.slice(),st:st.slice(),rows:P.rows,cols:P.cols,LW,TH,S,W,H,seed});
+  cur.dbg=()=>({N,done,sol:P.g.slice(),st:st.slice(),rows:P.rows,cols:P.cols,LW,TH,S,W,H,seed,hl:drag?{i:drag.cur,n:drag.n}:null});
   draw();
 }});
 
