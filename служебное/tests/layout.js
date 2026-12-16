@@ -139,6 +139,18 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  for(const [i,q] of pts.entries()){const before=await typed();await p.mouse.click(q[0],q[1]);await p.waitForTimeout(60);const after=await typed();
   if(after.length!==before.length+1)errs.push(L+': касание '+(i?'между рядами клавиш':'между клавишами')+' ('+q[q.length-1]+') ничего не напечатало');}
  console.log(L+': касания между клавишами — проверено ('+pts.map(q=>q[q.length-1]).join(', ')+')');await ctx.close()}
+// «Балда»: касание в промежуток сетки выбирает ближайшую клетку, касание между клавишами ставит ближайшую букву
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.bd.mode','"ai"')}catch(e){}});const p=await ctx.newPage();const L='балда '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='balda')));await p.waitForTimeout(400);
+ // промежуток между клетками 6 и 7 (второй ряд, над словом) — должна выбраться одна из них
+ const g=await p.evaluate(()=>{const c=[...document.querySelectorAll('.bdgrid button')],A=c[6].getBoundingClientRect(),B=c[7].getBoundingClientRect(),x=(A.right+B.left)/2,y=(A.top+A.bottom)/2;return[x,y,document.elementFromPoint(x,y).className]});
+ await p.mouse.click(g[0],g[1]);await p.waitForTimeout(80);
+ if(!await p.evaluate(()=>!!document.querySelector('.bdgrid button.new')&&!document.querySelector('.bdkb').hidden))errs.push(L+': касание между клетками ('+g[2]+') не выбрало клетку');
+ else{const k=await p.evaluate(()=>{const r=document.querySelector('.bdkb .wkr').querySelectorAll('button'),A=r[0].getBoundingClientRect(),B=r[1].getBoundingClientRect(),x=(A.right+B.left)/2,y=(A.top+A.bottom)/2;return[x,y,document.elementFromPoint(x,y).tagName]});
+  await p.mouse.click(k[0],k[1]);await p.waitForTimeout(80);
+  if(!await p.evaluate(()=>document.querySelector('.bdgrid button.new').textContent.trim().length===1))errs.push(L+': касание между клавишами ('+k[2]+') не поставило букву')}
+ console.log(L+': касания между клетками и клавишами — проверено ('+g[2]+')');await ctx.close()}
 // Судоку: касание в рамку поля выбирает ближайшую клетку, касание между кнопками цифр ставит ближайшую цифру
 for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.sudoku.lv','0')}catch(e){}});const p=await ctx.newPage();const L='судоку '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

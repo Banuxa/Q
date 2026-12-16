@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.2';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.3';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -3017,6 +3017,10 @@ try{['16px "Russo One"','16px Rubik','bold 16px Rubik'].forEach(f=>document.font
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 /* ближайшая кнопка к точке касания: промежутки сетки и скруглённые углы кнопок не должны глотать касания */
 /* касание в промежуток сетки .tiles — ближайшей клетке */
+// Экранная клавиатура: касание между клавишами (не дальше 8 px от края) — ближайшая клавиша. Клавиши ищутся при касании (клавиатуру можно перестроить).
+function kbNear(kb){kb.addEventListener('click',e=>{if(e.target.closest('button'))return;let k=null,d=64;
+  for(const b of kb.querySelectorAll('button')){if(b.disabled||!b.offsetParent)continue;const R=b.getBoundingClientRect(),dx=Math.max(R.left-e.clientX,0,e.clientX-R.right),dy=Math.max(R.top-e.clientY,0,e.clientY-R.bottom),m=dx*dx+dy*dy;if(m<=d){d=m;k=b}}
+  if(k)k.click()})}
 function tileNear(g,btns){g.addEventListener('click',e=>{if(e.target===g)btns[nearIdx(btns,e.clientX,e.clientY)].click()})}
 function nearIdx(els,x,y){let k=0,d=1e9;els.forEach((e,i)=>{const R=e.getBoundingClientRect(),dx=x-(R.left+R.right)/2,dy=y-(R.top+R.bottom)/2,m=dx*dx+dy*dy;if(m<d){d=m;k=i}});return k}
 function banner(x,W,H,t,sub){x.save();x.fillStyle='rgba(12,14,34,.72)';x.fillRect(0,H/2-38,W,sub?76:60);x.fillStyle=C.amber;x.font='22px "Russo One",Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,W/2,H/2-(sub?12:8));if(sub){x.fillStyle=C.fg;x.font='14px Rubik,Ubuntu,sans-serif';x.fillText(sub,W/2,H/2+16)}x.restore()}
@@ -7677,9 +7681,7 @@ reg({id:'words',name:'Слова',tag:'Головоломки',desc:ru('Угад
     const b=a.el('button','btn wk'+(ch==='⏎'||ch==='⌫'?' wide':''),r,ch);b.type='button';if(ch==='⌫')b.title=ru('Стереть');if(ch==='⏎')b.title=ru('Проверить слово');
     b.addEventListener('click',()=>press(ch));if(ch!=='⏎'&&ch!=='⌫')keyEl[ch]=b}});
   // касание в промежуток между клавишами (3–6 px) засчитывается ближайшей по краю клавише, если до неё не дальше 8 px
-  {const keys=[...kb.querySelectorAll('button')];kb.addEventListener('click',e=>{if(e.target.closest('button'))return;let k=null,d=64;
-    for(const b of keys){const R=b.getBoundingClientRect(),dx=Math.max(R.left-e.clientX,0,e.clientX-R.right),dy=Math.max(R.top-e.clientY,0,e.clientY-R.bottom),m=dx*dx+dy*dy;if(m<=d){d=m;k=b}}
-    if(k)k.click()})}
+  kbNear(kb);
   const stats=()=>store.get('wd.stats',{p:0,w:0,s:0});
   const showScore=()=>a.score(stats().s);a.showBest('words');showScore();
   const say=(t,cls)=>{msg.textContent=t;msg.className='status wdm'+(cls?' '+cls:'')};
@@ -8482,7 +8484,7 @@ reg({id:'balda',name:ru('Балда'),tag:ru('Настольные'),net:{key:'b
   const okB=a.btn(ru('Готово'),btns,submit,'on'),clrB=a.btn(ru('Сбросить'),btns,()=>{resetTurn();render()}),skipB=a.btn(ru('Пропустить'),btns,()=>doSkip(true));
   const usedEl=a.el('div','bdused');
   let D,b,used,sc=[0,0],turn=0,skips=0,done=false,busy=false,pend=null,path=[],started=false,me=net&&!host?1:0;
-  const cells=[];for(let i=0;i<N*N;i++){const e=a.el('button','',gridEl);e.type='button';e.onclick=()=>tap(i);cells.push(e)}
+  const cells=[];for(let i=0;i<N*N;i++){const e=a.el('button','',gridEl);e.type='button';e.onclick=()=>tap(i);cells.push(e)}tileNear(gridEl,cells);kbNear(kb);
   const nb=i=>{const r=(i/N)|0,c=i%N,o=[];if(r)o.push(i-N);if(r<N-1)o.push(i+N);if(c)o.push(i-1);if(c<N-1)o.push(i+1);return o};
   const human=()=>!done&&!busy&&(mode==='two'||turn===me);
   const names=()=>net?[host?ru('Ты'):ru('Соперник'),host?ru('Соперник'):ru('Ты')]:mode==='ai'?[ru('Ты'),ru('Компьютер')]:[ru('Игрок 1'),ru('Игрок 2')];
