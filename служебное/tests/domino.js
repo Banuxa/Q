@@ -50,5 +50,5 @@ if(d1.seed!==d2.seed||d1.sol.join()!==d2.sol.join())errs.push('кроссвор�
  const st=await P.evaluate(()=>cur.dbg().st);if(st.slice(0,d.N).some(v=>v!==1))errs.push('кроссворд: протяжка не закрасила строку');
  await P.evaluate(()=>{toMenu();openGame(games.find(g=>g.id==='nono'))});await wait(300);const st2=await P.evaluate(()=>cur.dbg().st);if(st2.slice(0,d.N).some(v=>v!==1))errs.push('кроссворд: партия не сохранилась');
  for(let i=0;i<d.N*d.N;i++){const want=d.sol[i],have=st2[i]===1?1:0;if(want!==have){const [x,y]=pt(i);await P.mouse.click(x,y)}}
- await wait(400);const fin=await P.evaluate(()=>cur.dbg().done);console.log('кроссворд решён:',fin,'|',await P.textContent('#ovt'));if(!fin)errs.push('кроссворд: решение не засчитано')}
+ await wait(400);const fin=await P.evaluate(()=>cur.dbg().done);const early=await P.isVisible('#ov');if(early)errs.push('кроссворд: окно итога закрыло картинку сразу');await P.screenshot({path:'/tmp/nono-pic.png'});await wait(3800);if(!await P.isVisible('#ov'))errs.push('кроссворд: окно итога не появилось');console.log('кроссворд решён:',fin,'| сначала картинка:',!early,'|',await P.textContent('#ovt'));if(!fin)errs.push('кроссворд: решение не засчитано')}
 await b.close();console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Домино и японский кроссворд: всё в порядке');process.exitCode=errs.length?1:0})();
