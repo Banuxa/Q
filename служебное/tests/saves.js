@@ -19,6 +19,8 @@ await p.tap('.sdk-tools .btn:has-text("Подсказка")');const d2=await p.e
 await home();ok(await p.isVisible('#phGrid .ph-app:has-text("Судоку") .ic-bd .sv'),'значок ▶ у Судоку на домашнем экране');
 await open('sudoku');const d3=await p.evaluate(()=>cur.dbg());ok(d3.cur===d2.cur&&d3.sol===d2.sol&&d3.hints===1,'Судоку: партия продолжилась');
 await open('sudoku',true);ok((await p.evaluate(()=>cur.dbg())).sol!==d2.sol,'Судоку: «Заново» — новая партия');
+await p.tap('.sudoku div:nth-child(41)');ok(await p.$$eval('.sudoku div.peer',e=>e.length)===20,'Судоку: подсвечены строка, столбец и квадрат выбранной клетки');
+{const fl=await p.evaluate(()=>{const c=cur.dbg().cur,n=Array(10).fill(0);for(const ch of c)n[+ch]++;const b=[...document.querySelectorAll('.pad button')];let ok=true;for(let d=1;d<=9;d++)if(b[d-1].classList.contains('full')!==(n[d]>=9))ok=false;return ok});ok(fl,'Судоку: цифра, стоящая 9 раз, бледнеет на кнопке')}
 // 2048
 await open('2048',true);for(const k of ['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ArrowLeft'])await p.keyboard.press(k);
 const g2=await p.evaluate(()=>store.get('g2.save'));await open('2048');ok(JSON.stringify(await p.$$eval('.g2048 div',x=>x.map(e=>+e.textContent||0)))===JSON.stringify(g2.b),'2048: поле восстановлено');

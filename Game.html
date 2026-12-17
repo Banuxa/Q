@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.6';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.7';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -2015,11 +2015,13 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .sudoku div.fx{color:var(--fg);font-weight:700}
 .sudoku div.br{border-right:2px solid var(--dim)}
 .sudoku div.bb{border-bottom:2px solid var(--dim)}
-.sudoku div.same{background:#1f2350}
+.sudoku div.peer{background:#1c2048}
+.sudoku div.same{background:#2a2f6e}
 .sudoku div.sel{background:#3a3f86}
 .sudoku div.bad{color:var(--pink)}
 .sudoku .nt{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:1px;box-sizing:border-box}
 .sudoku .nt i{font-style:normal;font-size:10px;line-height:1;display:grid;place-items:center;color:#9aa0d8;font-weight:400}
+.pad .btn.full{opacity:.35}
 .sdk-tools .btn.on{background:var(--amber);color:#1c1400;border-color:var(--amber)}
 .pad{display:grid;grid-template-columns:repeat(5,64px);gap:8px}
 .pad button{height:56px;padding:0;font-size:22px}
@@ -4339,8 +4341,10 @@ reg({id:'sudoku',name:'Судоку',tag:'Головоломки',desc:ru('В к
   function hint(){if(done)return;let i=sel>=0&&!fixed[sel]&&cur2[sel]!==sol[sel]?sel:-1;if(i<0){const e=[];cur2.forEach((v,k)=>{if(v!==sol[k])e.push(k)});if(!e.length)return;i=e[rnd(e.length)]}
     hints++;t0-=30000;sel=i;pen=false;penB.classList.remove('on');put(sol[i])}
   const peers=(i,j)=>{const r1=(i/9)|0,c1=i%9,r2=(j/9)|0,c2=j%9;return r1===r2||c1===c2||((r1/3|0)===(r2/3|0)&&(c1/3|0)===(c2/3|0))};
-  function render(){const sv=sel>=0?cur2[sel]:0;cells.forEach((e,i)=>{const v=cur2[i];if(v||!notes[i])e.textContent=v||'';else{let h='<span class="nt">';for(let d=1;d<=9;d++)h+='<i>'+(notes[i]&(1<<d)?d:'')+'</i>';e.innerHTML=h+'</span>'}e.classList.toggle('sel',i===sel);e.classList.toggle('same',sel>=0&&i!==sel&&(v&&v===sv||peers(i,sel)&&!sv));
-    let bad=false;if(v&&!fixed[i])for(let j=0;j<81;j++)if(j!==i&&cur2[j]===v&&peers(i,j)){bad=true;break}e.classList.toggle('bad',bad)})}
+  function render(){const sv=sel>=0?cur2[sel]:0;cells.forEach((e,i)=>{const v=cur2[i];if(v||!notes[i])e.textContent=v||'';else{let h='<span class="nt">';for(let d=1;d<=9;d++)h+='<i>'+(notes[i]&(1<<d)?d:'')+'</i>';e.innerHTML=h+'</span>'}e.classList.toggle('sel',i===sel);e.classList.toggle('peer',sel>=0&&i!==sel&&peers(i,sel));e.classList.toggle('same',sel>=0&&i!==sel&&!!v&&v===sv);
+    let bad=false;if(v&&!fixed[i])for(let j=0;j<81;j++)if(j!==i&&cur2[j]===v&&peers(i,j)){bad=true;break}e.classList.toggle('bad',bad)});
+    // цифра, поставленная все 9 раз, на кнопке бледнеет
+    const cnt=Array(10).fill(0);cur2.forEach(v=>cnt[v]++);for(let d=1;d<=9;d++)pad.children[d-1].classList.toggle('full',cnt[d]>=9)}
   function put(d){if(done||sel<0||fixed[sel])return;
     if(pen&&d&&!cur2[sel]){notes[sel]^=1<<d;beep(600,.02);render();save();return}
     cur2[sel]=d;if(d){notes[sel]=0;for(let j=0;j<81;j++)if(peers(sel,j))notes[j]&=~(1<<d)}else notes[sel]=0;beep(d?420+d*20:200,.03);render();
