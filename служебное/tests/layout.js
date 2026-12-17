@@ -73,7 +73,17 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
   return{'промежуток':[(a.right+c.left)/2,a.top+a.height/2,2],'угол клетки':[d.left+1.5,d.top+1.5,5],'рамка':[e.left+e.width/2,g.getBoundingClientRect().bottom-2,6]}});
  for(const [k,[x,y,col]] of Object.entries(pts)){const n0=await p.evaluate(c=>document.querySelectorAll('.c4 .p1[data-c="'+c+'"]').length,col);await p.mouse.click(x,y);await p.waitForTimeout(600);
   const n1=await p.evaluate(c=>document.querySelectorAll('.c4 .p1[data-c="'+c+'"]').length,col);if(n1!==n0+1)errs.push('четыре в ряд '+vp.width+'×'+vp.height+': касание в '+k+' не бросило фишку')}
- console.log('четыре в ряд '+vp.width+'×'+vp.height+': касания мимо лунок — проверено');await ctx.close()}
+ // палец ведёт по полю: подсвечены столбец и клетка падения, фишка падает при отпускании туда, где палец; увёл палец с поля — хода нет
+ {const cdp=await ctx.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  const at=c=>p.evaluate(c=>{const r=document.querySelectorAll('.c4 button')[7+c].getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},c),cnt=()=>p.evaluate(()=>[...Array(7).keys()].map(c=>document.querySelectorAll('.c4 .p1[data-c="'+c+'"]').length));
+  const n0=await cnt();let [x,y]=await at(0);await T('touchStart',x,y);await p.waitForTimeout(80);[x,y]=await at(4);await T('touchMove',x,y);await p.waitForTimeout(80);
+  const hl=await p.evaluate(()=>[document.querySelectorAll('.c4 button.col[data-c="4"]').length,document.querySelectorAll('.c4 button.gh1[data-c="4"]').length,document.querySelectorAll('.c4 button.col:not([data-c="4"])').length]);
+  if(hl[0]!==6||hl[1]!==1||hl[2])errs.push('четыре в ряд '+vp.width+'×'+vp.height+': под пальцем нет подсветки столбца/клетки падения '+hl);
+  await T('touchEnd');await p.waitForTimeout(700);const n1=await cnt();if(n1[4]!==n0[4]+1||n1[0]!==n0[0])errs.push('четыре в ряд '+vp.width+'×'+vp.height+': фишка упала не туда, где отпущен палец '+n0+' → '+n1);
+  const tot=()=>p.evaluate(()=>document.querySelectorAll('.c4 .p1,.c4 .p2').length),t0=await tot();[x,y]=await at(3);await T('touchStart',x,y);await p.waitForTimeout(60);const off=await p.evaluate(()=>{const R=document.querySelector('.c4').getBoundingClientRect();return R.top>50?R.top-40:R.bottom+40});await T('touchMove',x,off);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(600);
+  if(await tot()!==t0)errs.push('четыре в ряд '+vp.width+'×'+vp.height+': палец уведён с поля, а ход сделан');
+  if(await p.evaluate(()=>document.querySelectorAll('.c4 .col,.c4 .gh1,.c4 .gh2').length))errs.push('четыре в ряд '+vp.width+'×'+vp.height+': подсветка осталась после отпускания')}
+ console.log('четыре в ряд '+vp.width+'×'+vp.height+': касания мимо лунок, ход по отпусканию — проверено');await ctx.close()}
 // Крот и Повтори: касание в промежуток между кнопками или в скруглённый угол засчитывается ближайшей кнопке
 for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L=vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push('крот/повтори '+L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

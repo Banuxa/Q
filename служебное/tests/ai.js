@@ -12,7 +12,7 @@ for(const l of [0,1,2,3]){await open('c4',{'c4.mode':'ai','c4.lvl':l});await p.w
   ok(t[1]>=0&&t[1]<7,'c4: недопустимый ход компьютера на уровне '+l);ok(t[0]<1500,'c4: уровень '+l+' думает '+t[0].toFixed(0)+' мс');console.log('  c4 уровень',l,t[0].toFixed(1),'мс');}
 {let wins=0;for(let g=0;g<3;g++){await open('c4',{'c4.mode':'ai','c4.lvl':3});
   for(let k=0;k<90;k++){const d=await p.evaluate(()=>cur.dbg());if(d.done)break;if(d.turn!==1){await p.waitForTimeout(150);continue}
-    const cols=[...Array(7).keys()].filter(c=>d.b.split('/')[0][c]==='0');await p.locator('.c4 button').nth(cols[Math.floor(Math.random()*cols.length)]).click();await p.waitForTimeout(80)}
+    const cols=[...Array(7).keys()].filter(c=>d.b.split('/')[0][c]==='0');await p.locator('.c4 button').nth(cols[Math.floor(Math.random()*cols.length)]).click({timeout:3000}).catch(()=>{});await p.waitForTimeout(80)}
   await p.waitForTimeout(400);const d=await p.evaluate(()=>cur.dbg());if(d.done&&await p.evaluate(()=>/Компьютер выиграл/.test(document.querySelector('#ov').textContent)))wins++}
  ok(wins>=2,'c4: «Сильный» выиграл у случайных ходов только '+wins+' из 3');console.log('  c4 «Сильный» против случайных ходов:',wins,'из 3');}
 // Точки: партия против компьютера до конца
