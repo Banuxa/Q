@@ -146,6 +146,19 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  const s=await p.evaluate(()=>{const G=document.querySelector('.sea.enemy');G.scrollIntoView({block:'center'});const R=G.getBoundingClientRect();return[R.left+2,R.top+2,document.elementFromPoint(R.left+2,R.top+2).tagName]});
  await p.mouse.click(s[0],s[1]);await p.waitForTimeout(80);
  if(!await p.evaluate(()=>/hit|miss|sunk/.test(document.querySelector('.sea.enemy button').className)))errs.push(L+': касание в угол рамки моря ('+s[2]+') не выстрелило');
+ // касание поля противника: прицел (клетка, строка и столбец), выстрел при отпускании, палец уведён с поля — отмена
+ {await p.waitForFunction(()=>!document.querySelector('.sea.enemy').classList.contains('locked'),null,{timeout:15000}).catch(()=>{});
+  const cdp=await ctx.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  const fresh=()=>p.evaluate(()=>{const B=[...document.querySelectorAll('.sea.enemy button')],G=document.querySelector('.sea.enemy').getBoundingClientRect();for(const i of [55,44,66,33,77,22,88]){if(!/hit|miss|sunk/.test(B[i].className)){const r=B[i].getBoundingClientRect();return{i,x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,out:G.top>60?G.top-40:G.bottom+40}}}return null});
+  const shots=()=>p.evaluate(()=>document.querySelectorAll('.sea.enemy button.hit,.sea.enemy button.miss,.sea.enemy button.sunk').length);
+  let f=await fresh(),n0=await shots();await T('touchStart',f.x,f.y);await p.waitForTimeout(60);
+  const hl=await p.evaluate(i=>{const B=[...document.querySelectorAll('.sea.enemy button')];return{aim:B.findIndex(e=>e.classList.contains('aim')),xr:B.filter(e=>e.classList.contains('xr')).length}},f.i);
+  if(hl.aim!==f.i||hl.xr!==19)errs.push(L+': касание клетки моря не показало прицел (aim '+hl.aim+' из '+f.i+', строка+столбец '+hl.xr+')');
+  await T('touchMove',f.x,f.out);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(100);
+  if((await shots())!==n0)errs.push(L+': палец уведён с поля моря, а выстрел сделан');
+  if(await p.evaluate(()=>document.querySelectorAll('.sea.enemy .aim,.sea.enemy .xr').length))errs.push(L+': подсветка прицела не снялась');
+  await T('touchStart',f.x,f.y);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(100);
+  if((await shots())===n0)errs.push(L+': отпускание пальца на клетке моря не выстрелило');}
  await p.evaluate(()=>{toMenu();openGame(games.find(g=>g.id==='flood'))});await p.waitForTimeout(350);
  const q=await p.evaluate(()=>{const c=document.querySelector('#stage canvas'),R=c.getBoundingClientRect(),h=R.height/14,B=[...document.querySelectorAll('.flood button')];
   const gaps=B.slice(0,5).map(b=>{const r=b.getBoundingClientRect();return[r.right+1.5,(r.top+r.bottom)/2]});return{cx:R.right-h/2,cy:R.bottom-h/2,h,gaps,t:document.elementFromPoint(gaps[0][0],gaps[0][1]).tagName}});
