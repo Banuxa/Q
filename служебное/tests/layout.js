@@ -154,6 +154,19 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
  if((await sc())===m0)errs.push(L+': касание клетки поля Заливки не сделало ход');
  m0=await sc();for(const [gx,gy] of q.gaps){if((await sc())!==m0)break;await p.mouse.click(gx,gy);await p.waitForTimeout(60)}
  if((await sc())===m0)errs.push(L+': касание между кнопками цвета ('+q.t+') не сделало ход');
+ // касание поля: предпросмотр (+N в счёте, клетки подсвечены), ход при отпускании, палец уведён с поля — отмена
+ await p.evaluate(()=>{toMenu();openGame(games.find(g=>g.id==='flood'))});await p.waitForTimeout(350);
+ {const cdp=await ctx.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  const R=await p.evaluate(()=>{const r=document.querySelector('#stage canvas').getBoundingClientRect();return{l:r.left,t:r.top,w:r.width,h:r.height}});
+  const px=await p.evaluate(()=>{const c=document.querySelector('#stage canvas'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data,k=c.width/14,col=i=>{const o=(((i/14|0)*k+k/2|0)*c.width+((i%14)*k+k/2|0))*4;return d[o]+','+d[o+1]+','+d[o+2]};
+   for(let i=1;i<196;i++)if(col(i)!==col(0))return i;return 1});
+  const cx=R.l+((px%14)+.5)*R.w/14,cy=R.t+((px/14|0)+.5)*R.h/14;
+  let m0=await sc();await T('touchStart',cx,cy);await p.waitForTimeout(60);let t=await sc();
+  if(!/^\+\d+ · /.test(t))errs.push(L+': касание поля Заливки не показало предпросмотр (счёт «'+t+'»)');
+  await T('touchMove',cx,R.t>60?R.t-40:R.t+R.h+40);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(80);
+  if((await sc())!==m0)errs.push(L+': палец уведён с поля Заливки, а ход сделан ('+(await sc())+')');
+  await T('touchStart',cx,cy);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(80);t=await sc();
+  if(t===m0||/\+/.test(t))errs.push(L+': отпускание пальца на поле Заливки не сделало ход ('+t+')');}
  console.log(L+': касания мимо клеток и по полю — проверено ('+s[2]+', '+q.t+')');await ctx.close()}
 // «Слова»: касание в промежуток между клавишами (в ряду и между рядами) печатает ближайшую букву
 for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});

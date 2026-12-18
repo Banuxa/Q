@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.9';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.10';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -370,7 +370,7 @@ const UK={
 "Пробежал: ":"Пробіг: ",
 "Коснись, чтобы начать":"Торкнись, щоб почати",
 "Перекрашивай угловую область, пока всё поле не станет одного цвета. На это даётся 25 ходов.":"Перефарбовуй кутову область, доки все поле не стане одного кольору. На це дається 25 ходів.",
-"Касайся цветных кнопок под полем или клетки нужного цвета на поле":"Торкайся кольорових кнопок під полем або клітинки потрібного кольору на полі",
+"Касайся цветных кнопок под полем или клетки нужного цвета на поле: под пальцем видно, какие клетки прибавятся, цвет берётся, когда палец отпущен":"Торкайся кольорових кнопок під полем або клітинки потрібного кольору на полі: під пальцем видно, які клітинки додадуться, колір береться, коли палець відпущено",
 "Цвет ":"Колір ",
 "Ходы закончились":"Ходи закінчилися","Поле залито":"Поле залите","перезарядка…":"перезаряджання…",
 "Получится в следующий раз":"Вийде наступного разу",
@@ -4219,11 +4219,18 @@ reg({id:'runner',full:'phone',name:ru('Прыгун'),tag:'Аркада',desc:ru
 <script>
 "use strict";
 /* ========== 13. Заливка ========== */
-reg({id:'flood',name:'Заливка',tag:'Головоломки',desc:ru('Перекрашивай угловую область, пока всё поле не станет одного цвета. На это даётся 25 ходов.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Касайся цветных кнопок под полем или клетки нужного цвета на поле'),start(a){
+reg({id:'flood',name:'Заливка',tag:'Головоломки',desc:ru('Перекрашивай угловую область, пока всё поле не станет одного цвета. На это даётся 25 ходов.'),lower:true,scoreLabel:ru('Ходы'),bestLabel:ru('Меньше всего ходов'),hint:ru('Касайся цветных кнопок под полем или клетки нужного цвета на поле: под пальцем видно, какие клетки прибавятся, цвет берётся, когда палец отпущен'),start(a){
   const N=14,S=26,LIM=25,PAL=[C.pink,C.amber,C.green,C.cyan,C.violet,'#f4f4fa'],{c,x}=a.canvas(N*S,N*S);
   let g=Array.from({length:N*N},()=>rnd(6)),moves=0,done=false;
   const row=a.el('div','flood');PAL.forEach((p,i)=>{const b=a.el('button','',row);b.type='button';b.style.background=p;b.setAttribute('aria-label',ru('Цвет ')+(i+1));b.onclick=()=>pick(i)});tileNear(row,[...row.children]);
-  a.on(c,'pointerdown',e=>{const p=a.pos(e,c,N*S,N*S),cx=(p.x/S)|0,cy=(p.y/S)|0;if(cx>=0&&cx<N&&cy>=0&&cy<N)pick(g[cy*N+cx])});
+  // мышь — ход сразу; касание — предпросмотр: клетки, которые прибавит этот цвет, мигают, ход при отпускании, увёл палец с поля — отмена
+  let pv=-1,pid=null;const cellAt=e=>{const p=a.pos(e,c,N*S,N*S),cx=Math.floor(p.x/S),cy=Math.floor(p.y/S),m=14*N*S/c.getBoundingClientRect().width;
+    if(p.x<-m||p.y<-m||p.x>N*S+m||p.y>N*S+m)return -1;return g[clamp(cy,0,N-1)*N+clamp(cx,0,N-1)]};
+  const setPv=v=>{if(v===pv)return;pv=v;draw()};
+  a.on(c,'pointerdown',e=>{if(done)return;const v=cellAt(e);if(e.pointerType!=='touch'){if(v>=0)pick(v);return}pid=e.pointerId;try{c.releasePointerCapture(pid)}catch(_){}setPv(v)});
+  a.on(window,'pointermove',e=>{if(e.pointerId===pid)setPv(cellAt(e))});
+  a.on(window,'pointerup',e=>{if(e.pointerId!==pid)return;pid=null;const v=cellAt(e);setPv(-1);if(v>=0)pick(v)});
+  a.on(window,'pointercancel',e=>{if(e.pointerId===pid){pid=null;setPv(-1)}});
   // своя (угловая) область обведена белым контуром — видно, что уже захвачено и с чем граничит
   const own=()=>{const m=new Uint8Array(N*N),st=[0];m[0]=1;while(st.length){const i=st.pop(),r=(i/N)|0,c=i%N;for(const j of[c>0?i-1:-1,c<N-1?i+1:-1,r>0?i-N:-1,r<N-1?i+N:-1])if(j>=0&&!m[j]&&g[j]===g[0]){m[j]=1;st.push(j)}}return m};
   const draw=()=>{g.forEach((v,i)=>{x.fillStyle=PAL[v];x.fillRect((i%N)*S,((i/N)|0)*S,S,S)});
@@ -4231,7 +4238,12 @@ reg({id:'flood',name:'Заливка',tag:'Головоломки',desc:ru('Пе
       if(c<N-1&&!m[i+1]){x.moveTo(X+S,Y);x.lineTo(X+S,Y+S)}if(r<N-1&&!m[i+N]){x.moveTo(X,Y+S);x.lineTo(X+S,Y+S)}
       if(c>0&&!m[i-1]){x.moveTo(X,Y);x.lineTo(X,Y+S)}if(r>0&&!m[i-N]){x.moveTo(X,Y);x.lineTo(X+S,Y)}}
     x.lineCap='round';x.lineWidth=4;x.strokeStyle='rgba(10,8,24,.55)';x.stroke();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();
-    a.score(moves+' / '+LIM)};
+    if(pv>=0&&pv!==g[0]){const add=gain(m,pv);x.save();x.lineWidth=2.5;x.strokeStyle='#fff';x.fillStyle='rgba(255,255,255,.4)';
+      add.forEach(i=>{const X=(i%N)*S,Y=((i/N)|0)*S;x.fillRect(X+4,Y+4,S-8,S-8);x.lineWidth=4;x.strokeStyle='rgba(10,8,24,.6)';x.strokeRect(X+4,Y+4,S-8,S-8);x.lineWidth=2;x.strokeStyle='#fff';x.strokeRect(X+4,Y+4,S-8,S-8)});x.restore();
+      a.score('+'+add.length+' · '+moves+' / '+LIM)}else a.score(moves+' / '+LIM)};
+  // какие клетки прибавятся к своей области, если перекрасить её в цвет v
+  const gain=(m,v)=>{const out=[],seen=new Uint8Array(N*N),st=[];for(let i=0;i<N*N;i++)if(m[i])st.push(i);
+    while(st.length){const i=st.pop(),r=(i/N)|0,c=i%N;for(const j of[c>0?i-1:-1,c<N-1?i+1:-1,r>0?i-N:-1,r<N-1?i+N:-1])if(j>=0&&!m[j]&&!seen[j]&&g[j]===v){seen[j]=1;out.push(j);st.push(j)}}return out};
   function pick(ci){if(done||ci===g[0])return;const old=g[0],st=[0],seen=new Set([0]);
     while(st.length){const i=st.pop();g[i]=ci;const r=(i/N)|0,c=i%N;for(const j of[c>0?i-1:-1,c<N-1?i+1:-1,r>0?i-N:-1,r<N-1?i+N:-1])if(j>=0&&!seen.has(j)&&g[j]===old){seen.add(j);st.push(j)}}
     moves++;draw();beep(300+ci*60,.05);
