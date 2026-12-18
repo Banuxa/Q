@@ -84,6 +84,22 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
   if(await tot()!==t0)errs.push('четыре в ряд '+vp.width+'×'+vp.height+': палец уведён с поля, а ход сделан');
   if(await p.evaluate(()=>document.querySelectorAll('.c4 .col,.c4 .gh1,.c4 .gh2').length))errs.push('четыре в ряд '+vp.width+'×'+vp.height+': подсветка осталась после отпускания')}
  console.log('четыре в ряд '+vp.width+'×'+vp.height+': касания мимо лунок, ход по отпусканию — проверено');await ctx.close()}
+// «Реверси»: касанием фишка ставится при отпускании; под пальцем видно клетку хода и фишки, что перевернутся; увёл палец с доски — хода нет
+for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});const L='реверси '+vp.width+'×'+vp.height;
+ await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.rv.mode','"two"')}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
+ await p.evaluate(()=>openGame(games.find(g=>g.id==='reversi')));await p.waitForTimeout(400);
+ const cdp=await ctx.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+ const at=i=>p.evaluate(i=>{const r=document.querySelectorAll('.rvb button')[i].getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},i);
+ const hl=()=>p.evaluate(()=>{const B=[...document.querySelectorAll('.rvb button')],f=c=>B.map((e,i)=>e.classList.contains(c)?i:-1).filter(i=>i>=0).join(',');return f('aim')+'/'+f('fl')});
+ let [x,y]=await at(0);await T('touchStart',x,y);await p.waitForTimeout(60);let h=await hl();if(h!=='/')errs.push(L+': подсветка на клетке без хода '+h);
+ [x,y]=await at(19);await T('touchMove',x,y);await p.waitForTimeout(60);h=await hl();if(h!=='19/27')errs.push(L+': под пальцем на d3 ждали 19/27, а '+h);
+ [x,y]=await at(37);await T('touchMove',x,y);await p.waitForTimeout(60);h=await hl();if(h!=='37/36')errs.push(L+': под пальцем на f5 ждали 37/36, а '+h);
+ await T('touchEnd');await p.waitForTimeout(300);let d=await p.evaluate(()=>cur.dbg());if(d.b[37]!==1||d.b[36]!==1||d.b[19]!==0||d.turn!==-1)errs.push(L+': фишка встала не там, где отпущен палец');
+ if(await hl()!=='/')errs.push(L+': подсветка осталась после отпускания');
+ const lg=await p.evaluate(()=>[...document.querySelectorAll('.rvb button')].findIndex(e=>e.classList.contains('tg')));[x,y]=await at(lg);await T('touchStart',x,y);await p.waitForTimeout(60);
+ const off=await p.evaluate(()=>{const R=document.querySelector('.rvb').getBoundingClientRect();return R.top>50?R.top-40:R.bottom+40});await T('touchMove',x,off);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(300);
+ d=await p.evaluate(()=>cur.dbg());if(d.turn!==-1||d.b[lg]!==0)errs.push(L+': палец уведён с доски, а ход сделан');
+ console.log(L+': ход по отпусканию, предпросмотр переворотов — проверено');await ctx.close()}
 // Крот и Повтори: касание в промежуток между кнопками или в скруглённый угол засчитывается ближайшей кнопке
 for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});const p=await ctx.newPage();const L=vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push('крот/повтори '+L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);

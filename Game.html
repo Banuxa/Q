@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.8';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.9';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -552,7 +552,7 @@ const UK={
 "Реверси":"Реверсі",
 "Зажимай ряды фишек соперника между своими, и они перевернутся в твой цвет. В конце побеждает тот, чьих фишек больше. Против компьютера, вдвоём или по сети.":"Затискай ряди фішок суперника між своїми, і вони перевернуться у твій колір. Наприкінці перемагає той, чиїх фішок більше. Проти комп’ютера, удвох або по мережі.",
 "Чёрные : Белые":"Чорні : Білі",
-"Касайся подсвеченных клеток: туда можно поставить фишку · если ходов нет, ход переходит сопернику · по сети создатель игры играет чёрными":"Торкайся підсвічених клітинок: туди можна поставити фішку · якщо ходів немає, хід переходить до суперника · по мережі творець гри грає чорними",
+"Коснись подсвеченной клетки и отпусти — там встанет фишка, обведены те, что перевернутся; увёл палец с доски — отмена · если ходов нет, ход переходит сопернику · по сети создатель игры играет чёрными":"Торкнись підсвіченої клітинки й відпусти — там стане фішка, обведено ті, що перевернуться; відвів палець з дошки — скасування · якщо ходів немає, хід переходить до суперника · по мережі творець гри грає чорними",
 "Ходят ":"Ходять ",
 "Твой ход (чёрные)":"Твій хід (чорні)",
 "Тебе некуда ходить":"Тобі нікуди ходити",
@@ -2079,6 +2079,8 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
 .chfly{position:fixed;z-index:50;display:grid;place-items:center;pointer-events:none;line-height:1;transition:transform .18s ease-out;margin:0}
 .rvb{gap:1px;background:#14492f;border-color:#14492f}
 .rvb button{background:#2c8a5a}
+.rvb{touch-action:none}.rvb button.aim{background:#3aa872}.rvb button.aim::after{content:"";position:absolute;width:80%;height:80%;border-radius:50%;opacity:.6;pointer-events:none}
+.rvb button.ak::after{background:#101226}.rvb button.aw::after{background:#fff}.rvb button.fl .rv{box-shadow:0 0 0 3px var(--amber),0 0 10px var(--amber)}
 .rv{width:80%;height:80%;border-radius:50%;pointer-events:none;transition:background .25s}
 .rv.k{background:radial-gradient(circle at 35% 30%,#5a5e80,#101226)}.rv.w{background:radial-gradient(circle at 35% 30%,#fff,#c9c5da)}
 /* cards */
@@ -5044,7 +5046,7 @@ reg({id:'nardy',name:ru('Нарды'),tag:ru('Настольные'),net:{key:'n
 <script>
 "use strict";
 /* ========== 23. Реверси ========== */
-reg({id:'reversi',name:ru('Реверси'),tag:ru('Настольные'),net:{key:'rv.mode',val:'net'},desc:ru('Зажимай ряды фишек соперника между своими, и они перевернутся в твой цвет. В конце побеждает тот, чьих фишек больше. Против компьютера, вдвоём или по сети.'),bestLabel:ru('Побед'),scoreLabel:ru('Чёрные : Белые'),hint:ru('Касайся подсвеченных клеток: туда можно поставить фишку · если ходов нет, ход переходит сопернику · по сети создатель игры играет чёрными'),start(a){
+reg({id:'reversi',name:ru('Реверси'),tag:ru('Настольные'),net:{key:'rv.mode',val:'net'},desc:ru('Зажимай ряды фишек соперника между своими, и они перевернутся в твой цвет. В конце побеждает тот, чьих фишек больше. Против компьютера, вдвоём или по сети.'),bestLabel:ru('Побед'),scoreLabel:ru('Чёрные : Белые'),hint:ru('Коснись подсвеченной клетки и отпусти — там встанет фишка, обведены те, что перевернутся; увёл палец с доски — отмена · если ходов нет, ход переходит сопернику · по сети создатель игры играет чёрными'),start(a){
   const mode=store.get('rv.mode','ai'),net=mode==='net';
   const row=a.el('div','row');[['ai',ru('Против компьютера')],['two',ru('Вдвоём')],['net',ru('По сети')]].forEach(([m,l])=>a.opt(l,row,()=>{store.set('rv.mode',m);openGame(cur)},mode===m?'on':''));
   const LVN=[ru('Новичок'),ru('Лёгкий'),ru('Средний'),ru('Сильный')],lvl=clamp(store.get('rv.lvl',1)|0,0,3),bkey=lvl===1?'reversi':'reversi'+(lvl+1);
@@ -5071,7 +5073,19 @@ reg({id:'reversi',name:ru('Реверси'),tag:ru('Настольные'),net:{
     for(const m of ms){const v=-nega(put(b,m,-1),1,d-1,-1e9,1e9)+(lvl<2?Math.random()*(lvl?20:60):0);if(v>bv){bv=v;bm=m}}return bm}
   const human=()=>mode==='two'||(net?turn===me:turn===1);
   const nm=s=>s>0?ru('чёрные'):ru('белые');
-  const cells=[];for(let i=0;i<64;i++){const e=a.el('button','',bd);e.type='button';e.setAttribute('aria-label',ru('Клетка ')+'abcdefgh'[i&7]+(8-(i>>3)));e.onclick=()=>tap(i);cells.push(e)}
+  const cells=[];for(let i=0;i<64;i++){const e=a.el('button','',bd);e.type='button';e.setAttribute('aria-label',ru('Клетка ')+'abcdefgh'[i&7]+(8-(i>>3)));e.onclick=()=>{if(!byTouch())tap(i)};cells.push(e)}
+  // касанием фишка ставится при отпускании: пока палец на доске, видно клетку хода и фишки, которые перевернутся; увёл палец с доски или на клетку без хода — отмена
+  let tAim=-1,tId=null,tEnd=-1e9;
+  const aimOff=()=>{tAim=-1;cells.forEach(e=>e.classList.remove('aim','ak','aw','fl'))};
+  const cellXY=(x,y)=>{const R=bd.getBoundingClientRect(),m=14;if(x<R.left-m||x>R.right+m||y<R.top-m||y>R.bottom+m)return -1;let k=-1,d=1e9;
+    cells.forEach((e,i)=>{const r=e.getBoundingClientRect(),q=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2);if(q<d){d=q;k=i}});return k};
+  const aimAt=(x,y)=>{const i=cellXY(x,y),t=i>=0&&!done&&!busy&&human()&&flips(b,i,turn).length?i:-1;if(t===tAim)return;aimOff();if(t<0)return;
+    tAim=t;cells[t].classList.add('aim',turn>0?'ak':'aw');flips(b,t,turn).forEach(k=>cells[k].classList.add('fl'));haptic(8)};
+  a.on(bd,'pointerdown',e=>{if(e.pointerType==='mouse'||tId!==null)return;tId=e.pointerId;try{bd.setPointerCapture(e.pointerId)}catch(_){}aimAt(e.clientX,e.clientY)});
+  a.on(bd,'pointermove',e=>{if(e.pointerId===tId)aimAt(e.clientX,e.clientY)});
+  a.on(bd,'pointerup',e=>{if(e.pointerId!==tId)return;tId=null;tEnd=performance.now();const i=tAim;aimOff();if(i>=0)tap(i)});
+  a.on(bd,'pointercancel',e=>{if(e.pointerId!==tId)return;tId=null;tEnd=performance.now();aimOff()});
+  const byTouch=()=>tId!==null||performance.now()-tEnd<700;
   function render(){const set=new Set(done||busy||!human()?[]:legal(b,turn));
     cells.forEach((e,i)=>{const want=b[i]?'rv '+(b[i]>0?'k':'w'):'';const f=e.firstChild;
       if(want&&(!f||f.className!==want)){e.textContent='';a.el('span',want,e)}else if(!want&&f)e.textContent='';
