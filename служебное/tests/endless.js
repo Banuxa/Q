@@ -31,11 +31,12 @@ const score=async()=>+(await p.textContent('#score'));
 
 // Колбы: почти решённый уровень — последний ход завершает его, открывается уровень 2; отмена хода
 {const t=[[0,0,0,1],[1,1,1],[2,2,2,2],[0],[]];await p.evaluate(t=>store.set('srt.save',{lvl:1,t,start:t,hist:[],extra:false}),t);await open('sort');
- // колбы в один ряд: тап по центру колбы i
- const tx=i=>{const n=5,tw=Math.min(52,(360-16)/n-8),gap=(360-n*tw)/(n+1);return gap+i*(tw+gap)+tw/2};
- await tap(360,420,tx(0),300);await tap(360,420,tx(4),300);let d=await dbg();ok(d.S.t[4].join()==='1'&&d.S.t[0].join()==='0,0,0','Колбы: ход '+JSON.stringify(d.S.t));
+ // колбы в один ряд: тап по низу колбы i (раскладка — из игры; в высоком портрете поле 360×540)
+ const L0=(await dbg()).L,H0=(await dbg()).H;ok(H0===540,'Колбы: в портрете 360×720 поле не выше '+H0);
+ const tc=i=>tap(360,H0,L0[i].x+L0[i].w/2,L0[i].y+L0[i].h-20);
+ await tc(0);await tc(4);let d=await dbg();ok(d.S.t[4].join()==='1'&&d.S.t[0].join()==='0,0,0','Колбы: ход '+JSON.stringify(d.S.t));
  await p.click('#stage button:has-text("↶ Отменить ход")');d=await dbg();ok(d.S.t[0].join()==='0,0,0,1','Колбы: отмена');
- await tap(360,420,tx(0),300);await tap(360,420,tx(1),300);await tap(360,420,tx(3),300);await tap(360,420,tx(0),300);await p.waitForTimeout(1500);
+ await tc(0);await tc(1);await tc(3);await tc(0);await p.waitForTimeout(1500);
  d=await dbg();ok(d.S.lvl===2,'Колбы: уровень не пройден '+JSON.stringify(d.S.lvl));ok((await score())===2,'Колбы: уровень на панели');
  await p.click('#stage button:has-text("＋ Колба")');d=await dbg();ok(d.S.extra&&d.S.t.filter(x=>!x.length).length===3,'Колбы: + колба');console.log('Колбы: уровень',d.S.lvl,'колб',d.S.t.length)}
 // Колбы: 12 колб в два ряда целиком на поле (раньше низ второго ряда уходил за край); касание колбы нижнего ряда выбирает её
@@ -82,5 +83,15 @@ const score=async()=>+(await p.textContent('#score'));
 {await open('slice');await drag(360,560,[[20,520],[40,520]],2);let cutN=0;
  for(let t=0;t<200&&cutN<3;t++){const d=await dbg();const o=d.obs.find(o=>!o.bomb&&o.y<460&&o.y>80);if(o){await drag(360,560,[[o.x,Math.max(5,o.y-170)],[o.x,Math.min(555,o.y+170)]],10);cutN++}await p.waitForTimeout(40)}
  const d=await dbg();ok(d.score>=1,'Нарезка: ничего не разрезано '+JSON.stringify({s:d.score,cut:cutN}));console.log('Нарезка: разрезано',d.score)}
+
+// Колбы в ландшафте телефона 720×290: 12 колб — один ряд, поле шире, колбы крупнее, касание колбы работает
+{const c2=await b.newContext({viewport:{width:720,height:290},isMobile:true,hasTouch:true});await c2.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});
+ const q=await c2.newPage();q.on('pageerror',e=>errs.push('ландшафт: '+e.message));await q.goto(PAGE);await q.waitForFunction(()=>window.__ready);
+ await q.evaluate(()=>{const t=[];for(let k=0;k<10;k++)t.push([k,(k+1)%10,k,(k+2)%10]);t.push([],[]);store.set('srt.save',{lvl:8,t,start:t,hist:[],extra:false});openGame(games.find(g=>g.id==='sort'))});await q.waitForTimeout(400);
+ const r=await q.evaluate(()=>{const c=document.querySelector('#stage canvas').getBoundingClientRect(),d=cur.dbg();return{L:d.L,H:d.H,cw:c.width,ch:c.height,cx:c.x,cy:c.y,vh:innerHeight}});
+ ok(r.L.every(o=>o.y===r.L[0].y&&o.y>=20&&o.y+o.h<=r.H),'Колбы ландшафт: не один ряд '+JSON.stringify(r.L.map(o=>Math.round(o.y))));
+ const tw=r.L[0].w*r.cw/640;ok(tw>=27,'Колбы ландшафт: колбы мелкие '+tw.toFixed(1));ok(r.cy+r.ch<=r.vh,'Колбы ландшафт: поле за краем');
+ const b5=r.L[5];await q.mouse.click(r.cx+(b5.x+b5.w/2)*r.cw/640,r.cy+(b5.y+b5.h-15)*r.ch/r.H);ok((await q.evaluate(()=>cur.dbg().sel))===5,'Колбы ландшафт: касание колбы');
+ await c2.close();console.log('Колбы ландшафт: ширина колбы',tw.toFixed(1),'px')}
 
 await b.close();console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Бесконечные игры: всё в порядке');process.exitCode=errs.length?1:0})();

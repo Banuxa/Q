@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.13';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.14';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -7976,13 +7976,15 @@ reg({id:'sort',name:ru('Колбы'),tag:'Головоломки',desc:ru('Ра�
     let t;do{shuffle(balls);t=[];for(let k=0;k<n;k++)t.push(balls.slice(k*CAP,k*CAP+CAP))}while(t.some(tb=>tb.every(b=>b===tb[0])));t.push([],[]);return{lvl,t,start:t.map(tb=>tb.slice()),hist:[],extra:false}}
   if(!S||!S.t)S=deal(a.again&&store.get('srt.save',null)?store.get('srt.save').lvl:1);
   const save=()=>store.set('srt.save',S);save();
-  const W=360,H=420,{c,x}=a.canvas(W,H,60);
+  // телефон: в высоком портрете поле выше (было ≈ 120 px пустоты, а шарики на двух рядах мелкие), в ландшафте шире — все колбы в один ряд
+  const LAND=devMode==='phone'&&innerWidth>innerHeight*1.2,TALL=devMode==='phone'&&!LAND&&innerHeight>=620,PER=LAND?13:6;
+  const W=LAND?640:360,H=LAND?300:TALL?540:420,{c,x}=a.canvas(W,H,60);reLand(a,LAND,()=>save());
   const row=a.el('div','row'),bU=a.btn(ru('↶ Отменить ход'),row,()=>undo()),bX=a.btn(ru('＋ Колба'),row,()=>addTube()),bR=a.btn(ru('Сначала'),row,()=>{S.t=S.start.map(tb=>tb.slice());S.hist=[];S.extra=false;sel=-1;save();upd()});
   let sel=-1,won=false,anim=[];
   const upd=()=>{a.score(S.lvl);bU.disabled=!S.hist.length;bX.disabled=S.extra||won};
   // два ряда колб должны целиком поместиться по высоте (раньше с 7 колб низ второго ряда уходил за край поля)
   const TOP=34,BOT=6,RG=28;
-  function lay(){const n=S.t.length,rows=n>6?2:1,per=Math.ceil(n/rows),tw=Math.min(52,(W-16)/per-8,((H-TOP-BOT-RG*(rows-1))/rows-18)/(CAP*.92)),th=CAP*tw*.92+18,out=[];
+  function lay(){const n=S.t.length,rows=n>PER?2:1,per=Math.ceil(n/rows),tw=Math.min(52,(W-16)/per-8,((H-TOP-BOT-RG*(rows-1))/rows-18)/(CAP*.92)),th=CAP*tw*.92+18,out=[];
     const y0=TOP+(H-TOP-BOT-rows*th-RG*(rows-1))/2;
     for(let i=0;i<n;i++){const r=Math.floor(i/per),k=i%per,cnt=r<rows-1?per:n-per*(rows-1),gap=(W-cnt*tw)/(cnt+1);out.push({x:gap+k*(tw+gap),y:y0+r*(th+RG),w:tw,h:th,ht:r?RG/2:30,hb:r<rows-1?RG/2:10})}return out}
   const topRun=tb=>{if(!tb.length)return 0;let k=1;while(k<tb.length&&tb[tb.length-1-k]===tb[tb.length-1])k++;return k};
