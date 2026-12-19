@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.11';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.12';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -491,7 +491,7 @@ const UK={
 "Флот из 10 кораблей против компьютера. Попал, значит стреляешь ещё раз. Потопи всех первым.":"Флот із 10 кораблів проти комп’ютера. Влучив — отже, стріляєш ще раз. Потопи всіх першим.",
 "Выстрелы":"Постріли",
 "Меньше всего выстрелов":"Найменше пострілів",
-"Расставь флот случайно или вручную · в бою коснись клетки поля противника и отпусти — выстрел; пока палец на поле, видны строка и столбец прицела, увёл палец с поля — отмена · ✕ попадание, • промах":"Розстав флот випадково або вручну · у бою торкнись клітинки поля суперника й відпусти — постріл; поки палець на полі, видно рядок і стовпець прицілу, відвів палець з поля — скасування · ✕ влучання, • промах",
+"Расставь флот случайно или вручную (касанием видно, где встанет корабль: зелёный — можно, красный — нельзя) · в бою коснись клетки поля противника и отпусти — выстрел; пока палец на поле, видны строка и столбец прицела, увёл палец с поля — отмена · ✕ попадание, • промах":"Розстав флот випадково або вручну (дотиком видно, де стане корабель: зелений — можна, червоний — ні) · у бою торкнись клітинки поля суперника й відпусти — постріл; поки палець на полі, видно рядок і стовпець прицілу, відвів палець з поля — скасування · ✕ влучання, • промах",
 "↻ Случайно":"↻ Випадково",
 "Расставить вручную":"Розставити вручну",
 "В бой!":"У бій!",
@@ -502,7 +502,7 @@ const UK={
 "Клетка ":"Клітинка ",
 "Кораблей на плаву: ":"Кораблів на плаву: ",
 "Расставь флот: «Случайно» или «Расставить вручную», потом «В бой!»":"Розстав флот: «Випадково» або «Розставити вручну», потім «У бій!»",
-"Выбери корабль, затем коснись клетки на своём поле. Касание корабля убирает его":"Вибери корабель, потім торкнись клітинки на своєму полі. Дотик до корабля прибирає його",
+"Выбери корабль, коснись своего поля и отпусти на зелёном. Касание корабля убирает его":"Вибери корабель, торкнись свого поля й відпусти на зеленому. Дотик до корабля прибирає його",
 "Флот расставлен, жми «В бой!»":"Флот розставлено, тисни «У бій!»",
 "Ждём, пока соперник расставит флот…":"Чекаємо, доки суперник розставить флот…",
 "Твой выстрел":"Твій постріл",
@@ -2253,6 +2253,7 @@ html[data-mode=monitor] .domino{width:min(860px,calc(100vw - 120px))}
 .sea button.sunk{background:#7d2a44;color:#ffd0dc}
 .sea button.miss{background:#141d45;color:var(--dim)}
 .sea.locked{opacity:.7}
+.sea.placing{touch-action:none}.sea button.gok{background:#3aa872;box-shadow:0 0 0 2px #fff}.sea button.gbad{background:var(--pink);opacity:.75}.sea button.gdel{background:#7d2a44;box-shadow:inset 0 0 0 2px var(--pink)}
 .sea.enemy{touch-action:none}.sea.enemy button.xr{box-shadow:inset 0 0 0 2px #ffd16688}.sea.enemy button.aim{background:var(--amber);box-shadow:0 0 0 2px #fff,0 0 12px var(--amber)}
 /* RPG */
 .wrap.w-rpg{max-width:none}
@@ -4701,7 +4702,7 @@ reg({id:'chess',name:ru('Шахматы'),tag:ru('Настольные'),net:{ke
 <script>
 "use strict";
 /* ========== 21. Морской бой ========== */
-reg({id:'sea',name:ru('Морской бой'),tag:ru('Настольные'),net:{key:'sea.mode',val:'net'},desc:ru('Флот из 10 кораблей против компьютера. Попал, значит стреляешь ещё раз. Потопи всех первым.'),lower:true,scoreLabel:ru('Выстрелы'),bestLabel:ru('Меньше всего выстрелов'),hint:ru('Расставь флот случайно или вручную · в бою коснись клетки поля противника и отпусти — выстрел; пока палец на поле, видны строка и столбец прицела, увёл палец с поля — отмена · ✕ попадание, • промах'),start(a){
+reg({id:'sea',name:ru('Морской бой'),tag:ru('Настольные'),net:{key:'sea.mode',val:'net'},desc:ru('Флот из 10 кораблей против компьютера. Попал, значит стреляешь ещё раз. Потопи всех первым.'),lower:true,scoreLabel:ru('Выстрелы'),bestLabel:ru('Меньше всего выстрелов'),hint:ru('Расставь флот случайно или вручную (касанием видно, где встанет корабль: зелёный — можно, красный — нельзя) · в бою коснись клетки поля противника и отпусти — выстрел; пока палец на поле, видны строка и столбец прицела, увёл палец с поля — отмена · ✕ попадание, • промах'),start(a){
   const SH=[4,3,3,2,2,2,1,1,1,1];
   function place(){for(;;){const g=Array(100).fill(0),ships=[];let ok=true;
     for(const L of SH){let placed=false;for(let t=0;t<300&&!placed;t++){const h=Math.random()<.5,r=rnd(h?10:11-L),c=rnd(h?11-L:10);
@@ -4737,7 +4738,7 @@ reg({id:'sea',name:ru('Морской бой'),tag:ru('Настольные'),ne
   a.el('h3','',f1,ru('Твой флот'));const seaMe=a.el('div','sea',f1);const leftMe=a.el('div','left',f1);
   a.el('h3','',f2,'Противник');const seaFoe=a.el('div','sea enemy',f2);const leftFoe=a.el('div','left',f2);
   const cm=[],cf=[];
-  for(let i=0;i<100;i++){const e=a.el('button','',seaMe);e.type='button';e.tabIndex=-1;e.onclick=()=>placeAt(i);cm.push(e);
+  for(let i=0;i<100;i++){const e=a.el('button','',seaMe);e.type='button';e.tabIndex=-1;e.onclick=()=>{if(!byTouchMe())placeAt(i)};cm.push(e);
     const f=a.el('button','',seaFoe);f.type='button';f.setAttribute('aria-label',ru('Клетка ')+'АБВГДЕЖЗИК'[i%10]+(((i/10)|0)+1));f.onclick=()=>{if(!byTouch())shoot(i)};cf.push(f)}
   tileNear(seaMe,cm);tileNear(seaFoe,cf);
   // касанием выстрел при отпускании: пока палец на поле противника, подсвечены клетка прицела, её строка и столбец; клетка, куда уже стреляли, или палец уведён с поля — отмена
@@ -4751,6 +4752,20 @@ reg({id:'sea',name:ru('Морской бой'),tag:ru('Настольные'),ne
   a.on(seaFoe,'pointerup',e=>{if(e.pointerId!==tId)return;tId=null;tEnd=performance.now();const i=tAim;aimOff();if(i>=0)shoot(i)});
   a.on(seaFoe,'pointercancel',e=>{if(e.pointerId!==tId)return;tId=null;tEnd=performance.now();aimOff()});
   const byTouch=()=>tId!==null||performance.now()-tEnd<700;
+  // ручная расстановка касанием: пока палец на своём поле, виден призрак корабля (зелёный — встанет, красный — нельзя), касание корабля подсвечивает, что уберётся; ставится при отпускании, палец уведён с поля — отмена
+  let gAt=-1,gId=null,gEnd=-1e9;
+  const ghostOff=()=>{gAt=-1;cm.forEach(e=>e.classList.remove('gok','gbad','gdel'))};
+  const ghostAt=(x,y)=>{const R=seaMe.getBoundingClientRect(),m=14;let i=-1;if(x>=R.left-m&&x<=R.right+m&&y>=R.top-m&&y<=R.bottom+m)i=nearIdx(cm,x,y);
+    if(phase!=='place'||!manual)i=-1;if(i===gAt)return;ghostOff();if(i<0)return;gAt=i;const id=me.g[i];
+    if(id){me.ships[id-1].cells.forEach(c=>cm[c].classList.add('gdel'));haptic(8);return}
+    if(!left.length)return;const L=left[sel],r=(i/10)|0,c=i%10,fit=horiz?c+L<=10:r+L<=10,cs=[];
+    for(let k=0;k<L;k++){const y=horiz?r:r+k,x2=horiz?c+k:c;if(y<10&&x2<10)cs.push(y*10+x2)}
+    const ok=fit&&touches(cs,me.g);cs.forEach(c=>cm[c].classList.add(ok?'gok':'gbad'));haptic(8)};
+  a.on(seaMe,'pointerdown',e=>{if(e.pointerType==='mouse'||gId!==null||phase!=='place'||!manual)return;gId=e.pointerId;try{seaMe.setPointerCapture(e.pointerId)}catch(_){}ghostAt(e.clientX,e.clientY)});
+  a.on(seaMe,'pointermove',e=>{if(e.pointerId===gId)ghostAt(e.clientX,e.clientY)});
+  a.on(seaMe,'pointerup',e=>{if(e.pointerId!==gId)return;gId=null;gEnd=performance.now();const i=gAt;ghostOff();if(i>=0)placeAt(i)});
+  a.on(seaMe,'pointercancel',e=>{if(e.pointerId!==gId)return;gId=null;gEnd=performance.now();ghostOff()});
+  const byTouchMe=()=>gId!==null||performance.now()-gEnd<700;
   function fire(side,sh,i){const id=side.g[i];if(id){sh[i]=2;const s=side.ships[id-1];s.hits++;
       if(s.hits===s.cells.length){s.sunk=true;s.cells.forEach(j=>{const R=(j/10)|0,C=j%10;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const y=R+dr,x=C+dc;if(y>=0&&y<10&&x>=0&&x<10&&!sh[y*10+x])sh[y*10+x]=1}});return'sunk'}return'hit'}
     sh[i]=1;return'miss'}
@@ -4762,7 +4777,7 @@ reg({id:'sea',name:ru('Морской бой'),tag:ru('Настольные'),ne
     leftMe.textContent=ru('Кораблей на плаву: ')+alive(me);leftFoe.textContent=ru('Кораблей на плаву: ')+(net?foeAlive:alive(foe));a.score(shots);
     rotB.hidden=!(phase==='place'&&manual);tray.hidden=!(phase==='place'&&manual&&left.length);seaMe.classList.toggle('placing',phase==='place'&&manual);
     if(phase==='place'){tray.innerHTML='';left.forEach((L,k)=>a.btn('▮'.repeat(L),tray,()=>{sel=k;render()},k===sel?'on':''));
-      status.textContent=!manual?ru('Расставь флот: «Случайно» или «Расставить вручную», потом «В бой!»'):left.length?ru('Выбери корабль, затем коснись клетки на своём поле. Касание корабля убирает его'):ru('Флот расставлен, жми «В бой!»')}else if(phase==='wait')status.textContent=ru('Ждём, пока соперник расставит флот…');else if(phase==='play')status.textContent=turn==='me'?ru('Твой выстрел'):turn==='wait'?ru('Летит снаряд…'):net?ru('Стреляет соперник…'):ru('Стреляет компьютер…')}
+      status.textContent=!manual?ru('Расставь флот: «Случайно» или «Расставить вручную», потом «В бой!»'):left.length?ru('Выбери корабль, коснись своего поля и отпусти на зелёном. Касание корабля убирает его'):ru('Флот расставлен, жми «В бой!»')}else if(phase==='wait')status.textContent=ru('Ждём, пока соперник расставит флот…');else if(phase==='play')status.textContent=turn==='me'?ru('Твой выстрел'):turn==='wait'?ru('Летит снаряд…'):net?ru('Стреляет соперник…'):ru('Стреляет компьютер…')}
   function shoot(i){if(phase!=='play'||turn!=='me'||sF[i])return;shots++;if(net){turn='wait';a.score(shots);a.send({shot:i});render();return}const r=fire(foe,sF,i);
     beep(r==='miss'?220:r==='sunk'?880:600,r==='sunk'?.25:.08,r==='miss'?'sine':'square');
     if(!alive(foe)){phase='end';render();a.finish(ru('Победа!'),ru('Флот противника потоплен за ')+shots+ru(' выстрелов'),shots);return}

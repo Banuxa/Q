@@ -142,6 +142,23 @@ for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await
 for(const vp of [{width:720,height:290},{width:360,height:720}]){const ctx=await b.newContext({viewport:vp,isMobile:true,hasTouch:true});
  await ctx.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"');localStorage.setItem('arc.sea.mode','"ai"')}catch(e){}});const p=await ctx.newPage();const L='морской бой/заливка '+vp.width+'×'+vp.height;p.on('pageerror',e=>errs.push(L+': '+e.message));await p.goto(PAGE);await p.waitForFunction(()=>window.__ready);
  await p.evaluate(()=>openGame(games.find(g=>g.id==='sea')));await p.waitForTimeout(350);
+ // ручная расстановка касанием: призрак корабля (зелёный — встанет, красный — нельзя), ставится при отпускании, палец уведён с поля — отмена
+ {await p.evaluate(()=>{[...document.querySelectorAll('#stage button')].find(x=>/Расставить вручную/.test(x.textContent)).click()});await p.waitForTimeout(100);
+  const cdp=await ctx.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  const at=i=>p.evaluate(i=>{const G=document.querySelector('.sea:not(.enemy)');G.scrollIntoView({block:'center'});const g=G.getBoundingClientRect(),r=G.children[i].getBoundingClientRect();return{x:(r.left+r.right)/2,y:(r.top+r.bottom)/2,out:g.top>60?g.top-40:g.bottom+40}},i);
+  const cnt=()=>p.evaluate(()=>{const B=[...document.querySelectorAll('.sea:not(.enemy) button')],n=c=>B.filter(e=>e.classList.contains(c)).length;return{ok:n('gok'),bad:n('gbad'),del:n('gdel'),ship:n('ship')}});
+  let c=await at(0);await T('touchStart',c.x,c.y);await p.waitForTimeout(60);let h=await cnt();
+  if(h.ok!==4)errs.push(L+': касание клетки при расстановке не показало призрак корабля (зелёных '+h.ok+' из 4)');
+  await T('touchMove',c.x,c.out);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(100);h=await cnt();
+  if(h.ship||h.ok)errs.push(L+': палец уведён с поля, а корабль поставлен или призрак остался');
+  c=await at(0);await T('touchStart',c.x,c.y);await p.waitForTimeout(60);await T('touchEnd');await p.waitForTimeout(100);
+  if((await cnt()).ship!==4)errs.push(L+': отпускание пальца не поставило корабль');
+  c=await at(10);await T('touchStart',c.x,c.y);await p.waitForTimeout(60);h=await cnt();
+  if(h.bad!==3||h.ok)errs.push(L+': корабль вплотную к другому не показан красным (красных '+h.bad+' из 3)');
+  await T('touchEnd');await p.waitForTimeout(100);if((await cnt()).ship!==4)errs.push(L+': корабль вплотную к другому поставлен');
+  c=await at(2);await T('touchStart',c.x,c.y);await p.waitForTimeout(60);if((await cnt()).del!==4)errs.push(L+': касание корабля не подсветило, что уберётся');
+  await T('touchEnd');await p.waitForTimeout(100);if((await cnt()).ship)errs.push(L+': отпускание на корабле не убрало его');
+  await cdp.detach()}
  await p.evaluate(()=>{const B=[...document.querySelectorAll('#stage button')];(B.find(x=>/Случайно/.test(x.textContent))||{click(){}}).click();B.find(x=>/В бой/.test(x.textContent)).click()});await p.waitForTimeout(150);
  const s=await p.evaluate(()=>{const G=document.querySelector('.sea.enemy');G.scrollIntoView({block:'center'});const R=G.getBoundingClientRect();return[R.left+2,R.top+2,document.elementFromPoint(R.left+2,R.top+2).tagName]});
  await p.mouse.click(s[0],s[1]);await p.waitForTimeout(80);
