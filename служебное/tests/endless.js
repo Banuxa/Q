@@ -38,6 +38,12 @@ const score=async()=>+(await p.textContent('#score'));
  await tap(360,420,tx(0),300);await tap(360,420,tx(1),300);await tap(360,420,tx(3),300);await tap(360,420,tx(0),300);await p.waitForTimeout(1500);
  d=await dbg();ok(d.S.lvl===2,'Колбы: уровень не пройден '+JSON.stringify(d.S.lvl));ok((await score())===2,'Колбы: уровень на панели');
  await p.click('#stage button:has-text("＋ Колба")');d=await dbg();ok(d.S.extra&&d.S.t.filter(x=>!x.length).length===3,'Колбы: + колба');console.log('Колбы: уровень',d.S.lvl,'колб',d.S.t.length)}
+// Колбы: 12 колб в два ряда целиком на поле (раньше низ второго ряда уходил за край); касание колбы нижнего ряда выбирает её
+{const t=[];for(let k=0;k<10;k++)t.push([k,(k+1)%10,k,(k+2)%10]);t.push([],[]);await p.evaluate(t=>store.set('srt.save',{lvl:8,t,start:t,hist:[],extra:false}),t);await open('sort');
+ let d=await dbg();ok(d.L.length===12&&d.L.every(b=>b.y>=20&&b.y+b.h<=d.H),'Колбы: два ряда не помещаются '+JSON.stringify(d.L.map(b=>[Math.round(b.y),Math.round(b.y+b.h)])));
+ ok(d.L[0].y+d.L[0].h<d.L[6].y,'Колбы: ряды налезают');
+ const b7=d.L[7];await tap(360,d.H,b7.x+b7.w/2,b7.y+b7.h-10);d=await dbg();ok(d.sel===7,'Колбы: касание низа колбы во втором ряду '+d.sel);
+ await tap(360,d.H,d.L[1].x+d.L[1].w/2,d.L[1].y+d.L[1].h+d.L[1].hb-3);d=await dbg();ok(d.sel===1||d.sel===-1&&d.S.hist.length===0,'Колбы: касание под колбой первого ряда '+d.sel)}
 
 // Цветные линии: четыре в ряд + пятый шарик подкатывается → линия исчезает, +10
 {const g=Array(81).fill(0);for(let q=0;q<4;q++)g[q]=1;g[40]=1;g[80]=2;await p.evaluate(g=>store.set('ln.save',{g,nx:[3,3,3],s:0}),g);await open('lines');

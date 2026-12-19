@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.12';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.13';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -7980,21 +7980,24 @@ reg({id:'sort',name:ru('Колбы'),tag:'Головоломки',desc:ru('Ра�
   const row=a.el('div','row'),bU=a.btn(ru('↶ Отменить ход'),row,()=>undo()),bX=a.btn(ru('＋ Колба'),row,()=>addTube()),bR=a.btn(ru('Сначала'),row,()=>{S.t=S.start.map(tb=>tb.slice());S.hist=[];S.extra=false;sel=-1;save();upd()});
   let sel=-1,won=false,anim=[];
   const upd=()=>{a.score(S.lvl);bU.disabled=!S.hist.length;bX.disabled=S.extra||won};
-  function lay(){const n=S.t.length,rows=n>6?2:1,per=Math.ceil(n/rows),tw=Math.min(52,(W-16)/per-8),th=CAP*tw*.92+18,out=[];
-    for(let i=0;i<n;i++){const r=Math.floor(i/per),k=i%per,cnt=r<rows-1?per:n-per*(rows-1),gap=(W-cnt*tw)/(cnt+1);out.push({x:gap+k*(tw+gap),y:rows===1?(H-th)/2+20:(r?H/2+30:40),w:tw,h:th})}return out}
+  // два ряда колб должны целиком поместиться по высоте (раньше с 7 колб низ второго ряда уходил за край поля)
+  const TOP=34,BOT=6,RG=28;
+  function lay(){const n=S.t.length,rows=n>6?2:1,per=Math.ceil(n/rows),tw=Math.min(52,(W-16)/per-8,((H-TOP-BOT-RG*(rows-1))/rows-18)/(CAP*.92)),th=CAP*tw*.92+18,out=[];
+    const y0=TOP+(H-TOP-BOT-rows*th-RG*(rows-1))/2;
+    for(let i=0;i<n;i++){const r=Math.floor(i/per),k=i%per,cnt=r<rows-1?per:n-per*(rows-1),gap=(W-cnt*tw)/(cnt+1);out.push({x:gap+k*(tw+gap),y:y0+r*(th+RG),w:tw,h:th,ht:r?RG/2:30,hb:r<rows-1?RG/2:10})}return out}
   const topRun=tb=>{if(!tb.length)return 0;let k=1;while(k<tb.length&&tb[tb.length-1-k]===tb[tb.length-1])k++;return k};
   function move(f,t){const A=S.t[f],B=S.t[t];if(f===t||!A.length||B.length>=CAP)return false;const col=A[A.length-1];if(B.length&&B[B.length-1]!==col)return false;
     const k=Math.min(topRun(A),CAP-B.length);S.hist.push([f,t,k]);for(let i=0;i<k;i++)B.push(A.pop());return true}
   function undo(){const h=S.hist.pop();if(!h)return;const [f,t,k]=h;for(let i=0;i<k;i++)S.t[f].push(S.t[t].pop());sel=-1;save();upd()}
   function addTube(){if(S.extra||won)return;S.extra=true;S.t.push([]);S.hist=[];save();upd()}
-  cur.dbg=()=>({S,sel,won});
+  cur.dbg=()=>({S,sel,won,L:lay(),H});
   const solved=()=>S.t.every(tb=>!tb.length||(tb.length===CAP&&tb.every(b=>b===tb[0])));
   function tap(i){if(won)return;if(sel<0){if(S.t[i].length){sel=i;beep(500,.03)}return}
     if(i===sel){sel=-1;return}
     if(move(sel,i)){beep(420,.05,'triangle');sel=-1;save();upd();if(solved()){won=true;a.best(S.lvl);beep(660,.1);a.after(120,()=>beep(880,.15,'triangle'));
       a.after(1100,()=>{S=deal(S.lvl+1);won=false;save();upd()})}}
     else{beep(180,.05);sel=S.t[i].length?i:-1}}
-  a.on(c,'pointerdown',e=>{const P=a.pos(e,c,W,H),L=lay();for(let i=0;i<L.length;i++){const b=L[i];if(P.x>b.x-6&&P.x<b.x+b.w+6&&P.y>b.y-30&&P.y<b.y+b.h+10)return tap(i)}if(sel>=0)sel=-1});
+  a.on(c,'pointerdown',e=>{const P=a.pos(e,c,W,H),L=lay();for(let i=0;i<L.length;i++){const b=L[i];if(P.x>b.x-6&&P.x<b.x+b.w+6&&P.y>b.y-b.ht&&P.y<b.y+b.h+b.hb)return tap(i)}if(sel>=0)sel=-1});
   let kc=0;a.key(code=>{const n=S.t.length;if(code==='ArrowLeft')kc=(kc+n-1)%n;else if(code==='ArrowRight')kc=(kc+1)%n;else if(code==='Enter'||code==='Space')tap(kc);else if(code==='KeyZ'||code==='Backspace')undo()});
   upd();
   a.loop(()=>{x.fillStyle=C.bg;x.fillRect(0,0,W,H);const L=lay();
