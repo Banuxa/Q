@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.16';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.17';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1912,6 +1912,12 @@ html.ingame[data-mode=phone] .wrap{padding:4px max(6px,env(safe-area-inset-right
  [data-mode=phone] .g2048{width:calc(100vh - 50px)}
  [data-mode=phone] .mines{--mres:44px}
  html.ingame[data-mode=phone] .ctab{width:calc(100vw - 80px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+ /* Косынка: кнопки и счёт колонкой справа от стола — по высоте карты крупнее */
+ html.ingame[data-mode=phone] #stage.cside{display:grid;grid-template-columns:auto 118px;grid-template-rows:auto auto 1fr;column-gap:8px;row-gap:8px;align-items:start;justify-content:center}
+ html.ingame[data-mode=phone] #stage.cside>.ctab{grid-column:1;grid-row:1/4;width:calc(100vw - 206px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+ html.ingame[data-mode=phone] #stage.cside>.row{grid-column:2;grid-row:1;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-top:6px}
+ html.ingame[data-mode=phone] #stage.cside>.row .btn{padding:8px 6px;font-size:15px}
+ html.ingame[data-mode=phone] #stage.cside>.status{grid-column:2;grid-row:2;font-size:13px;line-height:1.35}
 }
 #stage.land{display:grid;grid-template-columns:auto auto;grid-auto-flow:row dense;align-content:start;justify-content:center;justify-items:center;align-items:center;column-gap:18px;row-gap:8px}
 #stage.land>*{grid-column:2;max-width:min(50vw,340px)}
@@ -3119,7 +3125,7 @@ function openGame(g,remote){
   $('#gname').textContent=$('#mname').textContent=g.name;favBtn();$('#hint').textContent=$('#mhint').textContent=g.hint||'';menuOpen(false);document.documentElement.classList.add('ingame');applyFull();
   if(devMode==='phone'&&autoFs&&(!navigator.userActivation||navigator.userActivation.isActive))goFull();
   $('#slabel').textContent=g.scoreLabel||ru('Счёт');$('#blabel').textContent=g.bestLabel||'Рекорд';numLen($('#score'),'0');
-  stage.innerHTML='';stage.classList.remove('cards');clearOpts();
+  stage.innerHTML='';stage.classList.remove('cards','cside');clearOpts();
   api=makeApi(g);api.again=againReq;againReq=false;api.showBest();try{g.start(api)}catch(e){gameCrash(e);return}if(devMode==='phone'||isFull())liftOpts();fitStage();setTimeout(fitSoon,150);
   if(netNow){netGameOpen=g.id;if(!remote||(NET.role==='host'&&isMulti(g.id)))NET.send({t:'open',game:g.id},null,remote&&remote.pc?remote:null)}
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -5334,6 +5340,8 @@ reg({id:'klondike',name:ru('Косынка'),tag:ru('Карты'),desc:ru('Кл�
   a.opt(ru('По одной'),row,()=>{store.set('kl.draw',1);openGame(cur)},d3?'':'on');a.opt('По три',row,()=>{store.set('kl.draw',3);openGame(cur)},d3?'on':'');
   const undoB=a.btn(ru('↶ Отменить'),row,()=>undo()),autoB=a.btn(ru('⇈ В дом'),row,()=>collect());
   const status=a.el('div','status');
+  // в низком ландшафте телефона кнопки встают колонкой справа (CSS .cside), если так карты крупнее: высота экрана ограничивает их сильнее ширины
+  const side=()=>stage.classList.toggle('cside',innerWidth-1.9*innerHeight>70);side();a.on(window,'resize',side);
   const stock={row:0,col:0,label:'↻'},waste={row:0,col:1,fan:d3?'right':null,show:3},F=[0,1,2,3].map(i=>({row:0,col:3+i,label:'Т'})),Tb=[0,1,2,3,4,5,6].map(i=>({row:1,col:i,fan:'down',label:'К'}));
   const piles=[stock,waste,...F,...Tb];
   const deck=[];for(let s=0;s<4;s++)for(let r=1;r<=13;r++)deck.push({r,s,up:false});shuffle(deck);
