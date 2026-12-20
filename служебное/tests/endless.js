@@ -48,10 +48,13 @@ const score=async()=>+(await p.textContent('#score'));
 
 // Цветные линии: четыре в ряд + пятый шарик подкатывается → линия исчезает, +10
 {const g=Array(81).fill(0);for(let q=0;q<4;q++)g[q]=1;g[40]=1;g[80]=2;await p.evaluate(g=>store.set('ln.save',{g,nx:[3,3,3],s:0}),g);await open('lines');
- const cell=i=>[9+(i%9)*38+19,58+Math.floor(i/9)*38+19];await tap(360,58+9*38+10,...cell(40));await tap(360,58+9*38+10,...cell(4));await p.waitForTimeout(800);
+ const cell=i=>[9+(i%9)*38+19,58+Math.floor(i/9)*38+19];await tap(360,58+9*38+10,...cell(40));
+ {const d=await p.evaluate(()=>cur.dbg());ok(d.sel===40&&d.reach===81-6,'Цветные линии: не подсвечены доступные клетки '+JSON.stringify(d))}
+ await tap(360,58+9*38+10,...cell(40));ok((await p.evaluate(()=>cur.dbg())).sel===-1,'Цветные линии: повторное касание не снимает выбор');
+ await tap(360,58+9*38+10,...cell(40));await tap(360,58+9*38+10,...cell(4));await p.waitForTimeout(800);
  const s=await p.evaluate(()=>store.get('ln.save'));ok(s.s===10&&s.g.slice(0,5).every(v=>!v),'Цветные линии: линия не исчезла '+JSON.stringify({s:s.s,row:s.g.slice(0,9)}));
  // путь закрыт — шарик не идёт
- const g2=Array(81).fill(3);g2[0]=1;g2[80]=0;g2[79]=0;await p.evaluate(g=>store.set('ln.save',{g,nx:[3,3,3],s:5}),g2);await open('lines');await tap(360,58+9*38+10,...cell(0));await tap(360,58+9*38+10,...cell(80));await p.waitForTimeout(500);
+ const g2=Array(81).fill(3);g2[0]=1;g2[80]=0;g2[79]=0;await p.evaluate(g=>store.set('ln.save',{g,nx:[3,3,3],s:5}),g2);await open('lines');await tap(360,58+9*38+10,...cell(0));await tap(360,58+9*38+10,...cell(80));ok((await p.evaluate(()=>cur.dbg())).bad===80,'Цветные линии: недоступная клетка не вспыхнула');await p.waitForTimeout(500);
  ok((await p.evaluate(()=>store.get('ln.save'))).g[0]===1,'Цветные линии: шарик прошёл сквозь другие');console.log('Цветные линии: очки',s.s)}
 
 // Три в ряд: свайп по найденному ходу даёт очки; партия сохраняется

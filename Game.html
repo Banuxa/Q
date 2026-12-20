@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.14';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.15';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -8036,20 +8036,27 @@ reg({id:'lines',name:ru('Цветные линии'),tag:'Головоломки
   function pathTo(f,t){const prev=new Map([[f,-1]]),q=[f];while(q.length){const i=q.shift();if(i===t)break;const r=Math.floor(i/N),cc=i%N;
       for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const R=r+dr,Q=cc+dc,j=R*N+Q;if(R<0||R>=N||Q<0||Q>=N||prev.has(j)||S.g[j])continue;prev.set(j,i);q.push(j)}}
     if(!prev.has(t))return null;const p=[];for(let i=t;i!==-1;i=prev.get(i))p.unshift(i);return p}
-  function tapCell(i){if(dead||anim)return;if(S.g[i]){sel=i;beep(480,.03);return}if(sel<0)return;const p=pathTo(sel,i);if(!p){beep(170,.06);return}
-    anim={p,col:S.g[sel],k:0,t:0};S.g[sel]=0;sel=-1}
+  let reach=null,bad=null;   // клетки, куда может перекатиться выбранный шарик; красная вспышка на недоступной
+  function reachFrom(f){const seen=new Set([f]),q=[f];while(q.length){const i=q.shift(),r=Math.floor(i/N),cc=i%N;
+      for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const R=r+dr,Q=cc+dc,j=R*N+Q;if(R<0||R>=N||Q<0||Q>=N||seen.has(j)||S.g[j])continue;seen.add(j);q.push(j)}}
+    seen.delete(f);return seen}
+  function tapCell(i){if(dead||anim)return;if(S.g[i]){if(i===sel){sel=-1;reach=null;beep(380,.03);return}sel=i;reach=reachFrom(i);beep(480,.03);return}if(sel<0)return;const p=pathTo(sel,i);if(!p){bad={i,t:0};beep(170,.06);haptic(30);return}
+    anim={p,col:S.g[sel],k:0,t:0};S.g[sel]=0;sel=-1;reach=null}
   a.on(c,'pointerdown',e=>{const P=a.pos(e,c,W,H),q=Math.floor((P.x-GX)/CS),r=Math.floor((P.y-GY)/CS);if(q>=0&&q<N&&r>=0&&r<N)tapCell(r*N+q)});
   let kcur=40;a.key(code=>{const r=Math.floor(kcur/N),q=kcur%N;if(code==='ArrowLeft'&&q>0)kcur--;else if(code==='ArrowRight'&&q<N-1)kcur++;else if(code==='ArrowUp'&&r>0)kcur-=N;else if(code==='ArrowDown'&&r<N-1)kcur+=N;else if(code==='Enter'||code==='Space')tapCell(kcur)});
   const ball=(cx,cy,rad,col,al)=>{x.globalAlpha=al==null?1:al;const g=x.createRadialGradient(cx-rad*.35,cy-rad*.35,rad*.1,cx,cy,rad);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,col);x.fillStyle=g;x.beginPath();x.arc(cx,cy,rad,0,7);x.fill();x.globalAlpha=1};
+  cur.dbg=()=>({sel,reach:reach?reach.size:0,bad:bad?bad.i:-1});
   a.score(S.s);save();let T=0;
   a.loop(dt=>{T+=dt;
     if(anim){anim.t+=dt;while(anim.t>.035&&anim.k<anim.p.length-1){anim.t-=.035;anim.k++}
       if(anim.k>=anim.p.length-1){const t=anim.p[anim.p.length-1];S.g[t]=anim.col;anim=null;beep(330,.03);if(!clearFrom([t]))spawn();save()}}
     x.fillStyle=C.bg;x.fillRect(0,0,W,H);
     x.fillStyle=C.dim;x.font='14px Rubik,Ubuntu,sans-serif';x.textAlign='left';x.textBaseline='middle';if(LAND){const px=GX+N*CS+14;x.fillText(ru('Дальше:'),px,24);S.nx.forEach((col,k)=>ball(px+26,60+k*34,12,COLS[col]))}else{x.fillText(ru('Дальше:'),GX,28);S.nx.forEach((col,k)=>ball(GX+90+k*34,28,12,COLS[col]))}
-    for(let i=0;i<N*N;i++){const X=GX+(i%N)*CS,Y=GY+Math.floor(i/N)*CS;x.fillStyle=i===kcur&&a.down.size?'#262b63':'#151938';rr(x,X+1,Y+1,CS-2,CS-2,5);x.fill();
+    for(let i=0;i<N*N;i++){const X=GX+(i%N)*CS,Y=GY+Math.floor(i/N)*CS;x.fillStyle=i===kcur&&a.down.size?'#262b63':reach&&reach.has(i)?'#1c2250':'#151938';rr(x,X+1,Y+1,CS-2,CS-2,5);x.fill();
+      if(reach&&reach.has(i)){x.fillStyle='rgba(140,160,255,.35)';x.beginPath();x.arc(X+CS/2,Y+CS/2,3,0,7);x.fill()}
+      if(bad&&bad.i===i){x.strokeStyle='rgba(255,80,100,'+(1-bad.t/.4)+')';x.lineWidth=2;rr(x,X+2,Y+2,CS-4,CS-4,5);x.stroke()}
       const v=S.g[i];if(v){const b=born.find(o=>o.j===i),k=b?Math.min(1,b.t/.25):1,jump=i===sel?Math.abs(Math.sin(T*8))*-5:0;ball(X+CS/2,Y+CS/2+jump,(CS/2-5)*k,COLS[v-1])}}
-    born=born.filter(b=>(b.t+=dt)<.25);gone=gone.filter(g=>(g.t+=dt)<.3);gone.forEach(g=>{const k=1-g.t/.3;ball(GX+(g.j%N)*CS+CS/2,GY+Math.floor(g.j/N)*CS+CS/2,(CS/2-5)*(1+.4*(1-k)),g.col,k)});
+    if(bad&&(bad.t+=dt)>=.4)bad=null;born=born.filter(b=>(b.t+=dt)<.25);gone=gone.filter(g=>(g.t+=dt)<.3);gone.forEach(g=>{const k=1-g.t/.3;ball(GX+(g.j%N)*CS+CS/2,GY+Math.floor(g.j/N)*CS+CS/2,(CS/2-5)*(1+.4*(1-k)),g.col,k)});
     if(anim){const i=anim.p[anim.k];ball(GX+(i%N)*CS+CS/2,GY+Math.floor(i/N)*CS+CS/2,CS/2-5,COLS[anim.col-1])}
   });
 }});
