@@ -91,10 +91,10 @@ const score=async()=>+(await p.textContent('#score'));
 {const c2=await b.newContext({viewport:{width:720,height:290},isMobile:true,hasTouch:true});await c2.addInitScript(()=>{try{localStorage.setItem('arc.mode','"phone"')}catch(e){}});
  const q=await c2.newPage();q.on('pageerror',e=>errs.push('ландшафт: '+e.message));await q.goto(PAGE);await q.waitForFunction(()=>window.__ready);
  await q.evaluate(()=>{const t=[];for(let k=0;k<10;k++)t.push([k,(k+1)%10,k,(k+2)%10]);t.push([],[]);store.set('srt.save',{lvl:8,t,start:t,hist:[],extra:false});openGame(games.find(g=>g.id==='sort'))});await q.waitForTimeout(400);
- const r=await q.evaluate(()=>{const c=document.querySelector('#stage canvas').getBoundingClientRect(),d=cur.dbg();return{L:d.L,H:d.H,cw:c.width,ch:c.height,cx:c.x,cy:c.y,vh:innerHeight}});
+ const r=await q.evaluate(()=>{const c=document.querySelector('#stage canvas').getBoundingClientRect(),d=cur.dbg();return{L:d.L,W:d.W,H:d.H,cw:c.width,ch:c.height,cx:c.x,cy:c.y,vh:innerHeight}});
  ok(r.L.every(o=>o.y===r.L[0].y&&o.y>=20&&o.y+o.h<=r.H),'Колбы ландшафт: не один ряд '+JSON.stringify(r.L.map(o=>Math.round(o.y))));
- const tw=r.L[0].w*r.cw/640;ok(tw>=27,'Колбы ландшафт: колбы мелкие '+tw.toFixed(1));ok(r.cy+r.ch<=r.vh,'Колбы ландшафт: поле за краем');
- const b5=r.L[5];await q.mouse.click(r.cx+(b5.x+b5.w/2)*r.cw/640,r.cy+(b5.y+b5.h-15)*r.ch/r.H);ok((await q.evaluate(()=>cur.dbg().sel))===5,'Колбы ландшафт: касание колбы');
+ const tw=r.L[0].w*r.cw/r.W;ok(tw>=30,'Колбы ландшафт: колбы мелкие '+tw.toFixed(1));ok(r.cy+r.ch<=r.vh,'Колбы ландшафт: поле за краем');
+ const b5=r.L[5];await q.mouse.click(r.cx+(b5.x+b5.w/2)*r.cw/r.W,r.cy+(b5.y+b5.h-15)*r.ch/r.H);ok((await q.evaluate(()=>cur.dbg().sel))===5,'Колбы ландшафт: касание колбы');
  await c2.close();console.log('Колбы ландшафт: ширина колбы',tw.toFixed(1),'px')}
 
 await b.close();console.log(errs.length?'ОШИБКИ:\n'+errs.join('\n'):'Бесконечные игры: всё в порядке');process.exitCode=errs.length?1:0})();
