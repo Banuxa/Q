@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.17';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.18';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -423,7 +423,7 @@ const UK={
 "чёрные":"чорні",
 "Ход белых":"Хід білих",
 "Ход чёрных":"Хід чорних",
-"Твой ход (белые)":"Твій хід (білі)",
+"Продолжай бить: коснись клетки с кружком":"Продовжуй бити: торкнися клітинки з кружечком","Бить обязательно: ходи подсвеченной шашкой":"Бити обов'язково: ходи підсвіченою шашкою","Твой ход (белые)":"Твій хід (білі)",
 " · надо бить":" · треба бити",
 "Белые победили":"Білі перемогли",
 "Чёрные победили":"Чорні перемогли",
@@ -4457,8 +4457,12 @@ reg({id:'checkers',name:'Шашки',tag:ru('Настольные'),net:{key:'ck
   function tap(i){if(busy||done||!human())return;const ms=moves(b,turn);
     if(sel>=0){const nx=cand(ms).filter(m=>m.path[prefix.length]===i);
       if(nx.length){prefix.push(i);const full=nx.find(m=>m.path.length===prefix.length);if(full)commit(full);else{beep(500,.03);render()}return}
-      if(prefix.length)return}
-    if(ms.some(m=>m.f===i)){sel=i;prefix=[];beep(600,.02)}else sel=-1;render()}
+      if(prefix.length){a.fxEl(cells[i],'fx-bad');beep(160,.05);toast(ru('Продолжай бить: коснись клетки с кружком'));return}}
+    if(ms.some(m=>m.f===i)){sel=i;prefix=[];beep(600,.02)}
+    else{sel=-1;// своя шашка без хода: объясняем почему, а не молчим
+      if(Math.sign(b[i])===turn&&ms.length){a.fxEl(cells[i],'fx-bad');beep(160,.05);
+        if(ms[0].caps.length){new Set(ms.map(m=>m.f)).forEach(f=>a.fxEl(cells[f],'fx-good'));toast(ru('Бить обязательно: ходи подсвеченной шашкой'))}}}
+    render()}
   function play(m){hist.push({b:b.slice(),turn,last,quiet});const wasKing=Math.abs(b[m.f])===2;b=apply(b,m,turn);quiet=(!m.caps.length&&wasKing)?quiet+1:0;last=m;turn=-turn;sel=-1;prefix=[];beep(m.caps.length?300:420,.06,'triangle')}
   function commit(m){play(m);if(net)a.send({mv:{f:m.f,path:m.path}});render();if(checkEnd())return;
     if(!human()&&!net){busy=true;render();a.after(250,()=>{play(aiPick(b,-1,LV[lvl]));busy=false;render();checkEnd()})}}
