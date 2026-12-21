@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.19';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.34.20';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -423,7 +423,7 @@ const UK={
 "чёрные":"чорні",
 "Ход белых":"Хід білих",
 "Ход чёрных":"Хід чорних",
-"Продолжай бить: коснись клетки с кружком":"Продовжуй бити: торкнися клітинки з кружечком","Бить обязательно: ходи подсвеченной шашкой":"Бити обов'язково: ходи підсвіченою шашкою","Шах! Этой фигурой его не закрыть: защити короля":"Шах! Цією фігурою його не закрити: захисти короля","Фигура связана: её ход открыл бы короля":"Фігура зв'язана: її хід відкрив би короля","Твой ход (белые)":"Твій хід (білі)",
+"С головы в этот ход можно снять только две шашки":"З голови цього ходу можна зняти лише дві шашки","С головы за ход снимается только одна шашка":"З голови за хід знімається лише одна шашка","Так не сыграть все кубики: ходи подсвеченной шашкой":"Так не зіграти всі кубики: ходи підсвіченою шашкою","Сбрасывать можно, когда все шашки в доме":"Скидати можна, коли всі шашки вдома","Нельзя ставить 6 шашек подряд, если впереди нет шашек соперника":"Не можна ставити 6 шашок поспіль, якщо попереду немає шашок суперника","Этой шашкой ходить некуда: пункты заняты соперником":"Цією шашкою ходити нікуди: пункти зайняті суперником","Продолжай бить: коснись клетки с кружком":"Продовжуй бити: торкнися клітинки з кружечком","Бить обязательно: ходи подсвеченной шашкой":"Бити обов'язково: ходи підсвіченою шашкою","Шах! Этой фигурой его не закрыть: защити короля":"Шах! Цією фігурою його не закрити: захисти короля","Фигура связана: её ход открыл бы короля":"Фігура зв'язана: її хід відкрив би короля","Твой ход (белые)":"Твій хід (білі)",
 " · надо бить":" · треба бити",
 "Белые победили":"Білі перемогли",
 "Чёрные победили":"Чорні перемогли",
@@ -5067,7 +5067,7 @@ reg({id:'nardy',name:ru('Нарды'),tag:ru('Настольные'),net:{key:'n
     for(let di=0;di<24;di++){const q=place(di),cx=colX(q.k),v=S.p[ap(di,view)],n=Math.abs(v);if(!n)continue;
       const sp=n>1?Math.min(CR*2,(TH-CR*2)/(n-1)):0;let sel2=act&&sel>=0&&diOf(sel,turn)===di;
       for(let i=0;i<n;i++){const cy=q.top?TOP+CR+i*sp:BOT-CR-i*sp;x.beginPath();x.arc(cx,cy,CR,0,7);x.fillStyle=v>0?'#f1eee4':'#272a4c';x.fill();x.lineWidth=1.5;x.strokeStyle=v>0?'#9c8f78':'#8a8fd0';x.stroke();
-        if(i===n-1){if(sel2||src.has(di)){x.lineWidth=3;x.strokeStyle=sel2?C.amber:C.cyan;x.beginPath();x.arc(cx,cy,CR-1,0,7);x.stroke()}
+        if(i===n-1){if(di===bad){x.lineWidth=3;x.strokeStyle=C.pink;x.beginPath();x.arc(cx,cy,CR-1,0,7);x.stroke()}else if(sel2||src.has(di)){x.lineWidth=3;x.strokeStyle=sel2?C.amber:C.cyan;x.beginPath();x.arc(cx,cy,CR-1,0,7);x.stroke()}
           if(n>5){x.fillStyle=v>0?'#272a4c':'#f1eee4';x.font='bold 13px Ubuntu,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,cx,cy+1)}}}}
     for(const [s,y0] of [[-view,TOP],[view,MID+8]]){const h=MID-16;x.fillStyle='#2e1f14';rr(x,TRX,y0,TRW,h,6);x.fill();
       if(dstOff&&s===turn){x.strokeStyle=C.amber;x.lineWidth=3;rr(x,TRX,y0,TRW,h,6);x.stroke()}
@@ -5087,7 +5087,15 @@ reg({id:'nardy',name:ru('Нарды'),tag:ru('Настольные'),net:{key:'n
   a.on(c,'pointerdown',e=>{if(!mine())return;if(phase==='roll'){humanRoll();return}if(phase!=='move')return;
     const q=a.pos(e,c,W,H),tp=hitTest(q.x,q.y);if(tp==null)return;
     if(sel>=0){const cand=legal.filter(o=>o.p===sel&&Math.min(24,o.p+o.d)===tp).sort((u,v)=>u.d-v.d);if(cand.length){humanStep(cand[0]);return}}
-    if(tp<24&&legal.some(o=>o.p===tp)){sel=tp===sel?-1:tp;beep(600,.02)}else sel=-1;render()});
+    if(tp<24&&legal.some(o=>o.p===tp)){sel=tp===sel?-1:tp;beep(600,.02)}else{sel=-1;if(tp<24&&cnt(S,tp,turn))whyNot(tp)}render()});
+  let bad=-1;// своя шашка без хода: красное кольцо и объяснение
+  function whyNot(p){const s=turn;let m;
+    if(p===0&&S.h>=hl)m=hl>1?ru('С головы в этот ход можно снять только две шашки'):ru('С головы за ход снимается только одна шашка');
+    else if(dice.some(d=>canStep(S,s,p,d)))m=ru('Так не сыграть все кубики: ходи подсвеченной шашкой');
+    else if(dice.some(d=>p+d>=24)&&!allHome(S,s))m=ru('Сбрасывать можно, когда все шашки в доме');
+    else if(dice.some(d=>p+d<24&&S.p[ap(p+d,s)]*s>=0))m=ru('Нельзя ставить 6 шашек подряд, если впереди нет шашек соперника');
+    else m=ru('Этой шашкой ходить некуда: пункты заняты соперником');
+    toast(m);beep(180,.08,'square',.05);haptic(30);bad=diOf(p,s);const k=whyNot.n=(whyNot.n||0)+1;a.after(500,()=>{if(whyNot.n===k){bad=-1;draw()}})}
   a.key(code=>{if(code==='Space'||code==='Enter')humanRoll()});
   a.net(m=>{if(done||turn===me)return;
     if(m.roll&&phase==='roll'&&Array.isArray(m.roll)){const [d1,d2]=m.roll.map(Number);if([d1,d2].every(v=>Number.isInteger(v)&&v>=1&&v<=6))roll(d1,d2);return}
