@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nitro+ тест приставки</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#12161c;color:#e8edf2;font:15px/1.4 system-ui,Roboto,sans-serif}
+main{max-width:620px;margin:0 auto}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:#9fb0c0;margin:0 0 12px}
+button,.file{display:block;width:100%;min-height:50px;margin:8px 0;padding:12px;border:0;border-radius:10px;background:#2c3a48;color:#fff;font:600 16px/1.4 inherit;font-family:inherit;text-align:center;cursor:pointer}
+.file{background:#e0a020;color:#1a1400}
+.file:focus-within,button:focus-visible{outline:3px solid #fff}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#disk{padding:10px 12px;border-radius:10px;background:#1c232c;margin:8px 0}
+canvas,video{display:block;width:100%;height:210px;border-radius:10px;background:#000;margin:8px 0;object-fit:cover}
+[hidden]{display:none!important}
+#list{margin:10px 0;padding:0;list-style:none;font-size:14px}
+#list li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid #242d38}
+#list b{flex:0 0 20px}
+#list span{flex:1;overflow-wrap:anywhere}
+.ok b{color:#5fd38a}.no b{color:#ff7a6b}.info b{color:#8fb4d8}
+</style>
+</head>
+<body>
+<main>
+<h1>Nitro+ тест приставки</h1>
+<p class="sub">Версия теста 1. Это проверка, не игра.</p>
+<label class="file">Загрузить диск<input type="file" id="pick"></label>
+<div id="disk" role="status">Диск не загружен</div>
+<canvas id="cv" hidden></canvas>
+<video id="vid" playsinline muted hidden></video>
+<button id="cam">Проверить камеру</button>
+<ul id="list"></ul>
+<button id="copy">Скопировать отчёт</button>
+<button id="wipe">Стереть сохранённый диск</button>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const rows=new Map();
+// state: true = работает, false = нет, null = справка
+function put(name,state,text){
+  let li=rows.get(name);
+  if(!li){li=document.createElement('li');li.append(document.createElement('b'),document.createElement('span'));$('list').append(li);rows.set(name,li)}
+  li.className=state===null?'info':state?'ok':'no';
+  li.firstChild.textContent=state===null?'i':state?'✓':'✗';
+  li.lastChild.textContent=name+(text?': '+text:'');
+}
+const limit=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('нет ответа')),ms)})]).finally(()=>clearTimeout(t))};
+const why=e=>String((e&&(e.name&&e.name!=='Error'?e.name+' ':'')+(e.message||''))||e).slice(0,140);
+async function check(name,fn,ms=6000){
+  try{const r=await limit(Promise.resolve().then(fn),ms);put(name,true,r===true?'':r)}catch(e){put(name,false,why(e))}
+}
+const blobUrl=(data,type)=>URL.createObjectURL(new Blob([data],{type}));
+
+/* ---------- хранилище ---------- */
+function db(mode,fn){
+  return new Promise((ok,no)=>{
+    const q=indexedDB.open('nitroplus-test',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('disks');
+    q.onerror=()=>no(q.error);
+    q.onsuccess=()=>{
+      const d=q.result,t=d.transaction('disks',mode),r=fn(t.objectStore('disks'));
+      t.oncomplete=()=>{d.close();ok(r.result)};
+      t.onerror=t.onabort=()=>{d.close();no(t.error||new Error('запись прервана'))};
+    };
+  });
+}
+const saveDisk=buf=>db('readwrite',s=>s.put(buf,'last'));
+const readDisk=()=>db('readonly',s=>s.get('last'));
+
+/* ---------- формат диска ----------
+   8 байт "NITRODK1", u32 длина заголовка, заголовок JSON, затем данные.
+   files: {имя:{off,len,crc,type}}, off считается от начала данных. */
+const crcT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function crc32(u8){let c=~0;for(let i=0;i<u8.length;i++)c=crcT[(c^u8[i])&255]^(c>>>8);return ~c>>>0}
+function openDisk(buf){
+  const u8=new Uint8Array(buf);
+  if(u8.length<12||new TextDecoder().decode(u8.subarray(0,8))!=='NITRODK1')throw new Error('это не диск Nitro+');
+  const n=new DataView(buf).getUint32(8,true);
+  const head=JSON.parse(new TextDecoder().decode(u8.subarray(12,12+n)));
+  const files={};
+  for(const [name,f] of Object.entries(head.files)){
+    const part=u8.subarray(12+n+f.off,12+n+f.off+f.len);
+    if(part.length!==f.len||crc32(part)!==f.crc)throw new Error('файл '+name+' повреждён, скачай диск ещё раз');
+    files[name]=part;
+  }
+  return {head,files};
+}
+let running=null;
+async function runDisk(buf,from){
+  const disk=openDisk(buf);
+  $('disk').textContent='Диск «'+disk.head.name+'», '+(buf.byteLength/1048576).toFixed(1)+' МБ, '+from;
+  if(running){running.stop();running=null}
+  const old=$('cv'),cv=old.cloneNode();cv.hidden=false;old.replaceWith(cv);
+  const src=new TextDecoder().decode(disk.files[disk.head.main]);
+  let start;
+  try{start=(await import(blobUrl(src,'text/javascript'))).start}
+  catch(e){put('Запуск кода диска модулем',false,why(e));start=new Function(src.replace(/^export /m,'')+';return start')()}
+  running=await start({canvas:cv,files:disk.files,report:put});
+}
+
+/* ---------- кнопки ---------- */
+$('pick').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  $('disk').textContent='Читаю '+f.name+'…';
+  let buf;
+  try{buf=await f.arrayBuffer();await runDisk(buf,'выбран вручную');put('Чтение и запуск диска',true,f.name)}
+  catch(x){$('disk').textContent='Не получилось: '+why(x);put('Чтение и запуск диска',false,f.name+', '+why(x));return}
+  await check('Сохранение диска',async()=>{
+    await saveDisk(buf);const b=await readDisk();
+    if(!b||b.byteLength!==buf.byteLength)throw new Error('прочитан не полностью');
+    return 'записан. Теперь закрой Chrome и открой этот файл снова';
+  },20000);
+};
+$('cam').onclick=()=>{
+  put('Камера',null,'жду разрешения');
+  check('Камера',async()=>{
+    if(!navigator.mediaDevices)throw new Error('недоступна для этой страницы');
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('vid');v.hidden=false;v.srcObject=st;
+    try{await v.play();await new Promise(r=>setTimeout(r,2500));return v.videoWidth+'×'+v.videoHeight}
+    finally{st.getTracks().forEach(t=>t.stop());v.srcObject=null;v.hidden=true}
+  },60000);
+};
+$('wipe').onclick=()=>check('Стирание диска',async()=>{await db('readwrite',s=>s.delete('last'));return 'стёрт'});
+$('copy').onclick=async()=>{
+  const text=[...rows.values()].map(li=>li.textContent.replace(/^(.)/,'$1 ')).join('\n');
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}
+  catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
+  $('copy').textContent=ok?'Отчёт скопирован':'Не скопировалось, сделай скриншот';
+};
+
+/* ---------- проверки ---------- */
+(async()=>{
+  const ver=(navigator.userAgent.match(/Chrome\/([\d]+)/)||[])[1]||'?';
+  put('Браузер',null,'Chrome '+ver+', '+(/Android/.test(navigator.userAgent)?'Android':navigator.platform)+', экран '+innerWidth+'×'+innerHeight+' ×'+devicePixelRatio.toFixed(2)+', ядер '+navigator.hardwareConcurrency);
+  put('Как открыт файл',null,location.protocol+' origin '+self.origin+', защищённый контекст: '+(isSecureContext?'да':'нет'));
+
+  await check('Диск сохранился с прошлого запуска',async()=>{
+    const b=await readDisk();
+    if(!b)throw new Error('пока нет, это нормально при первом запуске');
+    await runDisk(b,'из памяти телефона');return true;
+  },20000);
+  await check('localStorage',()=>{const n=(+localStorage.getItem('nplus.test.runs')||0)+1;localStorage.setItem('nplus.test.runs',n);return 'запуск № '+n});
+
+  const wasm=new Uint8Array([0,97,115,109,1,0,0,0]);
+  await check('WebAssembly',async()=>{await WebAssembly.instantiate(wasm);return true});
+  await check('Код из памяти (модуль)',async()=>(await import(blobUrl('export const a=1','text/javascript'))).a===1);
+  await check('Фоновый поток с WebAssembly',()=>new Promise((ok,no)=>{
+    const w=new Worker(blobUrl("onmessage=e=>WebAssembly.instantiate(e.data).then(()=>postMessage(1),x=>postMessage(String(x)))",'text/javascript'));
+    w.onerror=e=>no(new Error(e.message||'поток не запустился'));
+    w.onmessage=e=>{w.terminate();e.data===1?ok(true):no(new Error(e.data))};w.postMessage(wasm);
+  }));
+  await check('WebGL2',()=>{
+    const g=document.createElement('canvas').getContext('webgl2');if(!g)throw new Error('нет');
+    const x=g.getExtension('WEBGL_debug_renderer_info');
+    const s=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));
+    const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();return s;
+  });
+  await check('WebGPU',async()=>{if(!navigator.gpu)throw new Error('нет');if(!await navigator.gpu.requestAdapter())throw new Error('нет подходящей видеокарты');return true});
+  await check('WebRTC (связь внутри телефона)',async()=>{
+    const a=new RTCPeerConnection({iceServers:[]}),b=new RTCPeerConnection({iceServers:[]});let mdns=false,ip=false;
+    try{
+      a.onicecandidate=e=>{if(e.candidate){/\.local/.test(e.candidate.candidate)?mdns=true:ip=e.candidate.candidate?true:ip;b.addIceCandidate(e.candidate)}};
+      b.onicecandidate=e=>{if(e.candidate)a.addIceCandidate(e.candidate)};
+      const ch=a.createDataChannel('t'),got=new Promise(r=>{b.ondatachannel=e=>{e.channel.onmessage=m=>r(m.data)}});
+      ch.onopen=()=>ch.send('ok');
+      await a.setLocalDescription();await b.setRemoteDescription(a.localDescription);
+      await b.setLocalDescription();await a.setRemoteDescription(b.localDescription);
+      await limit(got,8000);return 'адреса: '+[mdns&&'скрытые .local',ip&&'IP'].filter(Boolean).join(' и ');
+    }finally{a.close();b.close()}
+  },10000);
+  await check('Встроенное чтение QR',async()=>{
+    if(!('BarcodeDetector' in self))throw new Error('нет, понадобится своё');
+    if(!(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))throw new Error('QR не поддержан');return true;
+  });
+  document.documentElement.dataset.done='1';
+})();
+</script>
+</body>
+</html>
