@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.3';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.4';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -1666,6 +1666,13 @@ const UK={
 " соперника":" суперника",
 "Победы : поражения":"Перемоги : поразки",
 "Взять":"Взяти",
+"Сейчас не твой ход. ":"Зараз не твій хід. ",
+"Первый ход — старшей костью: она подсвечена":"Перший хід — старшою кісткою: вона підсвічена",
+"Ходить нечем: возьми кость из базара":"Ходити нічим: візьми кістку з базару",
+"Ходить нечем, базар пуст: пропусти ход":"Ходити нічим, базар порожній: пропусти хід",
+"Не подходит: на концах цепочки ":"Не підходить: на кінцях ланцюжка ",
+" и ":" і ",
+" — подходящие кости подсвечены":" — придатні кістки підсвічені",
 "Ты ходишь первым: старшая кость у тебя":"Ти ходиш першим: старша кістка в тебе",
 " ходит первым":" ходить першим",
 "Ты взял из базара: ":"Ти взяв з базару: ",
@@ -8613,8 +8620,14 @@ reg({id:'domino',name:ru('Домино'),tag:ru('Настольные'),net:{key
   function finish(){if(counted)return;counted=true;if(net&&host)dominoAuto=NET.seats.join();const win=V.winner===me;
     if(net){nst[win?0:1]++;store.set('dm.net',nst)}else{st[win?0:1]++;store.set('dm.stats',st);if(win){store.set('best.domino',st[0]);a.showBest()}}showSt();
     const sc=V.scores.map((v,q)=>nm(q)+' '+v).join(' · ');if(win){SFX.win();a.over(ru('Победа!'),sc)}else a.over(nm(V.winner)+ru(' выиграл партию'),sc)}
+  // почему кость не кладётся: подсказка тостом и подсветка того, чем можно ходить
+  function whyNo(){const X=V,glow=el=>el&&!el.hidden&&a.fxEl(el,'fx-good');if(X.turn!==me)return ru('Сейчас не твой ход. ')+ru('Ходит: ')+X.names[X.turn];
+    const L=legal(X,me);if(!X.line.length&&X.lead!=null){glow(handEl.querySelector('[data-id="'+X.lead+'"]'));return ru('Первый ход — старшей костью: она подсвечена')}
+    if(!L.some(l=>l.t==='play')){if(L[0]&&L[0].t==='draw'){glow(bD);return ru('Ходить нечем: возьми кость из базара')}glow(bP);return ru('Ходить нечем, базар пуст: пропусти ход')}
+    handEl.querySelectorAll('.dmt.ok').forEach(glow);lineEl.querySelectorAll('.endL,.endR').forEach(glow);
+    return ru('Не подходит: на концах цепочки ')+X.ends[0]+ru(' и ')+X.ends[1]+ru(' — подходящие кости подсвечены')}
   a.on(box,'click',e=>{if(!V||V.over||V.abort||lobby||V.rend)return;const t=e.target.closest('.dmt');if(!t)return;
-    if(t.dataset.id!=null){const id=+t.dataset.id,L=legal(V,me).filter(l=>l.id===id);if(!L.length){a.fxEl(t,'fx-bad');beep(160,.05);return}
+    if(t.dataset.id!=null){const id=+t.dataset.id,L=legal(V,me).filter(l=>l.id===id);if(!L.length){a.fxEl(t,'fx-bad');beep(160,.05);haptic(30);toast(whyNo());return}
       if(L.length===1){act(L[0]);return}sel=sel===id?null:id;beep(600,.02);render();return}
     if(t.dataset.end&&sel!=null)act({t:'play',id:sel,side:t.dataset.end})});
   // ---- сеть ----
