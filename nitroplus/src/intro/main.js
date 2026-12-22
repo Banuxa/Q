@@ -1,9 +1,10 @@
 // Заставка Nitro+: монтаж, показ и уборка за собой
 import {T,Post,clamp} from './core.js';
 import royale from './royale.js';import snow from './snow.js';import race from './race.js';import foot from './football.js';import boss from './boss.js';import {Logo} from './logo.js';
-import {Track} from './sound.js';
+import {Track} from './sound.js';import {people} from './man.js';
 const ALL={royale,snow,race,foot,boss},tick=()=>new Promise(r=>setTimeout(r));
 export async function make(canvas,only){
+  await people();
   const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.setPixelRatio(1);
   const pm=new T.PMREMGenerator(r),env=o=>{if(!o.isScene){const s=new T.Scene(),p=o.parent;s.add(o);const t=pm.fromScene(s,.02,.1,2000).texture;p&&p.add(o);return t}return pm.fromScene(o,.01,.1,200).texture};
   const cam=new T.PerspectiveCamera(50,2,.08,1500),post=new Post(r),S={};for(const k in ALL)if(!only||only.split(',').includes(k)){S[k]=ALL[k](env);await tick()}

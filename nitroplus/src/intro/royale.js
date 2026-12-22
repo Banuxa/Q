@@ -1,6 +1,6 @@
 // Сценка 1: королевская битва на закате
 import {skin,T,V,sin,cos,PI,floor,exp,abs,max,min,pow,lerp,clamp,ss,hash,noise,fbm,surf,paint,mat,merge,box,boxUV,mesh,std,Particles,boom,muzzle,tracer,sky,look,SMOKE,GLOW,STREAK} from './core.js';
-import {bodyParts,Rig,run,rifle,rbox,cyl,ball} from './body.js';
+import {run,rifle,rbox,cyl,ball} from './body.js';import {Man} from './man.js';
 const WHITE=new T.Color('#e8eef4');
 export function house(P,D,x,z,ry,w,d,h,col,seed=0,ruin=0,tiles=['#7c3f2c','#8a4933','#6f3a2a']){
   const m=mat(x,0,z,0,ry),A=(L,g)=>L.push(g.applyMatrix4(m)),fr='#4a3b2c',dk='#0c0d0f';
@@ -22,12 +22,12 @@ export function grass(scene,n,place,col1,col2,time,h=.42){
     s.fragmentShader=s.fragmentShader.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;','float faceDirection = 1.0;')};
   const o=new T.InstancedMesh(merge(g),m,n),c1=new T.Color(col1),c2=new T.Color(col2),c=new T.Color();for(let i=0;i<n;i++){const [x,y,z,s]=place(i);o.setMatrixAt(i,mat(x,y,z,0,hash(i,5)*6.28,0,s,s*(.7+.7*hash(i,6)),s));o.setColorAt(i,c.lerpColors(c1,c2,hash(i,7)))}
   o.receiveShadow=true;o.frustumCulled=false;scene.add(o);return o}
-const SOL={cloth:'#3d6486',sleeve:'#3d6486',pants:'#4a4a3c',vest:'#32372d',pouch:'#464b38',helmet:'#46503d',pack:'#5a5138',scarf:'#8a7a55'},FOE={cloth:'#6b5c42',pants:'#3a3a36',vest:'#26282a',helmet:'#35383a',scarf:'#4a1f1a',pack:'#3d3a30'};
+const SOL={1:0x7f95a0,3:0x55604a},GRN={1:0x6f8a58,3:0x5a6648},FOE={1:0xb08a5a,3:0x4c4038};
 export default function(env){
   const s=new T.Scene(),sun=V(-.42,.2,-1).normalize(),time={value:0},fog=[.62,.36,.22];
   s.fog=new T.FogExp2(new T.Color(...fog).multiplyScalar(.8),.008);
   const S=sky({top:[.045,.11,.27],mid:[.2,.24,.36],hor:[.95,.45,.2],gnd:[.3,.2,.13],sunC:[5,2.6,1],cloudL:[1.15,.55,.3],cloudD:[.12,.12,.2],sun,cov:.56});s.add(S);s.environment=env(S);s.environmentIntensity=.75;
-  const L=new T.DirectionalLight(new T.Color(1,.62,.32),6.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:120});L.shadow.bias=-.0006;L.shadow.normalBias=.03;s.add(L,L.target);
+  const L=new T.DirectionalLight(new T.Color(1,.62,.32),6.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:120});L.shadow.bias=-.0006;L.shadow.normalBias=.03;s.add(L,L.target);const FL=new T.DirectionalLight(new T.Color(.62,.7,.95),2.2);FL.position.set(5,7,12);s.add(FL);
   const PL=new T.PointLight(new T.Color(1,.55,.2),0,40,1.6);s.add(PL);const MZ=new T.PointLight(new T.Color(1,.7,.35),0,14,1.8);s.add(MZ);
   const gt=surf(256,(u,v)=>{const a=fbm(u,v,6),b=fbm(u,v,48,2);return[a*.5+b*.35,.4+.4*b*a,.38+.4*b*a,.26+.3*a*b,.95]},1.6,40);
   const gg=new T.PlaneGeometry(400,400,100,100);gg.rotateX(-PI/2);{const p=gg.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z);p.setY(i,r>60?(noise(x*.02+9,z*.02+9,64)*22-4)*ss(60,150,r):0);const k=ss(5,2.2,abs(x+sin(z*.08)*1.5)+noise(x,z,64)*1.5);c.set([lerp(.52,.95,k),lerp(.58,.72,k),lerp(.26,.46,k)],i*3)}gg.setAttribute('color',new T.BufferAttribute(c,3));gg.computeVertexNormals()}
@@ -40,8 +40,7 @@ export default function(env){
   for(let i=0;i<34;i++){const a=PI*(.02+.96*i/33)+PI,r=44+30*hash(i,40);pine(D,cos(a)*r,sin(a)*r+6,1.5+1.3*hash(i,41),i)}for(const [x,z,k] of[[-5.5,-17,1.2],[6.4,-23,1.3],[15,-6,1.4],[-17,-14,1.5],[-7,-36,1.6],[17,-34,1.7],[7.5,9,1.2]])pine(D,x,z,k,x*7|0);
   s.add(mesh(merge(P),std({...pt,roughness:1})),mesh(merge(D),std({side:T.DoubleSide,roughness:.85})));
   grass(s,11000,i=>{let x=(hash(i,1)-.5)*30,z=hash(i,2)*44-32;const e=x+sin(z*.08)*1.5;if(abs(e)<2.3)x+=(e<0?-1:1)*(1.6+hash(i,3)*4);return[x,0,z,.6+.8*hash(i,4)]},'#6f7a2e','#c0a552',time);
-  const cl=skin({roughness:.82},{amt:.45,camo:.55,sc:1.6}),hero=new Rig(bodyParts(SOL),cl),gun=mesh(rifle(),std({roughness:.4,metalness:.55}));hero.b.ch.add(gun);hero.gun=gun;s.add(hero.root);
-  const mk=(o)=>{const r=new Rig(bodyParts(o),cl),g=mesh(gun.geometry,gun.material);r.b.ch.add(g);r.gun=g;s.add(r.root);return r},m1=mk({...SOL,cloth:'#5c6b48',sleeve:'#5c6b48'}),foes=[mk(FOE),mk(FOE)];
+  const gg2=rifle(),gm=std({roughness:.4,metalness:.55}),mk=(o,w=0)=>{const r=new Man('sol',w,o),g=mesh(gg2,gm);r.b.ch.add(g);r.gun=g;s.add(r.root);return r},hero=mk(SOL),gun=hero.gun,m1=mk(GRN,1),foes=[mk(FOE),mk(FOE,1)];
   const AG=[];for(let i=0;i<46;i++){const a=hash(i,100)*6.28,r=16+hash(i,101)*56,x=cos(a)*r,z=-72+sin(a)*r*.8;if(i<20)AG.push([x,z]);else for(let j=0;j<7;j++)pine(AT,x+hash(j,i)*14-7,z+hash(j,i+1)*14-7,1.5+1.2*hash(j,i+2),j)}
   const AP=[];for(const [i,[x,z]] of AG.entries())house(AP,AT,x*1.05,z,hash(i,102)*3,8,7,i%3?3.1:5.9,C[i%4],i);
   const air=new T.Group(),isle=(()=>{const g=new T.CircleGeometry(150,96,0,PI*2);g.rotateX(-PI/2);const h=new T.RingGeometry(.01,1,120,26);h.rotateX(-PI/2);const p=h.attributes.position,c=new Float32Array(p.count*3);
@@ -50,7 +49,7 @@ export default function(env){
   // парашюты и самолёт
   const can=(c1,c2)=>{const L=[];for(let i=0;i<14;i++){const g=new T.SphereGeometry(2.6,4,10,i/14*2*PI,2*PI/14,0,PI*.46);L.push(paint(g,i%2?c1:c2,mat(0,3.6,0,0,0,0,1,.78,1)));const a=i/14*2*PI;const x=cos(a)*2.55,z=sin(a)*2.55,l=Math.hypot(x,z,3.6);if(i%2)L.push(paint(new T.CylinderGeometry(.008,.008,l,3),'#ddd',new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),V(x,3.7,z).normalize())).setPosition(x/2,1.85+.4,z/2)))}return merge(L)};
   const cm=std({side:T.DoubleSide,roughness:.7}),ch=[];cm.emissive=new T.Color(.08,.05,.03);const cg=[can('#e8b52a','#2a2d30'),can('#d9d2c0','#8a3a2c'),can('#c9c4b4','#3d5a78')];
-  for(let i=0;i<9;i++){const o=mesh(cg[i?1+i%2:0],cm);s.add(o);ch.push(o)}const jump=[];for(let i=0;i<4;i++){jump.push(mk(i?FOE:SOL))}
+  for(let i=0;i<9;i++){const o=mesh(cg[i?1+i%2:0],cm);s.add(o);ch.push(o)}const jump=[];for(let i=0;i<4;i++){jump.push(mk([SOL,GRN,FOE,FOE][i],i%2))}
   const pl=mesh(merge([paint(new T.CapsuleGeometry(1.7,17,6,16),'#6d7470',mat(0,0,0,PI/2)),box(30,.28,3,'#626965',0,1.2,1),box(10,.22,2,'#626965',0,1,-9.5),box(.25,4,2.6,'#626965',0,2.8,-9.6,-.25),...[-9,-4.6,4.6,9].flatMap(x=>[paint(new T.CapsuleGeometry(.55,2.4,4,10),'#4f5552',mat(x,.95,2.2,PI/2)),cyl(1.7,1.7,.03,'#2b2e2d',x,.95,3.9,PI/2)])]),std({roughness:.5,metalness:.3}));s.add(pl);
   const pa=new Particles(s,{sun,sunCol:[2.6,1.35,.62],amb:[.34,.3,.36],fog:[.5,.29,.18],fogD:.008});
   const base=(t,x,z)=>{s.fog.density=.008;time.value=t;L.target.position.set(x,0,z);L.position.copy(L.target.position).addScaledVector(sun,60);pa.begin();PL.intensity=MZ.intensity=0;

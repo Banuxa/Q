@@ -50,8 +50,10 @@ export class Rig{
 }
 // бег: ph в циклах
 export function run(ph,o={}){const st=o.stride??.5,li=o.lift??.42,leg=(p,s)=>{p=((p%1)+1)%1;if(p<.38){const k=p/.38;return [[s*.085,.09+.07*pow(k,4),lerp(st*.85,-st,k)],lerp(-.15,.75,k*k*k)]}const u=(p-.38)/.62,k=ss(0,1,u);return [[s*.085,.12+li*pow(sin(PI*pow(u,.75)),1.3),lerp(-st,st*.85,k)],lerp(1.1,-.25,ss(0,.8,u))]};
-  const [fL,pL]=leg(ph,1),[fR,pR]=leg(ph+.5,-1),sw=sin(ph*2*PI);return {fL,pL,fR,pR,hy:(o.hy??.9)+.045*abs(sin(ph*2*PI+.4)),lean:o.lean??.28,twist:sw*-.16,roll:cos(ph*2*PI)*.05,hx:cos(ph*2*PI)*.02,
-    aL:[.24,.13-sw*.1,-sw*.3+.1],aR:[-.24,.13+sw*.1,sw*.3+.1]}}
+  const [fL,pL]=leg(ph,1),[fR,pR]=leg(ph+.5,-1),sw=sin(ph*2*PI);const r={fL,pL,fR,pR,hy:(o.hy??.9)+.045*abs(sin(ph*2*PI+.4)),lean:o.lean??.28,twist:sw*-.16,roll:cos(ph*2*PI)*.05,hx:cos(ph*2*PI)*.02,
+    aL:[.24,.13-sw*.1,-sw*.3+.1],aR:[-.24,.13+sw*.1,sw*.3+.1]};
+  // для Man: пока эти поля не тронуты, бежит готовое движение
+  return Object.assign(r,{ph,fast:o.fast??1,_fL:fL,_aL:r.aL,_aR:r.aR,_lean:r.lean})}
 export function rifle(){const k='#1d1f22',g=[rbox(.05,.085,.3,k,.012,0,0,.06),rbox(.045,.06,.26,'#2a2c2b',.012,0,.0,.32),cyl(.011,.011,.26,'#0f1011',0,.008,.56,PI/2),cyl(.018,.018,.07,'#0b0b0c',0,.008,.71,PI/2),rbox(.036,.1,.05,k,.012,0,-.075,-.035,.35),rbox(.036,.16,.06,'#26282a',.01,0,-.11,.13,-.18),rbox(.04,.07,.2,k,.015,0,-.02,-.2),rbox(.045,.12,.04,k,.012,0,-.035,-.3),cyl(.022,.022,.14,'#101114',0,.075,.06,PI/2),box(.02,.03,.05,k,0,.05,.06)];return merge(g)}
 export function shotgun(){const k='#1b1c1e',w='#4a2c18';return merge([rbox(.05,.08,.24,k,.012,0,0,.06),cyl(.015,.015,.52,'#141517',0,.018,.42,PI/2),cyl(.015,.015,.44,'#141517',0,-.016,.38,PI/2),rbox(.055,.055,.17,w,.02,0,-.02,.33),rbox(.04,.1,.05,w,.015,0,-.06,-.05,.5),rbox(.042,.085,.27,w,.02,0,-.045,-.2,-.12)])}
 // Толпа: один скелет, много копий

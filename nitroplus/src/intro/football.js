@@ -1,16 +1,7 @@
 // Сценка 3: футбол, вечерний стадион, удар и гол
 import {skin,T,V,sin,cos,PI,floor,exp,abs,max,min,pow,lerp,clamp,ss,hash,noise,fbm,surf,paint,mat,merge,box,mesh,std,glow,Particles,sky,look,SMOKE,GLOW,STREAK,CHUNK} from './core.js';
-import {bodyParts,Rig,run,rbox,cyl,ball,limb,TH,SH,U} from './body.js';import {grass} from './royale.js';
+import {run,cyl,ball} from './body.js';import {Man} from './man.js';import {grass} from './royale.js';
 const tint=(g,f)=>{const p=g.attributes.position,c=g.attributes.color,q=new T.Color();for(let i=0;i<p.count;i+=3){const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,y=(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3,k=f(x,y,z);if(k){q.set(k);for(let j=0;j<3;j++)c.setXYZ(i+j,q.r,q.g,q.b)}}return g};
-// форма: футболка, шорты, гетры; no — цифра на спине и груди из полосок
-const kit=(shirt,shorts,sock,sk,hair,o={})=>bodyParts({bare:1,face:1,cloth:shirt,sleeve:o.long||sk,pants:shorts,skin:sk,glove:o.glove||sk,boot:o.boot||'#e8e8e8',vest:sock,extra(p){
-  if(o.stripe)tint(p.ch[0],(x,y)=>y>-.1&&floor((x+1)/.062)%2?o.stripe:0);
-  if(!o.long)p.up.push(limb(U,[[0,.5],[.047,.52],[.046,.9],[.044,1.03],[0,1.06]],sk),limb(U,[[.05,.02],[.076,.08],[.078,.5],[.05,.56]],shirt));
-  p.th.splice(0,1,limb(TH,[[0,-.1],[.085,-.07],[.094,.1],[.08,.55],[.06,.95],[0,1.04]],sk),limb(TH,[[.06,-.12],[.1,-.05],[.112,.2],[.118,.52],[.09,.54]],shorts));
-  p.sh.splice(0,3,limb(SH,[[0,-.07],[.056,-.03],[.06,.15],[.05,.3],[0,.4]],sk),limb(SH,[[.05,.16],[.064,.2],[.068,.34],[.05,.72],[.045,.95],[0,1]],sock),limb(SH,[[.066,.2],[.071,.22],[.071,.27],[.066,.29]],o.stripe||shorts));
-  p.ch.push(rbox(.17,.02,.14,o.stripe||shorts,.008,0,.44,0));
-  for(const z of[.128,-.126]){const n=(w,h,x,y)=>p.ch.push(box(w,h,.012,o.num||'#15161a',x,y,z,z>0?-.12:.16));if(z<0){n(.13,.03,0,.31);n(.13,.03,0,.22);n(.13,.03,0,.13);n(.03,.1,-.055,.265);n(.03,.1,.055,.265);n(.03,.1,-.055,.175)}else n(.05,.05,.075,.3)}
-  p.he.push(ball(.11,hair,0,.168,-.018,0,0,0,.9,1.02,1.0));if(o.bun)p.he.push(ball(.045,hair,0,.25,-.07));}});
 export default function(env){
   const s=new T.Scene(),fg=[.035,.06,.13];s.fog=new T.FogExp2(new T.Color(...fg),.0085);
   const S=sky({top:[.006,.012,.045],mid:[.02,.035,.1],hor:[.16,.12,.2],gnd:[.02,.05,.02],sunC:[.1,.1,.2],cloudL:[.14,.1,.18],cloudD:[.012,.018,.05],sun:V(.3,.3,-1),cov:.45,stars:.6});s.add(S);
@@ -50,8 +41,11 @@ export default function(env){
   // мяч: тёмные пятиугольники по вершинам икосаэдра
   const ic=new T.IcosahedronGeometry(1,0).attributes.position,dir=[];for(let i=0;i<ic.count;i++){const v=V(ic.getX(i),ic.getY(i),ic.getZ(i)).normalize();if(!dir.some(d=>d.distanceTo(v)<.1))dir.push(v)}
   const BL=mesh(tint(paint(new T.IcosahedronGeometry(.115,14),'#f2f3f5'),(x,y,z)=>{const v=V(x,y,z).normalize(),m=dir.map(d=>d.dot(v)).sort((a,b)=>b-a);return m[0]>.945?'#14161a':m[0]-m[1]<.02&&m[0]<.9?'#9aa0a8':0}),std({roughness:.32}));s.add(BL);
-  const cl=skin({roughness:.72},{amt:.22,sc:3}),mk=(...a)=>{const r=new Rig(kit(...a),cl);r.root.rotation.order='YXZ';s.add(r.root);return r};
-  const A=mk('#f5a80c','#15161a','#f5a80c','#c08a66','#2a1a10',{boot:'#e8412a'}),A2=mk('#f5a80c','#15161a','#f5a80c','#6d452e','#0d0a08',{}),A3=mk('#f5a80c','#15161a','#f5a80c','#d2a27e','#7a5427',{bun:1}),B1=mk('#eef1f5','#1f55c4','#eef1f5','#c99772','#1c1410',{stripe:'#2a62d6',num:'#101a30'}),B2=mk('#eef1f5','#1f55c4','#eef1f5','#5d3a26','#0c0908',{stripe:'#2a62d6',num:'#101a30'}),KP=mk('#1fae5a','#12402a','#1fae5a','#c99772','#1c1410',{long:'#1fae5a',glove:'#f4f4f4',num:'#eafff0'}),all=[A,A2,A3,B1,B2,KP];
+  // номер на спине
+  const num=(o,n,col)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=col;x.font='900 104px Roboto,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,64,70);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+    for(const [w,x0,y,z,r] of[[.26,0,.24,-.115,PI]]){const g=new T.PlaneGeometry(w,w,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-pow(p.getX(i),2)*2.2);const q=new T.Mesh(g,m);q.position.set(x0,y,z);q.rotation.y=r;q.receiveShadow=true;o.b.ch.add(q)}};
+  const mk=(shirt,shorts,sock,hair,boot,n,col)=>{const r=new Man('ath',0,{1:shirt,2:shorts,3:hair,4:sock,5:boot},{dirt:.18,rough:.72});r.root.rotation.order='YXZ';num(r,n,col);s.add(r.root);return r},Y=0xffb512,K1=0x1c1e24,W1=0xf2f5fa,B0=0x2560d8;
+  const A=mk(Y,K1,Y,0x2a1a10,0xe8412a,'9','#15161a'),A2=mk(Y,K1,Y,0x0d0a08,0xe8e8e8,'7','#15161a'),A3=mk(Y,K1,Y,0x9a6a30,0x2a62d6,'11','#15161a'),B1=mk(W1,B0,W1,0x1c1410,0xe8e8e8,'4','#1a3c9a'),B2=mk(W1,B0,W1,0x4a2c14,0x22262c,'5','#1a3c9a'),KP=mk(0x22c864,0x14502f,0x22c864,0x1c1410,0xe8e8e8,'1','#eafff0'),all=[A,A2,A3,B1,B2,KP];
   const vis=a=>all.forEach(o=>o.root.visible=a.includes(o)),at3=(o,x,z,r,p,y=0,rx=0,rz=0)=>{o.root.position.set(x,y,z);o.root.rotation.set(rx,r,rz);o.pose(p)};
   const pa=new Particles(s,{sun:back,sunCol:[1.5,1.6,1.8],amb:[.3,.34,.42],fog:fg,fogD:.0085});
   const base=(t,z)=>{pa.begin();time.value=t;K.target.position.set(0,0,z);K.position.copy(back).multiplyScalar(35).add(K.target.position);

@@ -7,7 +7,7 @@ CSS
 <template id="introCode">CODE</template>
 <script>
 "use strict";
-(()=>{const box=$('#intro'),CUT=2;   // CUT — номер монтажа: повысь, чтобы все увидели новый ролик ещё раз
+(()=>{const box=$('#intro'),CUT=3;   // CUT — номер монтажа: повысь, чтобы все увидели новый ролик ещё раз
   LOAD
   const go=()=>{store.set('nitroSeen',CUT);box.hidden=false;load().then(m=>m.play(box,{skip:ru('Пропустить'),hint:ru('Коснись экрана, чтобы включить звук'),vol:sound?vol/80:0,lite:!force})).catch(e=>{console.warn('Анонс не показан:',e);box.hidden=true})};
   let force=false,inFrame=true;try{force=/[?&]nitro=1/.test(location.search);inFrame=window.top!==window}catch(e){}

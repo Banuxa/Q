@@ -1,7 +1,7 @@
 // Сценка: снежный перевал, стрельба с колена, дымовая граната и бомба
 import {skin,T,V,sin,cos,PI,floor,exp,abs,max,pow,lerp,clamp,ss,hash,noise,fbm,surf,paint,mat,merge,box,mesh,std,glow,Particles,boom,muzzle,tracer,sky,look,SMOKE,GLOW,STREAK} from './core.js';
-import {bodyParts,Rig,run,rifle,rbox,cyl} from './body.js';import {house,pine} from './royale.js';
-const WIN={cloth:'#cdd5da',sleeve:'#cdd5da',pants:'#8d989f',vest:'#39434a',pouch:'#4b565d',helmet:'#dde4e8',pack:'#5b666c',scarf:'#b5432e',boot:'#23262a'};
+import {run,rifle,rbox,cyl} from './body.js';import {Man} from './man.js';import {house,pine} from './royale.js';
+const WIN={1:0xe6eef2,3:0xe2e9ee};
 export default function(env){
   const s=new T.Scene(),sun=V(.5,.3,-1).normalize(),fog=[.56,.68,.84];s.fog=new T.FogExp2(new T.Color(...fog).multiplyScalar(.8),.011);
   const S=sky({top:[.1,.26,.58],mid:[.3,.5,.8],hor:[.86,.86,.9],gnd:[.7,.76,.85],sunC:[4,3.3,2.4],cloudL:[1.2,1.15,1.1],cloudD:[.4,.48,.62],sun,cov:.5});s.add(S);s.environment=env(S);s.environmentIntensity=.6;
@@ -20,7 +20,7 @@ export default function(env){
   const bz=9,bomb=new T.Group();bomb.add(mesh(merge([rbox(.62,.05,.44,'#3b3d38',.02,0,.05,0),...[-.2,0,.2].map(x=>rbox(.17,.13,.36,'#8d7a4a',.03,x,.14,0)),rbox(.6,.02,.05,'#15171a',.005,0,.2,.1),rbox(.6,.02,.05,'#15171a',.005,0,.2,-.1),rbox(.32,.06,.2,'#1b1e22',.015,0,.235,0),cyl(.006,.006,.34,'#c02a1c',.12,.24,.09,0,0,1.2),cyl(.006,.006,.34,'#2a6fd0',-.12,.24,.1,0,0,-1.1),cyl(.008,.008,.2,'#222',.14,.34,-.07)]),std({roughness:.5})));
   const seg=[];const dg=(n,x)=>{const M=[0x3f,6,0x5b,0x4f,0x66,0x6d,0x7d,7,0x7f,0x6f][n],h=.034,Q=[[0,h,1],[h/2,h/2,0],[h/2,-h/2,0],[0,-h,1],[-h/2,-h/2,0],[-h/2,h/2,0],[0,0,1]];Q.forEach(([a,b,f],i)=>{if(M>>i&1)seg.push(box(f?h*.8:.007,.004,f?.007:h*.8,new T.Color(9,.5,.25),x+a,.268,-b))})};dg(0,-.1);dg(0,-.045);dg(0,.045);dg(7,.1);bomb.add(mesh(merge(seg),glow(),false));bomb.position.set(0,0,bz);bomb.rotation.y=.35;s.add(bomb);
   const RL=new T.PointLight(new T.Color(1,.08,.04),0,5,1.6);RL.position.set(.05,.45,bz);s.add(RL);
-  const cl=skin({roughness:.82},{amt:.35,camo:.5,sc:1.6}),gm=std({roughness:.4,metalness:.55}),gg2=rifle(),mk=o=>{const r=new Rig(bodyParts(o),cl),g=mesh(gg2,gm);r.b.ch.add(g);r.gun=g;s.add(r.root);return r},A=mk(WIN),B=mk({...WIN,cloth:'#aeb8be',sleeve:'#aeb8be',scarf:'#37566e'});
+  const gm=std({roughness:.4,metalness:.55}),gg2=rifle(),mk=(o,w=0)=>{const r=new Man('sol',w,o),g=mesh(gg2,gm);r.b.ch.add(g);r.gun=g;s.add(r.root);return r},A=mk(WIN),B=mk({1:0xb9c6d2,3:0xd4dde4},1);
   const pa=new Particles(s,{sun,sunCol:[1.7,1.45,1.15],amb:[.5,.58,.7],fog:[.45,.55,.68],fogD:.011});
   const base=(t,z)=>{pa.begin();PL.intensity=MZ.intensity=RL.intensity=0;L.target.position.set(0,0,z);L.position.copy(L.target.position).addScaledVector(sun,55);
     for(let i=0;i<230;i++){const v=.7+hash(i,20)*.9;pa.p(GLOW,((hash(i,21)*14+t*1.6+sin(t*2+i)*.2)%14)-7,(hash(i,22)*6+12-t*v)%6,z-8+hash(i,23)*13,.035+.05*hash(i,24),1.5,1.55,1.7,.85,.55)}
