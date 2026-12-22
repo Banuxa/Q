@@ -1,0 +1,20 @@
+<!--NITRO-->
+<!-- Анонс Nitro+: один раз после заставки Аркады, потом по кнопке «Анонс Nitro+». Блок собирает nitroplus/src/intro/build.mjs, руками не править. ?nitro=1 показывает принудительно.
+Звук: авторы и лицензии (CC0, CC BY 3.0, BSD, MIT) в nitroplus/src/intro/sound/CREDITS.md: ZAQraven, Nic3_one, 7by7, Christoph Egger, SpeedJunkie, Mike Koenig, audible-edge, qubodup, dADDoiT, snottyboi, Tomlija, Stickinthemud, Marianne Gagnon, Dawid Gan, Freedoom project, Frank Wen (FluidR3) -->
+CSS
+<div id="intro" hidden></div>
+<template id="introSnd">SOUND</template>
+<template id="introCode">CODE</template>
+<script>
+"use strict";
+(()=>{const box=$('#intro');LOAD
+  const go=()=>{store.set('nitroSeen',1);box.hidden=false;load().then(m=>m.play(box,{skip:ru('Пропустить'),hint:ru('Коснись экрана, чтобы включить звук'),vol:sound?vol/80:0,lite:!force})).catch(e=>{console.warn('Анонс не показан:',e);box.hidden=true})};
+  let force=false,inFrame=true;try{force=/[?&]nitro=1/.test(location.search);inFrame=window.top!==window}catch(e){}
+  const nw=$('#smNews'),b=document.createElement('button');b.className='btn';b.id='smNitro';b.type='button';b.textContent='Анонс Nitro+';b.onclick=()=>{closeStart();go()};nw.after(b);
+  const r=document.createElement('button');r.className='sh-row';r.id='shNitro';r.type='button';r.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span></span>';
+  r.lastChild.textContent='Анонс Nitro+';const s=document.createElement('small');s.textContent=ru('Короткий ролик со звуком');r.lastChild.append(s);r.onclick=()=>{phSheet(false);go()};$('#shNews').after(r);
+  if(!force&&(navigator.webdriver||inFrame||window.__relang||store.get('nitroSeen',0)))return;
+  const wait=()=>{const sp=$('#splash');if(sp&&!sp.classList.contains('sp-out')){setTimeout(wait,60);return}go()};wait();   // ждём конца заставки Аркады: чёрный экран встаёт под ней, меню не мелькает
+})();
+</script>
+<!--/NITRO-->

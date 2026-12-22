@@ -13,17 +13,20 @@ export async function make(canvas,only){
     async warm(k,n,t){const s=S[k];s.shots[n].u(t,cam);ps[k].end(cam);try{r.setRenderTarget(post.rt);await r.compileAsync(s.scene,cam)}catch{}},
     free(){for(const k in S)S[k].scene.traverse(x=>{x.geometry?.dispose();for(const m of[].concat(x.material||[])){for(const q in m)m[q]?.isTexture&&m[q].dispose();m.dispose()}});r.dispose();r.forceContextLoss()}};
 }
+// видеокарты нет, всё рисует процессор: сценки шли бы рывками
+const software=()=>{try{const g=document.createElement('canvas').getContext('webgl2');if(!g)return true;const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)}catch{return true}};
 // ---------- монтаж: [сцена, кадр, начало внутри кадра, длительность]; null — чёрный экран ----------
 const cut=[[null,0,0,.9],['royale','run',.08,2.05],['royale','fire',0,1.35],[null,0,0,.5],['race','chase',0,1.95],['race','duel',.05,1.4],[null,0,0,.5],['zombie','flare',.05,1.85],['zombie','rush',0,1.05],[null,0,0,.5],['boss','slam',.1,2.15],['boss','roar',.05,1.05],[null,0,0,.55],
-  ['royale','drop',.3,.62],['race','jump',.35,.62],['zombie','rush',.7,.62],['boss','leap',.35,.62],['royale','fire',.48,.46],['race','duel',.5,.46],['zombie','flare',1.05,.46],['boss','roar',.35,.46],['royale','run',.95,.3],['race','chase',.75,.3],['zombie','rush',1.15,.3],['boss','slam',1.1,.3],[null,0,0,.55],['logo','logo',0,4.4]];
+  ['royale','drop',.3,.62],['race','jump',.35,.62],['zombie','rush',.7,.62],['boss','leap',.35,.62],['royale','fire',.48,.46],['race','duel',.5,.46],['zombie','flare',1.05,.46],['boss','roar',.35,.46],['royale','run',.95,.3],['race','chase',.75,.3],['zombie','rush',1.15,.3],['boss','slam',1.1,.3],[null,0,0,.55],['logo','logo',0,5.3]];
 let tt=0;export const EDL=cut.map(([k,n,s,d])=>{const e={k,n,s,d,t:tt};tt+=d;return e}),TOTAL=tt;
 const at=i=>EDL[i].t;
-export async function play(box,{done}={}){
+// vol — громкость (0 — без звука), lite — на компьютере без видеокарты и там, где сценки не тянет, показать только логотип
+export async function play(box,{done,skip:skipT='Пропустить',hint:hintT='Коснись экрана, чтобы включить звук',vol=1,lite=true}={}){
   const cv=document.createElement('canvas'),ui=document.createElement('div'),skip=document.createElement('button'),hint=document.createElement('p'),plus=document.createElement('b');
-  ui.className='iu';skip.type='button';skip.textContent='Пропустить';hint.textContent='Коснись экрана, чтобы включить звук';hint.hidden=true;plus.textContent='+';plus.className='ip';cv.setAttribute('role','img');cv.setAttribute('aria-label','Заставка Nitro+');ui.append(hint,skip);const lg=new Logo();box.replaceChildren(cv,lg.el,plus,ui);box.hidden=false;
+  ui.className='iu';skip.type='button';skip.textContent=skipT;hint.textContent=hintT;hint.hidden=true;plus.textContent='+';plus.className='ip';cv.setAttribute('role','img');cv.setAttribute('aria-label','Nitro+');ui.append(hint,skip);const lg=new Logo();box.replaceChildren(cv,lg.el,plus,ui);box.hidden=false;
   let A=null,snd=null,over=false,raf=0,lost=false;
-  const wake=()=>{if(snd&&!snd.on)snd.c.resume().catch(()=>{})},key=e=>{if(e.key==='Escape'){e.preventDefault();end()}else wake()};
-  try{snd=new Track();snd.c.resume().catch(()=>{})}catch{snd=null}
+  const wake=()=>{if(snd&&!snd.on)snd.c.resume().catch(()=>{})},key=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();end()}else wake()};
+  if(vol>0)try{snd=new Track();snd.out.gain.value=Math.min(1,vol);snd.c.resume().catch(()=>{})}catch{snd=null}
   let q=1,cw=0,ch=0;
   const fit=()=>{if(!A||over)return;const W=box.clientWidth||innerWidth,H=box.clientHeight||innerHeight,a=clamp(W/H,.42,2.5),b=W/H>1.5&&W/H<2.1?2.1:a;let w=W,h=W/b;if(h>H){h=H;w=H*b}cv.style.width=w+'px';cv.style.height=h+'px';
     const k=Math.min(Math.min(devicePixelRatio||1,2),Math.sqrt(1.5e6/(w*h)))*q,x=Math.max(2,Math.round(w*k/2)*2),y=Math.max(2,Math.round(h*k/2)*2);if(x!==cw||y!==ch){cw=x;ch=y;A.size(x,y)}};
@@ -34,19 +37,19 @@ export async function play(box,{done}={}){
   skip.onclick=e=>{e.stopPropagation();end()};box.onpointerdown=wake;box.onclick=wake;addEventListener('keydown',key,true);addEventListener('resize',fit);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;end()});
   try{
-    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    A=await make(cv,calm?'none':'');if(over){A.free();return}fit();
-    const shots=new Map();for(const e of EDL)if(e.k&&A.S[e.k]&&!shots.has(e.k+e.n))shots.set(e.k+e.n,e);
-    for(const e of shots.values()){await A.warm(e.k,e.n,e.s+e.d*.6);if(over)return;A.draw(e.k,e.n,e.s+e.d*.6,{fade:0});await tick();if(over)return}
+    await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));const still=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now(),late=()=>lite&&performance.now()-t0>12000;let calm=still||lite&&software();
+    if(!calm){try{A=await make(cv,'')}catch(e){console.warn('Только логотип:',e);calm=true}if(over){A&&A.free();return}fit()}
+    const shots=new Map();if(!calm)for(const e of EDL)if(e.k&&A.S[e.k]&&!shots.has(e.k+e.n))shots.set(e.k+e.n,e);
+    for(const e of shots.values()){if(late()){calm=true;break}await A.warm(e.k,e.n,e.s+e.d*.6);if(over)return;A.draw(e.k,e.n,e.s+e.d*.6,{fade:0});await tick();if(over)return}
     // замер: сколько тянет видеочип, под это размер картинки
-    const gl=A.r.getContext(),px=new Uint8Array(4),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);let worst=0;for(const [k,n,t] of calm?[]:[['royale','run',1.3],['zombie','flare',1.2],['boss','slam',1.3]]){A.draw(k,n,t,{fade:0});sync();const a=performance.now();A.draw(k,n,t,{fade:0});sync();worst=Math.max(worst,performance.now()-a);await tick();if(over)return}
-    if(worst>13){q=clamp(Math.sqrt(13/worst),.5,1);fit()}
-    if(snd)await Promise.race([snd.ready,new Promise(r=>setTimeout(r,1500))]);if(over)return;let p=calm?at(26):0,last=performance.now(),slow=0,cnt=0,si=-1;plus.hidden=true;
+    const gl=A&&A.r.getContext(),px=new Uint8Array(4),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);let worst=0;for(const [k,n,t] of calm?[]:[['royale','run',1.3],['zombie','flare',1.2],['boss','slam',1.3]]){A.draw(k,n,t,{fade:0});sync();const a=performance.now();A.draw(k,n,t,{fade:0});sync();worst=Math.max(worst,performance.now()-a);await tick();if(over)return}
+    if(lite&&worst>90)calm=true;else if(worst>13){q=clamp(Math.sqrt(13/worst),.5,1);fit()}
+    if(snd)await Promise.race([snd.ready,new Promise(r=>setTimeout(r,1500))]);if(over)return;let p=calm?EDL.at(-1).t:0,last=performance.now(),slow=0,cnt=0,si=-1;plus.hidden=true;
     const frame=now=>{if(over)return;raf=requestAnimationFrame(frame);const dt=(now-last)/1000;last=now;if(document.hidden)return;p+=Math.min(dt,.1);if(snd){const q=snd.pos();if(q>=0&&Math.abs(q-p)>.05)p=q}if(p>=TOTAL)return end();
       hint.hidden=!snd||snd.on;
       if(snd)snd.sync(p);
       let i=EDL.findIndex(e=>p<e.t+e.d);const e=EDL[i];if(i!==si){si=i;if(cnt>8&&slow/cnt>.024&&q>.42){q*=.82;fit()}slow=cnt=0}else{slow+=dt;cnt++}
-      const x=p-e.t;if(e.k==='logo'){lg.el.style.display='block';lg.draw(calm?Math.max(x,2.4):x)}if(!A.S[e.k]){A.r.setRenderTarget(null);A.r.setClearColor(0,1);A.r.clear();return}
+      const x=p-e.t;if(e.k==='logo'){lg.el.style.display='block';lg.draw(still?Math.max(x,2.4):x);lg.el.style.opacity=1-clamp((x-4.2)/.75,0,1)}if(!A)return;if(!A.S[e.k]){A.r.setRenderTarget(null);A.r.setClearColor(0,1);A.r.clear();return}
       A.draw(e.k,e.n,e.s+x,{})};
     raf=requestAnimationFrame(frame);
   }catch(e){console.warn('Заставка не показана:',e);end()}
