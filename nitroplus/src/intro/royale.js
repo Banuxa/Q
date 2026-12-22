@@ -1,20 +1,21 @@
 // Сценка 1: королевская битва на закате
 import {skin,T,V,sin,cos,PI,floor,exp,abs,max,min,pow,lerp,clamp,ss,hash,noise,fbm,surf,paint,mat,merge,box,boxUV,mesh,std,Particles,boom,muzzle,tracer,sky,look,SMOKE,GLOW,STREAK} from './core.js';
 import {bodyParts,Rig,run,rifle,rbox,cyl,ball} from './body.js';
-export function house(P,D,x,z,ry,w,d,h,col,seed=0,ruin=0){
+const WHITE=new T.Color('#e8eef4');
+export function house(P,D,x,z,ry,w,d,h,col,seed=0,ruin=0,tiles=['#7c3f2c','#8a4933','#6f3a2a']){
   const m=mat(x,0,z,0,ry),A=(L,g)=>L.push(g.applyMatrix4(m)),fr='#4a3b2c',dk='#0c0d0f';
   A(P,boxUV(w,h,d,col,.25,0,h/2,0));A(P,boxUV(w+.12,.45,d+.12,'#8a8378',.4,0,.22,0));
   const win=(X,Y,Z,r)=>{A(D,box(1.05,1.25,.1,fr,X,Y,Z,0,r));A(D,box(.88,1.06,.13,dk,X,Y,Z,0,r));A(D,box(.05,1.06,.15,fr,X,Y,Z,0,r));A(D,box(.88,.05,.15,fr,X,Y+.12,Z,0,r));A(D,box(1.25,.09,.26,'#9b9386',X,Y-.68,Z,0,r))};
   for(const s of[1,-1]){const n=floor(w/2.3);for(let i=0;i<n;i++){const X=(i-(n-1)/2)*2.2;for(let f=0;f*2.9+2<h;f++){if(f==0&&i==(seed%n)&&s>0){A(D,box(1.15,2.25,.12,fr,X,1.12,s*d/2));A(D,box(.95,2.1,.15,'#1a1511',X,1.05,s*d/2))}else win(X,1.6+f*2.9,s*d/2,0)}}
     const q=floor(d/2.6);for(let i=0;i<q;i++)for(let f=0;f*2.9+2<h;f++)win(s*w/2,1.6+f*2.9,(i-(q-1)/2)*2.4,PI/2)}
-  const rh=w*.26,L=Math.hypot(w/2+.5,rh+.25);if(!ruin){for(const s of[1,-1]){const a=Math.atan2(rh+.1,w/2+.4);for(let i=0;i<7;i++)A(D,box(L/7+.09,.07,d+.9,['#7c3f2c','#8a4933','#6f3a2a'][(i+seed)%3],s*(w/2+.45)*(i+.5)/7,h+rh*(1-(i+.5)/7)+.08+.02*(i%2),0,0,0,-s*(a-.05)))}
+  const rh=w*.26,L=Math.hypot(w/2+.5,rh+.25);if(!ruin){for(const s of[1,-1]){const a=Math.atan2(rh+.1,w/2+.4);for(let i=0;i<7;i++)A(D,box(L/7+.09,.07,d+.9,tiles[(i+seed)%3],s*(w/2+.45)*(i+.5)/7,h+rh*(1-(i+.5)/7)+.08+.02*(i%2),0,0,0,-s*(a-.05)))}
     const t=new T.BufferGeometry();for(const s of[1,-1]){const g=new T.BufferGeometry();const v=s>0?[-w/2,h,d/2-.01,w/2,h,d/2-.01,0,h+rh,d/2-.01]:[w/2,h,-d/2+.01,-w/2,h,-d/2+.01,0,h+rh,-d/2+.01];g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,w*.25,0,w*.12,rh*.25],2));g.computeVertexNormals();A(P,paint(g,col))}
     A(P,boxUV(.6,1.5,.6,'#8d6a55',.5,w*.22,h+rh*.75,d*.2))}
   else for(let i=0;i<16;i++){const k=hash(i,seed),e=i%2;A(P,boxUV(e?.35:w/8,.5+k*1.3,e?d/8:.35,col,.25,e?(i%4<2?-1:1)*(w/2-.17):(k-.5)*w*.9,h+.2+k*.4,e?(hash(i,9)-.5)*d*.9:(i%4?-1:1)*(d/2-.17)))}
 }
-export function pine(L,x,z,s,seed){L.push(paint(new T.CylinderGeometry(.09*s,.2*s,2.2*s,7),'#3a2a1d',mat(x,1.1*s,z)));
+export function pine(L,x,z,s,seed,snow=0){L.push(paint(new T.CylinderGeometry(.09*s,.2*s,2.2*s,7),'#3a2a1d',mat(x,1.1*s,z)));
   for(let j=0;j<9;j++){const k=j/8,g=new T.ConeGeometry((1.75-1.5*k)*s,1.35*s,13,1,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),Y=p.getY(i);if(Y<0){const r=.72+.5*hash(i%13,seed+j);p.setXYZ(i,X*r,Y-.22*s*hash(i%13,seed+j+3),Z*r)}}
-    g.computeVertexNormals();const c=new T.Color().setHSL(.29+.03*hash(j,seed),.32,.13+.07*k);L.push(paint(g,c,mat(x+.06*s*(hash(j,seed)-.5),(1.35+j*.66)*s,z,.05*(hash(j,seed+7)-.5),j*1.3)))}}
+    g.computeVertexNormals();const c=new T.Color().setHSL(.29+.03*hash(j,seed),.32,.13+.07*k);if(snow)c.lerp(WHITE,snow*(.45+.5*hash(j,seed+5)));L.push(paint(g,c,mat(x+.06*s*(hash(j,seed)-.5),(1.35+j*.66)*s,z,.05*(hash(j,seed+7)-.5),j*1.3)))}}
 export function grass(scene,n,place,col1,col2,time,h=.42){
   const g=[];for(let i=0;i<5;i++){const a=i*1.3,b=new T.BufferGeometry(),w=.016,l=.06*(i-2),H=h*(.65+.4*hash(i,8));b.setAttribute('position',new T.Float32BufferAttribute([-w,0,0,w,0,0,w*.7+l,H*.55,.02,-w,0,0,w*.7+l,H*.55,.02,-w*.7+l,H*.55,.02,-w*.7+l,H*.55,.02,w*.7+l,H*.55,.02,l*2.4,H,.05],3));b.setAttribute('normal',new T.Float32BufferAttribute(Array(9).fill([0,1,0]).flat(),3));const q=paint(b,'#fff',mat((hash(i,1)-.5)*.2,0,(hash(i,2)-.5)*.2,0,a));const N=q.attributes.normal;for(let k=0;k<9;k++)N.setXYZ(k,0,1,0);const C=q.attributes.color,P=q.attributes.position;for(let k=0;k<9;k++){const v=.35+.65*P.getY(k)/h;C.setXYZ(k,v,v,v)}g.push(q)}
   const m=std({side:T.DoubleSide,roughness:.75});m.onBeforeCompile=s=>{s.uniforms.tm=time;s.vertexShader='uniform float tm;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;float hh=position.y*position.y*1.6;vec3 ip=instanceMatrix[3].xyz;transformed.x+=hh*(sin(tm*3.+ip.x*.6+ip.z*.4)*.35+.3);transformed.z+=hh*cos(tm*2.6+ip.x*.5)*.25;')
@@ -32,7 +33,7 @@ export default function(env){
   const gg=new T.PlaneGeometry(400,400,100,100);gg.rotateX(-PI/2);{const p=gg.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z);p.setY(i,r>60?(noise(x*.02+9,z*.02+9,64)*22-4)*ss(60,150,r):0);const k=ss(5,2.2,abs(x+sin(z*.08)*1.5)+noise(x,z,64)*1.5);c.set([lerp(.52,.95,k),lerp(.58,.72,k),lerp(.26,.46,k)],i*3)}gg.setAttribute('color',new T.BufferAttribute(c,3));gg.computeVertexNormals()}
   const gr=mesh(gg,std({...gt,roughness:1}));gr.castShadow=false;s.add(gr);
   const pt=surf(256,(u,v)=>{const a=fbm(u,v,4),b=fbm(u,v,32,3),k=ss(.6,.64,a),br=(v*16%1<.12||((u*8+(floor(v*16)%2)*.5)%1)<.06)?0:1;return[k?.1+br*.25:.7+b*.25,lerp(.72+.28*a-.1*b,.36+.16*br,k),lerp(.7+.28*a-.1*b,.25+.08*br,k),lerp(.66+.28*a-.1*b,.2+.05*br,k),.92]},1.5);
-  const AT=[],AF=[],P=[],D=[],C=['#d8c9a6','#c9b9a0','#b9b3a2','#d2b48c'];
+  const AT=[],P=[],D=[],C=['#d8c9a6','#c9b9a0','#b9b3a2','#d2b48c'];
   house(P,D,-9,-9,.15,7,6,5.9,C[0],1);house(P,D,9.5,-14,-.2,8,6,3.1,C[3],2);house(P,D,-10,-24,.1,8,7,3.1,C[2],0,1);house(P,D,10,-30,0,7,7,5.9,C[1],1);house(P,D,-13,6,PI/2-.1,8,6,3.1,C[1],2);house(P,D,13,3,-PI/2+.1,7,6,3.1,C[0],1);house(P,D,-2,-46,.3,9,7,5.9,C[3],1,1);house(P,D,-26,-30,.6,8,7,3.1,C[0],2);house(P,D,27,-20,-.4,8,7,3.1,C[2],2);
   for(let i=0;i<14;i++){const a=hash(i,31),z=-4-i*3.1;D.push(rbox(.9,.8,.9,'#6d4f30',.03,(i%2?4.3:-4.4)+a,.4,z,0,a*3));if(i%3==0)D.push(rbox(.7,.6,.7,'#7a5a36',.03,(i%2?4.3:-4.4)+a,1.1,z,0,a*5))}
   for(let i=0;i<26;i++)D.push(cyl(.06,.07,1.1,'#4c3b2a',(i%2?5.6:-5.7),.55,-28+i*1.9),box(.05,.12,3.8,'#5a4632',(i%2?5.6:-5.7),.85,-28+i*1.9));
@@ -41,11 +42,11 @@ export default function(env){
   grass(s,11000,i=>{let x=(hash(i,1)-.5)*30,z=hash(i,2)*44-32;const e=x+sin(z*.08)*1.5;if(abs(e)<2.3)x+=(e<0?-1:1)*(1.6+hash(i,3)*4);return[x,0,z,.6+.8*hash(i,4)]},'#6f7a2e','#c0a552',time);
   const cl=skin({roughness:.82},{amt:.45,camo:.55,sc:1.6}),hero=new Rig(bodyParts(SOL),cl),gun=mesh(rifle(),std({roughness:.4,metalness:.55}));hero.b.ch.add(gun);hero.gun=gun;s.add(hero.root);
   const mk=(o)=>{const r=new Rig(bodyParts(o),cl),g=mesh(gun.geometry,gun.material);r.b.ch.add(g);r.gun=g;s.add(r.root);return r},m1=mk({...SOL,cloth:'#5c6b48',sleeve:'#5c6b48'}),foes=[mk(FOE),mk(FOE)];
-  const AG=[];for(let i=0;i<46;i++){const a=hash(i,100)*6.28,r=70+hash(i,101)*170,x=cos(a)*r,z=-60-abs(sin(a))*r;if(i<20)AG.push([x,z]);else for(let j=0;j<7;j++)pine(AT,x+hash(j,i)*22,z+hash(j,i+1)*22,2+1.5*hash(j,i+2),j)}
-  const AP=[];for(const [i,[x,z]] of AG.entries())house(AP,AT,x*.55,-34+z*.42,hash(i,102)*3,8,7,i%3?3.1:5.9,C[i%4],i);
-  const air=new T.Group();for(let i=0;i<30;i++){const g=new T.PlaneGeometry(38+30*hash(i,103),30+30*hash(i,104),1,1);AF.push(paint(g,['#6f7a35','#a88f3e','#4f6130','#8c7a42','#5d5a30'][i%5],mat((hash(i,105)-.5)*320,.06+i*.012,-60-hash(i,106)*230,-PI/2,0,.4)))}
-  AF.push(paint(new T.PlaneGeometry(5,420),'#b79a6c',mat(6,.6,-150,-PI/2,0,-.22)),paint(new T.PlaneGeometry(4,420),'#b79a6c',mat(0,.62,-95,-PI/2,0,1.3)));
-  air.add(mesh(merge(AP),std({...pt,roughness:1})),mesh(merge(AT),std({side:T.DoubleSide})),mesh(merge(AF),std({map:gt.map,roughness:1})));s.add(air);
+  const AG=[];for(let i=0;i<46;i++){const a=hash(i,100)*6.28,r=16+hash(i,101)*56,x=cos(a)*r,z=-72+sin(a)*r*.8;if(i<20)AG.push([x,z]);else for(let j=0;j<7;j++)pine(AT,x+hash(j,i)*14-7,z+hash(j,i+1)*14-7,1.5+1.2*hash(j,i+2),j)}
+  const AP=[];for(const [i,[x,z]] of AG.entries())house(AP,AT,x*1.05,z,hash(i,102)*3,8,7,i%3?3.1:5.9,C[i%4],i);
+  const air=new T.Group(),isle=(()=>{const g=new T.CircleGeometry(150,96,0,PI*2);g.rotateX(-PI/2);const h=new T.RingGeometry(.01,1,120,26);h.rotateX(-PI/2);const p=h.attributes.position,c=new Float32Array(p.count*3);
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),R=100+17*sin(a*3+1)+9*sin(a*7)+5*sin(a*13+2),X=x*R,Z=z*R,k=ss(1,.86,r),q=noise(X*.05+40,Z*.05+40,64),y=k*2.6*q*ss(.95,.5,r)-2.5+2.4*ss(1,.95,r);p.setXYZ(i,X,y,Z*.9);const b=ss(.965,.93,r);c.set([lerp(1,.34+.3*q,b),lerp(.86,.62+.2*q,b),lerp(.58,.2+.1*q,b)],i*3)}h.setAttribute('color',new T.BufferAttribute(c,3));h.computeVertexNormals();return h})();
+  const sea=surf(256,(u,v)=>{const a=fbm(u,v,10,4);return[a,.12,.4,.5,.2]},2.2,60),seaM=mesh((()=>{const g=new T.PlaneGeometry(2400,2400);g.rotateX(-PI/2);return paint(g,'#ffffff')})(),std({...sea,roughness:1}),false),land=mesh(isle,std({map:gt.map,roughness:1}));seaM.position.set(0,-1.6,-120);land.position.set(4,0,-62);air.add(seaM,land);  air.add(mesh(merge(AP),std({...pt,roughness:1})),mesh(merge(AT),std({side:T.DoubleSide})));s.add(air);
   // парашюты и самолёт
   const can=(c1,c2)=>{const L=[];for(let i=0;i<14;i++){const g=new T.SphereGeometry(2.6,4,10,i/14*2*PI,2*PI/14,0,PI*.46);L.push(paint(g,i%2?c1:c2,mat(0,3.6,0,0,0,0,1,.78,1)));const a=i/14*2*PI;const x=cos(a)*2.55,z=sin(a)*2.55,l=Math.hypot(x,z,3.6);if(i%2)L.push(paint(new T.CylinderGeometry(.008,.008,l,3),'#ddd',new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),V(x,3.7,z).normalize())).setPosition(x/2,1.85+.4,z/2)))}return merge(L)};
   const cm=std({side:T.DoubleSide,roughness:.7}),ch=[];cm.emissive=new T.Color(.08,.05,.03);const cg=[can('#e8b52a','#2a2d30'),can('#d9d2c0','#8a3a2c'),can('#c9c4b4','#3d5a78')];
@@ -56,7 +57,7 @@ export default function(env){
     for(let i=0;i<14;i++){const u=hash(i,60);pa.p(SMOKE,-22+i*3.6+t*.8,2+u*3,-40-u*10,9+u*7,.3,.25,.24,.13,0,i,u)} // дымка
     for(let i=0;i<8;i++)pa.p(SMOKE,-3+t+i*.9,5+i*2.6+t,-44-i,4+i*1.5,.1,.09,.09,.62*(1-i/9),0,i+t*.2,hash(i,61));
     for(let i=0;i<60;i++){const u=hash(i,62),v=hash(i,63);pa.p(GLOW,x-7+u*14+sin(t+i)*.4,.2+((v*4+t*.35*u)%4),z-6+hash(i,64)*11,.025+.03*u,1.6,.9,.4,.8,1)}};
-  const vis=(a)=>{for(const o of[hero,m1,...foes])o.root.visible=a.includes(o);const c=a==='air';ch.forEach(o=>o.visible=c);jump.forEach(o=>o.root.visible=c);pl.visible=air.visible=c;gr.position.y=c?-.1:0};
+  const vis=(a)=>{for(const o of[hero,m1,...foes])o.root.visible=a.includes(o);const c=a==='air';ch.forEach(o=>o.visible=c);jump.forEach(o=>o.root.visible=c);pl.visible=air.visible=c;gr.visible=!c};
   const ex=(l,t)=>{let b=0;for(const [t0,x,y,z,k,sd] of l){const f=boom(pa,t-t0,x,y,z,k,sd);if(f>b){b=f;PL.position.set(x,y+1.6*k,z);PL.intensity=f*420*k}}return b};
   return {scene:s,shots:{
     run:{d:2.15,u(t,cam){const q=t<1.25?t:1.25+(t-1.25)*.62,z=-9+q*6.6;vis([hero,m1,foes[0]]);base(q,0,z);const p=run(q*1.72,{lean:.34,stride:.56});p.gun=[-.1,.12,.27];p.gunR=[.12,.75,.25];p.hyaw=sin(q*2)*.12;p.lean+=.16*exp(-abs(q-1.1)*7);hero.root.position.set(.15,0,z);hero.root.rotation.y=.03;hero.pose(p);

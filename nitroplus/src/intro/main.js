@@ -1,8 +1,8 @@
 // Заставка Nitro+: монтаж, показ и уборка за собой
 import {T,Post,clamp} from './core.js';
-import royale from './royale.js';import race from './race.js';import zombie from './zombie.js';import boss from './boss.js';import {Logo} from './logo.js';
+import royale from './royale.js';import snow from './snow.js';import race from './race.js';import foot from './football.js';import boss from './boss.js';import {Logo} from './logo.js';
 import {Track} from './sound.js';
-const ALL={royale,race,zombie,boss},tick=()=>new Promise(r=>setTimeout(r));
+const ALL={royale,snow,race,foot,boss},tick=()=>new Promise(r=>setTimeout(r));
 export async function make(canvas,only){
   const r=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;r.outputColorSpace=T.LinearSRGBColorSpace;r.setPixelRatio(1);
   const pm=new T.PMREMGenerator(r),env=o=>{if(!o.isScene){const s=new T.Scene(),p=o.parent;s.add(o);const t=pm.fromScene(s,.02,.1,2000).texture;p&&p.add(o);return t}return pm.fromScene(o,.01,.1,200).texture};
@@ -16,8 +16,8 @@ export async function make(canvas,only){
 // видеокарты нет, всё рисует процессор: сценки шли бы рывками
 const software=()=>{try{const g=document.createElement('canvas').getContext('webgl2');if(!g)return true;const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n)}catch{return true}};
 // ---------- монтаж: [сцена, кадр, начало внутри кадра, длительность]; null — чёрный экран ----------
-const cut=[[null,0,0,.9],['royale','run',.08,2.05],['royale','fire',0,1.35],[null,0,0,.5],['race','chase',0,1.95],['race','duel',.05,1.4],[null,0,0,.5],['zombie','flare',.05,1.85],['zombie','rush',0,1.05],[null,0,0,.5],['boss','slam',.1,2.15],['boss','roar',.05,1.05],[null,0,0,.55],
-  ['royale','drop',.3,.62],['race','jump',.35,.62],['zombie','rush',.7,.62],['boss','leap',.35,.62],['royale','fire',.48,.46],['race','duel',.5,.46],['zombie','flare',1.05,.46],['boss','roar',.35,.46],['royale','run',.95,.3],['race','chase',.75,.3],['zombie','rush',1.15,.3],['boss','slam',1.1,.3],[null,0,0,.55],['logo','logo',0,5.3]];
+const cut=[[null,0,0,.9],['royale','run',.08,2.05],['snow','fire',0,1.35],[null,0,0,.5],['race','chase',0,1.95],['race','duel',.05,1.4],[null,0,0,.5],['foot','kick',.1,1.85],['foot','goal',.05,1.05],[null,0,0,.5],['boss','slam',.1,2.15],['boss','roar',.05,1.05],[null,0,0,.55],
+  ['royale','drop',.3,.62],['race','jump',.35,.62],['foot','joy',.25,.62],['boss','leap',.35,.62],['snow','bomb',.2,.46],['race','duel',.5,.46],['foot','kick',1.1,.46],['boss','roar',.35,.46],['royale','run',.95,.3],['race','chase',.75,.3],['foot','goal',.22,.3],['boss','slam',1.1,.3],[null,0,0,.55],['logo','logo',0,5.3]];
 let tt=0;export const EDL=cut.map(([k,n,s,d])=>{const e={k,n,s,d,t:tt};tt+=d;return e}),TOTAL=tt;
 const at=i=>EDL[i].t;
 // vol — громкость (0 — без звука), lite — на компьютере без видеокарты и там, где сценки не тянет, показать только логотип
@@ -42,7 +42,7 @@ export async function play(box,{done,skip:skipT='Пропустить',hint:hint
     const shots=new Map();if(!calm)for(const e of EDL)if(e.k&&A.S[e.k]&&!shots.has(e.k+e.n))shots.set(e.k+e.n,e);
     for(const e of shots.values()){if(late()){calm=true;break}await A.warm(e.k,e.n,e.s+e.d*.6);if(over)return;A.draw(e.k,e.n,e.s+e.d*.6,{fade:0});await tick();if(over)return}
     // замер: сколько тянет видеочип, под это размер картинки
-    const gl=A&&A.r.getContext(),px=new Uint8Array(4),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);let worst=0;for(const [k,n,t] of calm?[]:[['royale','run',1.3],['zombie','flare',1.2],['boss','slam',1.3]]){A.draw(k,n,t,{fade:0});sync();const a=performance.now();A.draw(k,n,t,{fade:0});sync();worst=Math.max(worst,performance.now()-a);await tick();if(over)return}
+    const gl=A&&A.r.getContext(),px=new Uint8Array(4),sync=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);let worst=0;for(const [k,n,t] of calm?[]:[['royale','run',1.3],['foot','kick',1.2],['boss','slam',1.3]]){A.draw(k,n,t,{fade:0});sync();const a=performance.now();A.draw(k,n,t,{fade:0});sync();worst=Math.max(worst,performance.now()-a);await tick();if(over)return}
     if(lite&&worst>90)calm=true;else if(worst>13){q=clamp(Math.sqrt(13/worst),.5,1);fit()}
     if(snd)await Promise.race([snd.ready,new Promise(r=>setTimeout(r,1500))]);if(over)return;let p=calm?EDL.at(-1).t:0,last=performance.now(),slow=0,cnt=0,si=-1;plus.hidden=true;
     const frame=now=>{if(over)return;raf=requestAnimationFrame(frame);const dt=(now-last)/1000;last=now;if(document.hidden)return;p+=Math.min(dt,.1);if(snd){const q=snd.pos();if(q>=0&&Math.abs(q-p)>.05)p=q}if(p>=TOTAL)return end();

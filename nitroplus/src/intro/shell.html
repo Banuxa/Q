@@ -21,7 +21,7 @@ addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button'
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||d.fullscreenElement||!d.fullscreenEnabled||off(e))return;d.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
 // игра идёт на боку: поворот можно закрепить, только когда полный экран уже включился
 d.addEventListener('fullscreenchange',()=>{const g=d.getElementById('game');if(d.fullscreenElement&&g&&!g.hidden)screen.orientation?.lock?.('landscape').catch(()=>{})})})()</script>
-<!-- Звук: авторы и лицензии (CC0, CC BY 3.0, BSD, MIT) в nitroplus/src/intro/sound/CREDITS.md: ZAQraven, Nic3_one, 7by7, Christoph Egger, SpeedJunkie, Mike Koenig, audible-edge, qubodup, dADDoiT, snottyboi, Tomlija, Stickinthemud, Marianne Gagnon, Dawid Gan, Freedoom project, Frank Wen (FluidR3) -->
+<!-- Звук: авторы и лицензии (CC0, CC BY 3.0, BSD, MIT) в nitroplus/src/intro/sound/CREDITS.md: ZAQraven, Nic3_one, 7by7, Christoph Egger, SpeedJunkie, Mike Koenig, audible-edge, qubodup, dADDoiT, snottyboi, Tomlija, Stickinthemud, Marianne Gagnon, jordiroquer, Freedoom project, Frank Wen (FluidR3) -->
 <template id="introSnd">SOUND</template>
 <template id="introCode">CODE</template>
 <!--/INTRO-->

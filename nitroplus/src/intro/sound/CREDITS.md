@@ -15,8 +15,9 @@
 | Удар (`hammer`) | snottyboi, Tomlija, Mike Koenig, Stickinthemud, Marianne Gagnon | CC BY 3.0 | SuperTuxKart |
 | Свист пуль (`swatter`) | "Snottyboi" | CC BY 3.0 | soundbible.com/1375 |
 | Гром (`thunder`) | Mike Koenig, Marianne Gagnon | CC BY 3.0 | soundbible.com/318 |
-| Дождь (`rain`) | Mike Koenig, Dawid Gan | CC BY 3.0 | soundbible.com |
-| Выстрелы, зомби, рык, огонь (`DS*`) | Contributors to the Freedoom project | BSD-3-Clause | freedoom.github.io |
+| Трибуны (`goal_scored`) | jordiroquer | CC BY 3.0 | freesound.org/people/jordiroquer/sounds/148153 |
+| Тиканье (`clock`) | Natalie | общественное достояние | SuperTuxKart |
+| Выстрелы, удар по мячу, рык, огонь (`DS*`) | Contributors to the Freedoom project | BSD-3-Clause | freedoom.github.io |
 | Оркестр и барабаны | Frank Wen, FluidR3 GM | MIT | пакет fluid-soundfont-gm |
 
 Музыка написана для заставки в `mix.py`.
