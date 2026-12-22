@@ -62,21 +62,21 @@ export default function(env){
     run:{d:2.15,u(t,cam){const q=t<1.25?t:1.25+(t-1.25)*.62,z=-9+q*6.6;vis([hero,m1,foes[0]]);base(q,0,z);const p=run(q*1.72,{lean:.34,stride:.56});p.gun=[-.1,.12,.27];p.gunR=[.12,.75,.25];p.hyaw=sin(q*2)*.12;p.lean+=.16*exp(-abs(q-1.1)*7);hero.root.position.set(.15,0,z);hero.root.rotation.y=.03;hero.pose(p);
       const p2=run(q*1.65+.35,{lean:.3});p2.gun=[-.1,.12,.27];p2.gunR=[.1,.7,.2];m1.root.position.set(-2.1,0,z-3.1);m1.root.rotation.y=.05;m1.pose(p2);
       const p3=run(q*1.7+.7,{lean:.3});p3.gun=[-.1,.12,.27];p3.gunR=[.1,.7,.2];foes[0].root.position.set(2.3,0,z-7);foes[0].root.rotation.y=-.05;foes[0].pose(p3);
-      const b=ex([[.28,-4.6,0,-13,1.25,3],[.98,3.3,0,-4.6,1.35,11],[-.4,7,0,-26,1.7,5],[1.55,-3.4,0,-1.6,1.1,17]],q);
+      const n=cam.aspect<.8?.6:1,b=ex([[.28,-4.6*n,0,-13,1.25,3],[.98,3.3*n,0,-4.6,1.35,11],[-.4,7*n,0,-26,1.7,5],[1.55,-3.4*n,0,-1.6,1.1,17]],q);
       for(let i=0;i<11;i++){const k=(q-.05-i*.15)/.16,a=hash(i,70);tracer(pa,V(-9+a*18,3+a*2,-40),V(-3.5+hash(i,71)*7,.7+a,16),k,[9,4.5,1.3],.06,7)}
       for(let i=0;i<8;i++){const v=q-.15-i*.2,x=-1.6+hash(i,72)*3.4,zz=z-1+hash(i,73)*2;if(v>0&&v<.7)for(let j=0;j<4;j++)pa.p(SMOKE,x,.1+j*.28*v*5*(1-v),-9+(.15+i*.2)*6.6+hash(i,73)*2.4,.2+v*.9,.42,.33,.22,(1-v/.7)*.6,0,j+i,hash(j,i))}
-      look(cam,[1.05-q*.3,.62+q*.1,z+3.5-q*.25],[-.12,1.12,z-.6],46,-.05,.05+b*.55,q);return{ex:.95,bl:.13,rad:.035+b*.07,lo:[-.02,.04,.12],hi:[1.05,1,.93],sat:1.12,ctr:[.5,.5]}}},
+      look(cam,[1.05-q*.3,.62+q*.1,z+3.5-q*.25],[-.12,1.12,z-.6],46,-.05,.05+b*.55,q,[[.75-q*.2,.72+q*.1,z+3.6-q*.25],[.08,1.3,z-.6],62]);return{ex:.95,bl:.13,rad:.035+b*.07,lo:[-.02,.04,.12],hi:[1.05,1,.93],sat:1.12,ctr:[.5,.5]}}},
     fire:{d:1.5,u(t,cam){const q=t*.85;vis([hero,m1]);base(q+4,-1,-6);const n=floor(q/.105),dt=q-n*.105,on=q>.1&&q<1.35,rc=on?exp(-dt*26):0;
       hero.root.position.set(0,0,-6);hero.root.rotation.y=.42;hero.pose({hy:.62,lean:.2,twist:-.12,hp:.06,hyaw:-.08,fL:[.14,.09,.36],fR:[-.13,.1,-.42],pR:.9,gun:[-.06,.33,.25-rc*.045],gunR:[-.12+rc*.03,.1,0]});
       hero.root.updateMatrixWorld(true);const mz=V(0,.01,.76).applyMatrix4(gun.matrixWorld),dr=V(0,0,1).transformDirection(gun.matrixWorld);
       if(on){const k=muzzle(pa,dt,mz.x,mz.y,mz.z,dr.x,dr.y,dr.z,1,n);MZ.position.copy(mz).addScaledVector(dr,.3);MZ.intensity=k*9;tracer(pa,mz,mz.clone().addScaledVector(dr,60),dt/.1,[9,5,1.6],.045,6);
         for(let i=0;i<6;i++){const m=n-i,v=q-m*.105;if(m>0){const a=hash(m,80);pa.p(STREAK,mz.x-dr.x*.75-(1.4+a)*v,mz.y+.05+(1.9+a)*v-4.9*v*v,mz.z-dr.z*.7+.6*v,.022,2.4,1.5,.5,1,.3,0,0,sin(m+v*30)*.06,cos(m+v*30)*.06,.02)}}}
       m1.root.position.set(-2.4,0,-8.6);m1.root.rotation.y=.25;const k2=exp(-((q+.05)%.12)*26);m1.pose({hy:.86,lean:.16,fL:[.15,.09,.25],fR:[-.13,.09,-.25],gun:[-.06,.33,.25-k2*.04],gunR:[-.12,.1,0]});m1.root.updateMatrixWorld(true);{const w=V(0,.01,.76).applyMatrix4(m1.gun.matrixWorld);muzzle(pa,(q+.05)%.12,w.x,w.y,w.z,.35,.05,1,.9,n+50)}
-      const b=ex([[.5,5.5,1.2,-13.5,2.1,23],[.72,8.5,2,-15,1.8,29],[-.8,-7,0,-22,1.8,9]],q);
+      const b=ex([[.5,cam.aspect<.8?2.4:5.5,1.2,-13.5,2.1,23],[.72,cam.aspect<.8?4:8.5,2,-15,1.8,29],[-.8,-7,0,-22,1.8,9]],q);
       for(let i=0;i<7;i++)tracer(pa,V(14+i,3,26),V(-4+hash(i,75)*7,.6+hash(i,76)*1.6,-18),(q-.1-i*.19)/.16,[2,6,2.2],.06,7);
-      const a=.62-q*.22;look(cam,[sin(a)*2.55,.52,-6+cos(a)*2.55],[.1,.98,-6.2],44,.06,.05+b*.6,q);return{ex:.95,bl:.13,rad:b*.12,lo:[-.02,.04,.12],hi:[1.05,1,.93],sat:1.12}}},
+      const a=.62-q*.22;look(cam,[sin(a)*2.55,.52,-6+cos(a)*2.55],[.1,.98,-6.2],44,.06,.05+b*.6,q,[[sin(a)*3,.6,-6+cos(a)*3],[-.12,1.12,-6.2],58]);return{ex:.95,bl:.13,rad:b*.12,lo:[-.02,.04,.12],hi:[1.05,1,.93],sat:1.12}}},
     drop:{d:1.6,u(t,cam){vis('air');base(t,0,-10);s.fog.density=.0042;const y=46-t*5;ch.forEach((o,i)=>{const x=i?(hash(i,90)-.5)*52:0,z=i?-14-hash(i,91)*34:0,Y=i?y-9+hash(i,92)*20-t*(1+i*.2):y;o.position.set(x,Y+1.2,z);o.rotation.set(sin(t*1.7+i)*.09,i,cos(t*1.4+i*2)*.1);if(jump[i]){const r=jump[i];r.root.position.set(x,Y,z);r.root.rotation.y=PI+sin(t+i)*.1;r.pose({hy:.93,lean:.05,fL:[.16,.16,.16+sin(t*3)*.08],fR:[-.14,.14,-.06],aL:[.32,.92,.05],aR:[-.32,.92,.05],eL:[1,-.2,-.4],eR:[-1,-.2,-.4],gun:[0,.1,.24],gunR:[1.2,.3,.6],freeL:1,freeR:1,hp:.25})}});
       pl.position.set(-24+t*13,59,-46);pl.rotation.set(0,PI/2,0);L.target.position.set(0,y,0);L.position.set(0,y,0).addScaledVector(sun,60);
-      look(cam,[1.9-t*.3,y+3.6,5.6],[.4,y+.9,-3],62,.07-t*.05,.05,t);return{ex:.95,bl:.13,lo:[-.02,.04,.12],hi:[1.05,1,.93],sat:1.12}}}
+      look(cam,[1.9-t*.3,y+3.6,5.6],[.4,y+.9,-3],62,.07-t*.05,.05,t,[[1.3-t*.3,y+3.2,7.4],[.2,y+.9,-3],70]);return{ex:.95,bl:.13,lo:[-.02,.04,.12],hi:[1.05,1,.93],sat:1.12}}}
   }};
 }

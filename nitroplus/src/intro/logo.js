@@ -1,28 +1,27 @@
-// Финал: металлический логотип Nitro+ и COMING SOON
-import {T,V,sin,cos,PI,exp,max,min,pow,lerp,clamp,ss,hash,surf,fbm,noise,floor,Particles,sparks,SMOKE,GLOW,STREAK,FIRE} from './core.js';
+// Финал: плоский анимированный логотип Nitro+ и COMING SOON (SVG, всё по времени t)
 import {LOGO,LOGO_W,SOON,SOON_W} from './glyphs.js';
-const shapes=cmd=>{const p=new T.ShapePath();for(const [k,...a] of cmd){if(k==='M')p.moveTo(...a);else if(k==='L')p.lineTo(...a);else if(k==='C')p.bezierCurveTo(...a);else if(k==='Q')p.quadraticCurveTo(...a)}return p.toShapes(true)};
-export default function(env){
-  const s=new T.Scene();s.background=new T.Color(0,0,0);
-  const e=new T.Scene();e.add(new T.Mesh(new T.SphereGeometry(50),new T.MeshBasicMaterial({color:new T.Color(.03,.035,.045),side:T.BackSide})));const eb=(x,y,z,w,h,d,...c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(...c)}));m.position.set(x,y,z);e.add(m)};
-  eb(0,16,8,34,1,5,7,7.4,8);eb(0,3,24,40,1.2,1,2.6,2.8,3.2);eb(-20,0,8,1,14,4,1,1.8,3);eb(20,-2,8,1,14,4,6,3,.6);eb(0,-14,10,30,1,3,2.6,1.3,.25);s.environment=env(e);
-  const tx=surf(256,(u,v)=>{const a=fbm(u,v,6),b=noise(floor(u*4),v*256,256)*.6+noise(1,v*128,128)*.4;return[b*.5+a*.3,.7+.2*a+.06*b,.71+.2*a+.06*b,.75+.2*a+.06*b,.22+.14*b+.1*a]},.05);for(const k in tx)tx[k].repeat.set(.02,.02);
-  const G=new T.Group(),K=.05;s.add(G);const steel=new T.MeshStandardMaterial({...tx,metalness:1,roughness:1,emissive:new T.Color(1,.22,.03),emissiveIntensity:0}),gold=new T.MeshStandardMaterial({color:'#f2b81c',metalness:.55,roughness:.3,emissive:new T.Color(1,.42,.015),emissiveIntensity:0}),L=[];
-  LOGO.forEach((c,i)=>{const g=new T.ExtrudeGeometry(shapes(c),{depth:16,bevelEnabled:true,bevelSize:1.5,bevelThickness:2.6,bevelSegments:3,curveSegments:14});g.translate(-LOGO_W/2,-35,-8);const m=new T.Mesh(g,i===5?gold:steel);G.add(m);g.computeBoundingBox();const b=g.boundingBox;L.push({m,cx:(b.min.x+b.max.x)/2,cy:(b.min.y+b.max.y)/2})});G.scale.setScalar(K);
-  const S=new T.Group();s.add(S);const sm=[];SOON.forEach(c=>{const g=new T.ShapeGeometry(shapes(c),8);g.translate(-SOON_W/2,0,0);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color(1.5,1.45,1.35),transparent:true}));S.add(m);sm.push(m)});
-  S.scale.setScalar(K*.92);S.position.set(-.35,-3.35,.3);
-  const l1=new T.PointLight(new T.Color(1,.95,.85),0,60,1.2),l2=new T.PointLight(new T.Color(1,.55,.1),0,60,1.2);s.add(l1,l2);
-  const pa=new Particles(s,{sun:V(0,.2,-1),sunCol:[1.7,.8,.22],amb:[.05,.05,.07]});
-  return {scene:s,shots:{logo:{d:4.6,u(t,cam){
-    pa.begin();const I=.16,a=t-I,z=t<I?lerp(9,0,pow(t/I,2)):0,h=a>0?exp(-a*5):0;G.position.set(0,.35,z);G.rotation.set(-.04,lerp(-.2,.13,ss(0,4.6,t)),0);
-    steel.emissiveIntensity=a>0?1.9*exp(-a*2.1):2;const p=a-.62,on=p>0?1:0,pl=L[5];gold.emissiveIntensity=on*(.32+3.4*exp(-p*4.5)+.06*sin(t*5));gold.color.setRGB(...(on?[.95,.42,.015]:[.07,.065,.06]));pl.m.scale.setScalar(1+(on?.2*exp(-p*9):0));const k=pl.m.scale.x-1;pl.m.position.set(-pl.cx*k,-pl.cy*k,0);
-    sm.forEach((m,i)=>{const q=clamp((a-1.25-i*.055)/.3);m.material.opacity=q*q;m.position.x=(1-q)*(i-5)*2;m.position.y=0;m.visible=q>0});
-    l1.position.set(lerp(-12,12,ss(.9,2.3,t)),3.2,5);l1.intensity=90*sin(PI*clamp((t-.9)/1.4))+40*h;l2.position.set(pl.cx*K,.8,2.2);l2.intensity=on*(9+70*exp(-p*5));
-    if(a>0){pa.p(GLOW,0,.3,-3,26*(1+a*.3),2,.95,.25,exp(-a*3.2)*.8,1);
-      for(let i=0;i<150;i++){const g=hash(i,1)*6.283,u=hash(i,2),v=5+17*u,lf=.7+1.5*hash(i,3);if(a>lf)continue;const d=exp(-1.7*a),q=(1-d)/1.7,X=cos(g)*v*1.35,Y=sin(g)*v*.7+1.5,Z=(hash(i,4)-.3)*9,f=1-a/lf;pa.p(STREAK,(hash(i,5)-.5)*9+X*q,.3+Y*q-2.4*a*a,-.8+Z*q,.045,9*f,3.8*f,.7*f,1,1,0,0,X*d*.05,(Y*d-4.8*a)*.05,Z*d*.05)}
-      for(let i=0;i<34;i++){const g=hash(i,6)*6.283,u=hash(i,7),r=(1-exp(-1.6*a))*(4+5*u);pa.p(SMOKE,cos(g)*r*1.5,.2+sin(g)*r*.5+a*.15,-3.5-u*3,3+u*3+a*.9,.34,.33,.36,ss(0,.15,a)*(.06+.4*exp(-a*.9)),0,g+a*.12,u)}
-      for(let i=0;i<70;i++){const u=hash(i,8),y=((hash(i,9)*8+a*(.4+u*.8))%8)-4;pa.p(GLOW,(hash(i,10)-.5)*20+sin(a+i)*.4,y,-3+hash(i,11)*6,.045+.05*u*u,4,1.7,.3,ss(.2,1,a)*.8,1)}}
-    if(on){const x=pl.cx*K,y=pl.cy*K+.35;pa.p(GLOW,x,y,.8,4+3*exp(-p*6),1.2,.5,.05,.14+exp(-p*5),1);sparks(pa,p,x,y,.6,0,2.5,1.5,p<.9?46:0,77,1,[9,4.6,.8],1.6)}
-    const W=LOGO_W*K*1.24,f=36*PI/180,as=cam.aspect,D=max(W/2/(Math.tan(f/2)*as),6.4/2/Math.tan(f/2)*1.12),sh=h*.5;cam.fov=36;cam.position.set(sin(t*61)*sh*.4+lerp(.5,-.3,t/4.6),-.55+cos(t*53)*sh*.4,D-t*.12);cam.up.set(0,1,0);cam.lookAt(0,-.55,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
-    return{ex:1.1,bl:.17,rad:h*.16+(t<I?.12:0),ca:.004+h*.02,vig:.45,lo:[0,.02,.05],ctr:[.5,.5],fl:0}}}}};
+const N='http://www.w3.org/2000/svg',el=(n,a,p)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const d=c=>c.map(([k,...a])=>k+a.map((v,i)=>i%2?-v:v).join(' ')).join(''),cl=v=>v<0?0:v>1?1:v;
+const out=v=>1-Math.pow(1-cl(v),4),back=(v,s=1.9)=>{v=cl(v)-1;return 1+v*v*((s+1)*v+s)};
+const mid=c=>{let a=1e9,b=-1e9,e=1e9,f=-1e9;for(const [,...q] of c)q.forEach((v,i)=>{if(i%2){e=Math.min(e,-v);f=Math.max(f,-v)}else{a=Math.min(a,v);b=Math.max(b,v)}});return [(a+b)/2,(e+f)/2,b-a]};
+const Y='#f2c230';
+export class Logo{
+  constructor(){const W=LOGO_W,s=this.el=el('svg',{viewBox:`-40 -110 ${W+80} 190`,class:'il',role:'img','aria-label':'Nitro+ coming soon'});
+    const f=el('defs',{},s),c=el('clipPath',{id:'ilc'},f);this.clip=el('path',{},c);const c2=el('clipPath',{id:'ils'},f);el('rect',{x:-40,y:20,width:W+80,height:32},c2);
+    this.gr=el('linearGradient',{id:'ilg',gradientUnits:'userSpaceOnUse',y1:-22,y2:22},f);for(const [o,k] of[[0,'#fff'],[.42,'#fff'],[.42,Y],[.58,Y],[.58,'#fff'],[1,'#fff']])el('stop',{offset:o,'stop-color':k},this.gr);
+    this.ring=[0,1].map(()=>el('circle',{fill:'none',stroke:Y},s));this.li=[-58,-38,-16].map(y=>el('path',{stroke:Y,'stroke-width':4,'stroke-linecap':'round'},s));
+    const g=el('g',{'clip-path':'url(#ilc)'},s);this.L=LOGO.slice(0,5).map(q=>el('path',{d:d(q),fill:'url(#ilg)'},g));
+    this.pc=mid(LOGO[5]);this.p=el('path',{d:d(LOGO[5]),fill:Y},s);this.dots=[...Array(10)].map(()=>el('circle',{fill:Y},s));
+    this.k=W*.8/SOON_W;const h=el('g',{'clip-path':'url(#ils)'},s);this.S=SOON.map(q=>el('path',{d:d(q),fill:'#fff'},h));this.sx=W/2-SOON_W*this.k/2-6}
+  draw(t){const W=LOGO_W,[px,py,pw]=this.pc,m=out((t-.5)/.42),cx=W/2+(px-W/2)*m,A=(e,k,v)=>e.setAttribute(k,v);
+    // плюс: выскакивает в центре, уезжает вправо, вытягивая за собой буквы, потом щёлкает на четверть оборота
+    const inn=back(t/.32),kick=t>.9?Math.exp(-(t-.9)*9)*Math.sin((t-.9)*26)*.16:0,turn=90*back((t-2.95)/.42,2.4),pulse=t>2.95?.14*Math.exp(-(t-2.95)*6):0,sc=Math.max(.001,(1.55-.55*m)*inn*(1+kick+pulse)),rot=-180*(1-out(t/.45))+turn;
+    A(this.p,'transform',`translate(${cx} ${py}) skewX(${-12}) rotate(${rot}) scale(${sc}) skewX(${12}) translate(${-px} ${-py})`);
+    const e=cx-pw*.32,l=(W/2-10)*(1-m)-50*m;A(this.clip,'d',t<.5?'M0 0':`M${l-12} 40L${Math.max(l,e-12)} 40L${Math.max(l,e+20)} -110L${l+20} -110Z`);
+    this.L.forEach((q,i)=>{const u=out((t-.5-(4-i)*.03)/.6);A(q,'transform',`translate(${(1-u)*46} 0) skewX(${(1-u)*-14})`)});
+    this.li.forEach((q,i)=>{const u=cl((t-.52-i*.04)/.5),a=out(u*1.3),b=out(u*.8-.05),x0=W/2-30,x1=cx-pw*.6;A(q,'d',`M${x0+(x1-x0)*b} ${[-58,-38,-16][i]}H${x0+(x1-x0)*a}`);A(q,'opacity',u>0&&u<1?(1-u)*.9:0)});
+    this.ring.forEach((q,i)=>{const s=i?2.95:.12,u=cl((t-s)/.6),r=out(u);A(q,'cx',cx);A(q,'cy',py);A(q,'r',20+r*(i?46:95));A(q,'stroke-width',Math.max(0,(i?5:9)*(1-r)));A(q,'opacity',t>s&&u<1?1:0)});
+    this.dots.forEach((q,i)=>{const u=cl((t-.92)/.55),r=out(u),g=i/10*6.283+.3;A(q,'cx',cx+Math.cos(g)*(16+r*(30+i%3*9)));A(q,'cy',py+Math.sin(g)*(16+r*(30+i%3*9)));A(q,'r',3.2*(1-u));A(q,'opacity',t>.92&&u<1?1:0)});
+    const h=-90+(W+180)*cl((t-2)/.8);A(this.gr,'x1',h-60);A(this.gr,'x2',h+60);
+    this.S.forEach((q,i)=>{const u=back((t-1.25-i*.04)/.4,1.4);A(q,'transform',`translate(${this.sx} ${46+(1-u)*30}) scale(${this.k})`)})}
 }

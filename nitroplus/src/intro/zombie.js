@@ -34,13 +34,13 @@ export default function(env){
       hero.root.updateMatrixWorld(true);const f=V(0,.15,0).applyMatrix4(fl.matrixWorld);FL.position.copy(f);FL.position.y+=.12;FL.intensity=k*19;
       if(on>0){pa.p(GLOW,f.x,f.y,f.z,1.15*k,1.5,.12,.05,.8,1);pa.p(GLOW,f.x,f.y,f.z,.3,14*k,6*k,4*k,1,1);sparks(pa,on,f.x,f.y,f.z,.2,1.5,.5,60,5,.5,[10,2.6,1.2],1.1);for(let i=0;i<14;i++){const u=(i/14+t*.8)%1;pa.p(SMOKE,f.x+u*.5+(hash(i,1)-.5)*.3*u,f.y+u*1.5,f.z-u*.3,.15+u*1.1,2.2,.35,.25,.3*(1-u),0,i+t,hash(i,3))}}
       for(let i=0;i<N;i++){const row=floor(i/8),a=(i%8-3.5)/8*(2+row*.5)+(hash(i,40)-.5)*.2,r=max(1.75,3.1+row*1.45+hash(i,41)*.8-t*(1.15+.5*hash(i,42))),x=sin(a)*r*1.15,z=-cos(a)*r;cr.set(i,x,0,z,atan(-x,-z)+(hash(i,43)-.5)*.4,.95+.14*hash(i,44),zp(i,t*1.25+hash(i,45),clamp(1.6-r*.22)));eyes(.35+.65*clamp(k))}cr.end();
-      look(cam,[.75-t*.38,1.12+t*.1,2.75-t*.22],[-.02,1.42,-1],50,-.04,.03,t);return{...FX,fl:0}}},
+      look(cam,[.75-t*.38,1.12+t*.1,2.75-t*.22],[-.02,1.42,-1],50,-.04,.03,t,[[.55-t*.3,1.12+t*.1,3.35-t*.25],[.08,1.55,-1],60]);return{...FX,fl:0}}},
     rush:{d:1.5,u(t,cam){const q=t;base(t+3,-4);hero.root.visible=false;const cz=3.4+q*1.6;for(const [a,x,y] of[[.12,.34,1.02],[.78,.3,1.0]]){const w=t-a,k=muzzle(pa,w,x,y,cz-1.35,-.1,.03,-1,1.35,a*50);MZ.intensity+=k*30;MZ.position.set(x,y+.2,cz-1.6);if(w>0&&w<.5)for(let i=0;i<9;i++)tr(pa,w,x,y,cz-1.4,(hash(i,a*70)-.5)*.35-.08,(hash(i,a*71)-.5)*.2+.03)}
       for(let i=0;i<N;i++){const row=floor(i/7),x0=(i%7-3)*1.15+(hash(i,50)-.5)*.9,sp=4.3+1.5*hash(i,51);let z=-2.2-row*1.7+hash(i,52)*1.2+q*sp*.95,x=x0*(1-.12*q),y=0,rx=0,p=zp(i,q*1.75+hash(i,53),clamp(.25+(z+4)*.14));
         if(i===3){z=min(-.6+q*2.6,cz-.95+max(0,q-1.05)*.5);x=-.35+q*.2;const j=ss(.75,1.2,q);y=.45*sin(PI*j*.6);p.lean=.35+.25*j;p.aL=[.2,.42+.12*j,.5];p.aR=[-.22,.36+.2*j,.52];p.hp=-.35*j;p.hr=.25}
         const hit=(i===4||i===2)&&q>(i===4?.14:.8)?q-(i===4?.14:.8):-1;if(hit>=0){z-=hit*5.4;rx=-min(1.45,hit*3.8);y=max(0,.5*sin(min(PI,hit*5)));if(hit<.5)for(let j=0;j<8;j++)pa.p(SMOKE,x+(hash(j,i)-.5)*hit*2.4,1.15+hash(j,3)*.8*hit*2-hit*hit*4,z-hit*2,.12+hit*1.1,.3,.03,.025,.6*(1-hit*2),0,j,hash(j,2))}
         cr.set(i,x,y,z,(hash(i,54)-.5)*.3-x*.05,.96+.13*hash(i,55),p,rx);eyes(1)}cr.end();
-      look(cam,[.02,1.32,cz],[-.12,1.22,cz-5],56,.05*sin(q*5),.06+.16*exp(-pow((t-.14)*9,2))+.16*exp(-pow((t-.8)*9,2)),t);return{...FX,rad:.05,ex:1.3}}}
+      look(cam,[.02,1.32,cz],[-.12,1.22,cz-5],56,.05*sin(q*5),.06+.16*exp(-pow((t-.14)*9,2))+.16*exp(-pow((t-.8)*9,2)),t,[[.02,1.4,cz+.2],[-.1,1.3,cz-5],66]);return{...FX,rad:.05,ex:1.3}}}
   }};
 }
 const atan=Math.atan2,tr=(P,w,x,y,z,dx,dy)=>{const k=w/.12;if(k<1)P.p(STREAK,x+dx*k*9,y+dy*k*9,z-k*9,.02,8,5,2,1,1,0,0,dx*1.6,dy*1.6,-1.6)};

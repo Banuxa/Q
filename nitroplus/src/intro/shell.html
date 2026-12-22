@@ -1,6 +1,7 @@
 <!--INTRO-->
 <style>#intro{position:fixed;inset:0;z-index:1000;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .6s}
 #intro.out{opacity:0}#intro canvas{display:block}
+#intro .il{display:none;position:absolute;width:min(74vw,360px);height:auto;overflow:visible}
 #intro .ip{position:absolute;color:#f2c230;font:900 44px/1 Roboto,system-ui,sans-serif;opacity:0;animation:ip 1.6s 1.2s ease-in-out infinite}@keyframes ip{50%{opacity:.75}}
 #intro .iu{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #intro p{margin:0 auto 0 0;color:#fff;font-size:14px;text-shadow:0 1px 4px #000}
@@ -14,5 +15,7 @@ const go=()=>{box.hidden=false;load().then(m=>m.play(box)).catch(e=>{console.war
 // не мешаем автотестам и вкладке, которую Chrome выгрузил и восстановил
 const show=q?q[1]!=='0':!(navigator.webdriver||document.wasDiscarded||nav&&nav.type==='back_forward');if(!show)box.hidden=true;
 addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.id='introAgain';b.type='button';b.textContent='Заставка';b.onclick=go;const h=document.querySelector('#home header');h&&h.append(b);if(show)go()})})()</script>
+<!-- Звук: авторы и лицензии (CC0, CC BY 3.0, BSD, MIT) в nitroplus/src/intro/sound/CREDITS.md: ZAQraven, Nic3_one, 7by7, Christoph Egger, SpeedJunkie, Mike Koenig, audible-edge, qubodup, dADDoiT, snottyboi, Tomlija, Stickinthemud, Marianne Gagnon, Dawid Gan, Freedoom project, Frank Wen (FluidR3) -->
+<script type="text/plain" id="introSnd">SOUND</script>
 <script type="text/plain" id="introCode">CODE</script>
 <!--/INTRO-->

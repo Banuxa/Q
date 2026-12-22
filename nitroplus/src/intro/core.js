@@ -166,9 +166,9 @@ export class Post{
     u.t.value=this.rt.texture;u.b.value=m[0].texture;u.ex.value=f.ex??1;u.bl.value=f.bl??.35;u.rad.value=f.rad??0;u.ca.value=(f.ca??.004)*.3;u.vig.value=f.vig??.6;u.gr.value=f.gr??.028;u.fade.value=f.fade??1;u.sat.value=f.sat??1;u.fl.value=f.fl??0;u.tm.value=(f.tm??0)%17;
     u.lo.value.set(...(f.lo||[0,0,0]));u.hi.value.set(...(f.hi||[1,1,1]));u.ctr.value.set(...(f.ctr||[.5,.5]));this.pass(this.fin,null);r.autoClear=true}
 }
-// Камера с дрожанием
-export function look(cam,p,q,fov,roll=0,sh=0,t=0){cam.position.set(...p);if(sh){cam.position.x+=(noise(t*13,1,64)-.5)*sh;cam.position.y+=(noise(t*15,9,64)-.5)*sh}
+// Камера с дрожанием; tall = [место, цель, угол] для вертикального экрана
+export function look(cam,p,q,fov,roll=0,sh=0,t=0,tall){const up=tall&&cam.aspect<.8;if(up)[p,q,fov]=tall;cam.position.set(...p);if(sh){cam.position.x+=(noise(t*13,1,64)-.5)*sh;cam.position.y+=(noise(t*15,9,64)-.5)*sh}
   cam.up.set(sin(roll),cos(roll),0);cam.lookAt(q[0]+(sh?(noise(t*17,20,64)-.5)*sh:0),q[1]+(sh?(noise(t*16,30,64)-.5)*sh:0),q[2]);
   if(cam.up.x)cam.up.set(0,1,0);
   // на узком экране держим ширину кадра, на широком высоту
-  const a=cam.aspect,v=fov*PI/180;cam.fov=(a>1.6?v:2*Math.atan(Math.tan(v/2)*pow(1.6/a,.62)))*180/PI;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+  const a=cam.aspect,v=fov*PI/180;cam.fov=(a>1.6||up?v:2*Math.atan(Math.tan(v/2)*pow(1.6/a,.62)))*180/PI;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
