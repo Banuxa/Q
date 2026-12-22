@@ -1,5 +1,8 @@
 // Люди для сценок: готовые модели из ../people с теми же командами, что у Rig (руки, ноги и корпус задаются точками)
 import {T,V,skin,mesh,lerp} from './core.js';
+// форма игрока: воротник и манжеты, полосы; место на ткани берём из позы, в которой модель сделана
+const kit=(m,{trim,stripe})=>{const f=m.onBeforeCompile;m.customProgramCacheKey=()=>'kit'+!!stripe;m.onBeforeCompile=q=>{f.call(m,q);q.uniforms.kT={value:new T.Color(trim)};q.uniforms.kS={value:new T.Color(stripe||0)};q.vertexShader='attribute float zone;varying vec4 kp;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nkp=vec4(position,abs(zone-1.));');
+  q.fragmentShader='varying vec4 kp;uniform vec3 kT,kS;\n'+q.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>\nfloat kz=step(kp.w,.02);`).replace('#include <roughnessmap_fragment>',`float ka=abs(kp.x),kl=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));${stripe?'float ks=ka<.2?abs(fract(kp.x*8.+.5)-.5):abs(fract(kp.z*8.+.5)-.5);diffuseColor.rgb=mix(diffuseColor.rgb,kS*kl*1.15,kz*smoothstep(.27,.24,ks));':''}diffuseColor.rgb=mix(diffuseColor.rgb,kT*max(kl,.3),kz*max(smoothstep(.396,.4,ka),smoothstep(1.523,1.528,kp.y)*step(ka,.13)));\n#include <roughnessmap_fragment>`)};return m};
 import {loadPeople} from '../people/people.js';
 import sol from './soldier.bin';import ath from './athlete.bin';import s0 from '../people/soldier0.webp';import s1 from '../people/soldier1.webp';import a0 from '../people/athlete0.webp';
 // обратно к mix из models.mjs
@@ -10,7 +13,7 @@ const E=(x,y,z,o='YXZ')=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,o)),I
 const MT=new Map();
 export class Man{
   // kind: 'sol' боец, 'ath' спортсмен; body: 0 мужчина, 1 женщина; col: цвета из ../people/README.md; dirt: сила потёртостей
-  constructor(kind,body=0,col={},{dirt=.25,rough=.8,armor}={}){const pk=this.pk=PK[kind],p=this.p=pk.make(body,col),k=kind+body+dirt+rough;let m=MT.get(k);if(!m){m=skin({roughness:rough,map:pk.mats[body].map},{amt:dirt,sc:2});MT.set(k,m)}p.mesh.material=m;p.mesh.frustumCulled=false;this.root=p.g;this.J=p.M.J;this.b={ch:new T.Group(),he:new T.Group()};
+  constructor(kind,body=0,col={},{dirt=.25,rough=.8,armor,trim,stripe}={}){const pk=this.pk=PK[kind],p=this.p=pk.make(body,col),k=[kind,body,dirt,rough,trim,stripe].join();let m=MT.get(k);if(!m){m=skin({roughness:rough,map:pk.mats[body].map},{amt:dirt,sc:2});if(trim!==undefined)kit(m,{trim,stripe});MT.set(k,m)}if(trim!==undefined)p.mesh.geometry.setAttribute('zone',new T.BufferAttribute(p.M.lod[0].t,1));p.mesh.material=m;p.mesh.frustumCulled=false;this.root=p.g;this.J=p.M.J;this.b={ch:new T.Group(),he:new T.Group()};
     for(const s of 'LR')for(const k in SEG)this.b[k+s]=new T.Group();for(const k in this.b){this.root.add(this.b[k]);if(armor){const[a,mt]=armor,g=a[k.slice(0,2)];if(g)this.b[k].add(mesh(g,mt))}}
     this.neck=this.J[pk.I.upperarm_l].y-.385}
   clip(n){return this.pk.long?{idle:'Idle_Loop',sprint:'Sprint_Loop',jog:'Jog_Fwd_Loop'}[n]:n}

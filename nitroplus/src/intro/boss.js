@@ -1,7 +1,7 @@
 // Сценка 4: рыцарь против дракона (модели дракона и скелетов: Quaternius, CC0, см. ../monsters)
 import {skin,T,V,sin,cos,PI,floor,exp,abs,max,min,pow,lerp,clamp,ss,hash,noise,fbm,surf,paint,mat,merge,box,boxUV,mesh,std,glow,Particles,sparks,look,SMOKE,GLOW,STREAK,FIRE,CHUNK} from './core.js';
 import {bodyParts,rbox,cyl,ball,lathe,limb,U,A,TH,SH} from './body.js';
-import {geo,Model} from './model.js';import {Man} from './man.js';
+import {geo,Model} from './model.js';import {stone} from './pics.js';import {Man} from './man.js';
 const plate=(a,b,h,c,arc,...m)=>paint(new T.CylinderGeometry(a,b,h,12,1,true,-arc/2,arc),c,mat(...m));
 const HC=(r,g,b)=>new T.Color(r,g,b);
 export default function(env){
@@ -13,14 +13,14 @@ export default function(env){
   const LV=new T.PointLight(HC(1,.32,.07),260,38,1.5),SW=new T.PointLight(HC(1,.45,.12),0,40,1.4),KN=new T.PointLight(HC(.4,.75,1),0,12,1.6);LV.position.set(0,1.2,-15);s.add(LV,SW,KN);
   const lava={},ft=surf(512,(u,v)=>{const X=u*6,Y=v*6,cx=X%1,cy=(Y+(floor(X)%2)*.5)%1,g=min(cx,1-cx,cy,1-cy),a=fbm(u,v,5),b=fbm(u,v,48,2),n=abs(fbm(u+.2,v+.6,5,5)-.5),cr=ss(.02,.004,n)*ss(.45,.6,a);const e=ss(0,.05,g);return[e*.8+b*.3-cr*1.2,(.23+.15*b)*(.35+.65*e)*(1-cr*.8),(.2+.14*b)*(.35+.65*e)*(1-cr*.8),(.19+.13*b)*(.35+.65*e)*(1-cr*.8),.55+.4*b]},1.8,5);
   const em=(()=>{const n=256,d=new Uint8Array(n*n*4);for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){const u=x/n,v=y/n,a=fbm(u,v,5),q=abs(fbm(u+.2,v+.6,5,5)-.5),k=ss(.022,.003,q)*ss(.45,.6,a),h=ss(.07,0,q)*ss(.45,.65,a)*.1;d[i]=255*min(1,k+h);d[i+1]=255*(k*k*.42+h*.2);d[i+2]=255*k*k*k*.1;d[i+3]=255}const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,5);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
-  const fm=std({...ft,roughness:1,emissive:HC(1,1,1),emissiveMap:em,emissiveIntensity:4});const gr=mesh((()=>{const g=new T.PlaneGeometry(70,70);g.rotateX(-PI/2);return paint(g,'#fff')})(),fm);s.add(gr);
+  const fm=stone(std({...ft,roughness:1,emissive:HC(1,1,1),emissiveMap:em,emissiveIntensity:4}),.55);const gr=mesh((()=>{const g=new T.PlaneGeometry(70,70);g.rotateX(-PI/2);return paint(g,'#fff')})(),fm);s.add(gr);
   const st=surf(256,(u,v)=>{const cy=v*6%1,cx=(u*3+(floor(v*6)%2)*.5)%1,g=min(cx,1-cx,cy,1-cy),a=fbm(u,v,5),b=fbm(u,v,40,2),e=ss(0,.06,g);return[e*.7+a*.7+b*.2,(.3+.25*a)*(.4+.6*e),(.27+.23*a)*(.4+.6*e),(.26+.22*a)*(.4+.6*e),.9]},1.6),P=[],D=[],G=[];
   for(let i=0;i<7;i++)for(const q of[1,-1]){const x=q*8.5,z=8-i*6.2,b=i===3&&q>0?7:20;P.push(boxUV(2,b,2,'#8a7f78',.22,x,b/2,z),boxUV(2.7,1,2.7,'#8a7f78',.22,x,.5,z),boxUV(2.5,.5,2.5,'#8a7f78',.22,x,1.25,z));if(b>9)P.push(boxUV(2.8,1.1,2.8,'#8a7f78',.22,x,11,z));
     D.push(cyl(.35,.16,.3,'#25201d',q*6.9,3.3,z),box(.7,.1,.1,'#25201d',q*7.25,3.2,z));P.push(boxUV(1.2,24,6.4,'#6a605b',.2,q*15,12,z))}
   for(let i=0;i<9;i++){const a=(i-4)/9*1.7;P.push(boxUV(3.4,26,2,'#6a605b',.2,sin(a)*24,13,-12-cos(a)*18,0,-a))}
   for(let i=0;i<44;i++){const a=hash(i,3)*6.28,r=6+hash(i,4)*9,k=.2+hash(i,5)*.9;P.push(boxUV(k,k*.8,k*1.2,'#7a6e67',.4,cos(a)*r,k*.25,-6+sin(a)*r,a,a*2,a))}
   for(const q of[1,-1])for(let j=0;j<4;j++)for(let i=0;i<16;i++)D.push(paint(new T.TorusGeometry(.17,.045,5,9),'#4a4442',mat(q*(3+j*2.1),19-i*.29+j,-20+j*5,0,i%2*PI/2,0,1,1.35,1)));
-  s.add(mesh(merge(P),std({...st,roughness:1})),mesh(merge(D),std({roughness:.45,metalness:.8})));
+  s.add(mesh(merge(P),stone(std({...st,roughness:1}),.8)),mesh(merge(D),std({roughness:.45,metalness:.8})));
   G.push(paint(new T.PlaneGeometry(46,9),HC(5,1.25,.16),mat(0,-.2,-24,-PI/2)));s.add(new T.Mesh(merge(G),glow()));
   // дракон
   const gm=glow({side:T.DoubleSide}),EY=['Eyes_1:Eyes','Eyes_2:Main'],DS=2.35,B=new Model('dragon',[geo('dragon',{sub:2,soft:.6,cols:{[EY[0]]:'#120606',[EY[1]]:'#43120e',Main:'#43120e',Belly:'#7a3a18',Claws:'#1c1614',Eyes:'#1a0c0c'}}),skin({roughness:.42,metalness:.35,side:T.DoubleSide},{amt:.95,sc:.9})]);B.root.scale.setScalar(DS);
