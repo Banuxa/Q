@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.4';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.5';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -666,6 +666,17 @@ const UK={
 ", переводи":", переводь",
 " или нажми «Беру»":" або натисни «Беру»",
 "Ты отбился — ждём «Бито»":"Ти відбився — чекаємо «Бито»",
+"Этой картой не побить: нужна старшая той же масти или козырь ":"Цією картою не побити: потрібна старша тієї ж масті або козир ",
+" — подходящие карты подсвечены":" — придатні карти підсвічено",
+"Отбиться нечем: нажми «Беру»":"Відбитися нічим: натисни «Беру»",
+"Подкидывает только тот, кто ходил":"Підкидає лише той, хто ходив",
+"Больше подкидывать нельзя: ":"Більше підкидати не можна: ",
+"на столе уже 6 карт":"на столі вже 6 карт",
+"в первом отбое — не больше 5 карт":"у першому відбої — не більше 5 карт",
+"у отбивающегося не хватит карт":"у того, хто відбивається, не вистачить карт",
+"Подкинуть можно только карту того же достоинства, что на столе":"Підкинути можна лише карту того ж значення, що на столі",
+" — такие подсвечены":" — такі підсвічено",
+"Выбранной картой эту не побить: подходящие подсвечены":"Вибраною картою цю не побити: придатні підсвічено",
 "Твой ход: выбери карту":"Твій хід: вибери карту",
 "Подкинь ещё или нажми «Отдать»":"Підкинь ще або натисни «Віддати»",
 "Подкинь карту или нажми «Бито»":"Підкинь карту або натисни «Бито»",
@@ -5640,12 +5651,23 @@ reg({id:'durak',name:ru('Дурак'),tag:ru('Карты'),net:{key:'dk.mode',va
   function finish(){if(counted)return;counted=true;if(net&&host)durakAuto=NET.seats.join();const res=V.loser===-1?0:V.loser===me?-1:1;
     if(net){nst[res>0?0:res<0?2:1]++;store.set('dk.net',nst)}else{st[res>0?0:res<0?2:1]++;store.set('dk.stats',st);if(res>0){store.set('best.durak',st[0]);a.showBest()}}
     showSt();a.over(res===0?ru('Ничья'):res>0?ru('Победа!'):ru('Ты остался дураком'),V.loser===-1?ru('Карты закончились у всех'):res<0?ru('Карты остались у тебя'):V.n===2?ru('Соперник остался с картами'):nm(V.loser)+ru(' остался дураком'))}
+  // почему карта не ходит: подсказка тостом и подсветка того, чем можно ходить
+  function whyNo(){const X=V,glow=el=>el&&!el.hidden&&a.fxEl(el,'fx-good'),okEl=[...handEl.querySelectorAll('.pcard.ok')];if(X.out[me])return '';
+    if(X.def===me){if(X.taking)return ru('Ты берёшь — ждём, пока подкинут');if(!uncov(X))return ru('Ты отбился — ждём «Бито»');
+      if(okEl.length){okEl.forEach(glow);return ru('Этой картой не побить: нужна старшая той же масти или козырь ')+SU[X.trump]+ru(' — подходящие карты подсвечены')}
+      glow(takeB);return ru('Отбиться нечем: нажми «Беру»')}
+    if(!X.table.length)return X.att===me?'':ru('Сейчас не твой ход. ')+ru('Ходит: ')+nm(X.att);
+    if(!thrower(X,me))return ru('Подкидывает только тот, кто ходил');
+    if(X.table.length>=limit(X)||(!X.taking&&uncov(X)>=nc(X,X.def))){glow(X.taking?doneB:bitoB);
+      return ru('Больше подкидывать нельзя: ')+(X.table.length>=6?ru('на столе уже 6 карт'):X.first&&X.table.length>=5?ru('в первом отбое — не больше 5 карт'):ru('у отбивающегося не хватит карт'))}
+    if(okEl.length)okEl.forEach(glow);else glow(X.taking?doneB:bitoB);return ru('Подкинуть можно только карту того же достоинства, что на столе')+(okEl.length?ru(' — такие подсвечены'):'')}
+  function no(ce,t){shake(ce);haptic(30);if(t)toast(t)}
   a.on(box,'click',e=>{if(!V||V.over||V.abort||lobby)return;const ce=e.target.closest('.pcard');if(!ce||ce.dataset.id==null)return;const c=+ce.dataset.id;
-    if(ce.parentNode===handEl){if(V.def!==me){if(V.hands[me].includes(c)&&valid(V,me,{t:'play',c}))act({t:'play',c});else shake(ce);return}
+    if(ce.parentNode===handEl){if(V.def!==me){if(V.hands[me].includes(c)&&valid(V,me,{t:'play',c}))act({t:'play',c});else no(ce,whyNo());return}
       const L=legal(V,me).filter(l=>l.c===c),cov=L.filter(l=>l.t==='cover'),tr=L.find(l=>l.t==='trans');
-      if(!L.length){shake(ce);return}if(tr&&!cov.length){act(tr);return}
+      if(!L.length){no(ce,whyNo());return}if(tr&&!cov.length){act(tr);return}
       if(cov.length===1&&!tr&&(uncov(V)===1||sel===c)){act(cov[0]);return}sel=sel===c?null:c;beep(600,.02);render();return}
-    if(ce.dataset.t!=null&&sel!=null){const ti=+ce.dataset.t;if(valid(V,me,{t:'cover',c:sel,ti}))act({t:'cover',c:sel,ti});else shake(ce)}});
+    if(ce.dataset.t!=null&&sel!=null){const ti=+ce.dataset.t;if(valid(V,me,{t:'cover',c:sel,ti}))act({t:'cover',c:sel,ti});else{tableEl.querySelectorAll('.pcard.tgt').forEach(el=>a.fxEl(el,'fx-good'));no(ce,ru('Выбранной картой эту не побить: подходящие подсвечены'))}}});
   // ---- сеть ----
   a.net(m=>{
     if(host){
