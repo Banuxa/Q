@@ -1,0 +1,5 @@
+People and animations are made from free (Standard) packs by Quaternius, https://quaternius.com
+- Universal Base Characters [Standard]: https://quaternius.itch.io/universal-base-characters
+- Universal Animation Library [Standard]: https://quaternius.itch.io/universal-animation-library
+License of both packs: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Clothes, gear, detail levels and code were added for Nitro+.
