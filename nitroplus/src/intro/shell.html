@@ -9,18 +9,13 @@
 #intro button{background:rgba(0,0,0,.45);color:#fff}#introAgain{margin-left:auto;background:none;color:var(--dim)}
 #intro button:focus-visible,#introAgain:focus-visible{outline:3px solid #fff;outline-offset:-3px}</style><!--/CSS-->
 <div id="intro"></div>
-LOCK
 <script>(()=>{const box=document.getElementById('intro'),nav=performance.getEntriesByType('navigation')[0],q=/[?&]intro=(\d)/.exec(location.search);
 LOAD
 const go=()=>{box.hidden=false;load().then(m=>m.play(box,{lite:false})).catch(e=>{console.warn('Заставка не показана:',e);box.hidden=true})};
 // не мешаем автотестам и вкладке, которую Chrome выгрузил и восстановил
 const show=q?q[1]!=='0':!(navigator.webdriver||document.wasDiscarded||nav&&nav.type==='back_forward');if(!show)box.hidden=true;
 addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.id='introAgain';b.type='button';b.textContent='Заставка';b.onclick=go;const h=document.querySelector('#home header');h&&h.append(b);if(show)go()})})()</script>
-<script>/* Весь экран: браузер разрешает его только по касанию, поэтому включаем на первом же и возвращаем на следующем, если он сбросился */
-(()=>{const d=document,off=e=>e.target.closest?.('label:has(input[type=file]),#nCopy,#nPaste');   // выбору файла и буферу касание нужно самим
-addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||d.fullscreenElement||!d.fullscreenEnabled||off(e))return;d.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
-// игра идёт на боку: поворот можно закрепить, только когда полный экран уже включился
-d.addEventListener('fullscreenchange',()=>{const g=d.getElementById('game');if(d.fullscreenElement&&g&&!g.hidden)screen.orientation?.lock?.('landscape').catch(()=>{})})})()</script>
+FULL
 <!-- Звук: авторы и лицензии (CC0, CC BY 3.0, BSD, MIT) в nitroplus/src/intro/sound/CREDITS.md: ZAQraven, Nic3_one, 7by7, Christoph Egger, SpeedJunkie, Mike Koenig, audible-edge, qubodup, dADDoiT, snottyboi, Tomlija, Stickinthemud, Marianne Gagnon, jordiroquer, Freedoom project, Frank Wen (FluidR3) -->
 <template id="introSnd">SOUND</template>
 <template id="introCode">CODE</template>

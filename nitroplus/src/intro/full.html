@@ -1,0 +1,5 @@
+<script>/* Весь экран: браузер разрешает его только по касанию, поэтому включаем на первом же и возвращаем на следующем, если он сбросился */
+(()=>{const d=document,off=e=>e.target.closest?.('label:has(input[type=file]),#nCopy,#nPaste');   // выбору файла и буферу касание нужно самим
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||d.getElementById('door')||d.fullscreenElement||!d.fullscreenEnabled||off(e))return;d.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
+// игра идёт на боку: поворот можно закрепить, только когда полный экран уже включился
+d.addEventListener('fullscreenchange',()=>{const g=d.getElementById('game');if(d.fullscreenElement&&g&&!g.hidden)screen.orientation?.lock?.('landscape').catch(()=>{})})})()</script>
