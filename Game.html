@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.7';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.8';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -5501,7 +5501,7 @@ reg({id:'spider',name:ru('Паук'),tag:ru('Карты'),desc:ru('Пасьян�
   function move(p,i,q){if(!Tb.includes(q)||p===q||!run(p,i))return false;const c=p.cards[i],t=top(q);if(t&&t.r!==c.r+1)return false;
     snap();q.cards.push(...p.cards.splice(i));const n=top(p);if(n&&!n.up)n.up=true;moves++;msg='';beep(440,.04,'triangle');check(q);if(!fin())upd();return true}
   function tap(p,i){if(won)return;
-    if(p===stock){if(!stock.cards.length)return;if(Tb.some(t=>!t.cards.length)){msg=ru('Сдавать можно, когда нет пустых столбцов');shake(top(stock).el);upd();return}
+    if(p===stock){if(!stock.cards.length)return;if(Tb.some(t=>!t.cards.length)){msg=ru('Сдавать можно, когда нет пустых столбцов');shake(top(stock).el);haptic(30);upd();Tb.forEach(t=>{if(!t.cards.length)a.fxEl(t.slot,'fx-good')});return}
       snap();Tb.forEach(t=>{const c=stock.cards.pop();c.up=true;t.cards.push(c)});moves++;msg='';beep(500,.05);Tb.forEach(check);if(!fin())upd();return}
     if(!Tb.includes(p)||i<0)return;
     if(!run(p,i)){const e=p.cards[i];shake(e.el);haptic(30);toast(e.up?ru('Двигать можно только ряд одной масти по убыванию'):ru('Закрытая карта откроется, когда с неё уберут карты'));return}
