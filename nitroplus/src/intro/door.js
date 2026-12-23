@@ -25,8 +25,8 @@ function start(){
   const under=()=>[...document.body.children].filter(e=>e!==door&&e!==show&&!/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName));addEventListener('DOMContentLoaded',()=>under().forEach(e=>e.inert=true));
   const page=$('doorP'),code=$('doorC'),hit=$('doorH'),inp=$('doorI'),cv=$('doorN'),at=[0,0],OFF=.45;let ready=false,held=false,k=0,z=0,last=0,t=0,raf=0,buzz=0,G=null,N=null;
   $('doorR').onclick=()=>location.reload();
-  // клавиатуру открывает любое место внизу экрана, кроме кнопки перезагрузки; поле ввода стоит вверху, чтобы страница не уезжала
-  door.onclick=e=>{if(!ready&&!e.target.closest('#doorR')&&(e.target.closest('#doorD')||e.clientY>innerHeight*.6))inp.focus({preventScroll:true})};
+  // клавиатуру открывает грустный файл; поле ввода стоит вверху, чтобы страница не уезжала
+  $('doorF').onclick=()=>{if(!ready)inp.focus({preventScroll:true})};
   inp.oninput=()=>{const v=inp.value.replace(/\s/g,'').replace(/[‐-―−]/g,'-');for(let i=1;i<=Math.min(12,v.length);i++)if(mark(v.slice(-i))===MARK){inp.value='';inp.blur();inp.disabled=true;ready=true;code.textContent='0';hit.classList.add('z');try{G=new Glitch(cv,page,getComputedStyle(door).backgroundColor);G.arm()}catch(e){console.warn('Без глюков:',e)}try{N=new Noise();warm()}catch(e){console.warn('Без звука:',e)}return}if(v.length>40)inp.value=''};
   hit.oncontextmenu=door.oncontextmenu=e=>e.preventDefault();
   hit.onpointerdown=e=>{if(!ready||e.button)return;e.preventDefault();try{hit.setPointerCapture(e.pointerId)}catch{}held=true;N?.play('Glitch',k*HOLD);at[0]=e.clientX;at[1]=e.clientY;if(!raf){G?.arm();last=performance.now();raf=requestAnimationFrame(frame)}};
