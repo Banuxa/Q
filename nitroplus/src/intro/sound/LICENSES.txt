@@ -29,6 +29,8 @@ License: BSD-3-clause
  CREDITS.
 
 FluidR3 GM, Copyright 2000-2002, 2008 Frank Wen
+Fluid (R3) Mono GM, Copyright 2014-2017 Michael Cowgill
+MuseScore_General, Copyright 2018-2021 S. Christian Collins
 Permission is hereby granted, free of charge, to any person
  obtaining a copy of this software and associated documentation
  files (the "Software"), to deal in the Software without

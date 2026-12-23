@@ -1,5 +1,5 @@
 // Сборка запуска приставки: node build.mjs  (нужны three и esbuild: npm i --no-save three@0.188 esbuild)
-// Вставляет блок в ../../nitro.html (между <!--INTRO--> и <!--/INTRO-->): вход из door.html и door.js, видео флешбека flash-v.webm и flash-h.webm (их делает flashback.mjs), звук sound/glitch.ogg и sound/nitro.ogg (sound/door.py).
+// Вставляет блок в ../../nitro.html (между <!--INTRO--> и <!--/INTRO-->): вход из door.html и door.js, видео флешбека flash-v.webm и flash-h.webm (их делает flashback.mjs), звук sound/glitch.ogg (sound/door.py) и sound/nitro.ogg (sound/music.py).
 // NITRO_FILM=1 node build.mjs — вместо входа прежний ролик (main.js, shell.html)
 // NITRO_WORD=слово node build.mjs — сменить слово для входа; само слово в файлы не попадает
 import {readFileSync,writeFileSync} from 'node:fs';import {gzipSync} from 'node:zlib';import {createRequire} from 'node:module';import {dirname,join} from 'node:path';import {fileURLToPath} from 'node:url';

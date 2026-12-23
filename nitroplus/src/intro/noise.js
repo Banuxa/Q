@@ -1,4 +1,4 @@
-// Звук запуска: помехи, пока держат ноль, и дорожка с ударом и флешбеком. Записи из sound/door.py лежат в <template>
+// Звук запуска: помехи, пока держат ноль, и дорожка с ударом и флешбеком. Записи (sound/door.py и sound/music.py) лежат в <template>
 export class Noise{
   constructor(){this.now=null;const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;this.c=new C();this.b={};for(const k of['Glitch','Nitro'])this.b[k]=this.c.decodeAudioData(Uint8Array.from(atob(document.getElementById('introSnd'+k).content.textContent.trim()),c=>c.charCodeAt(0)).buffer);
     for(const k in this.b)this.b[k].catch(e=>console.warn('Без звука:',e));this.hide=()=>{if(document.hidden)this.stop(.02)};document.addEventListener('visibilitychange',this.hide)}

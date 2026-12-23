@@ -1,9 +1,9 @@
 // Рендер флешбека игр в видео: node flashback.mjs [v|h]  (нужны playwright, esbuild, three и ffmpeg; без видеокарты идёт минут десять)
-// Кладёт рядом flash-v.webm (вертикальный) и flash-h.webm (горизонтальный). Сценки те же, что в main.js. Меняешь CUT — пересведи и звук: sound/door.py
+// Кладёт рядом flash-v.webm (вертикальный) и flash-h.webm (горизонтальный). Сценки те же, что в main.js. Меняешь CUT — проверь и музыку: sound/music.py
 import {createRequire} from 'node:module';import {dirname,join} from 'node:path';import {fileURLToPath} from 'node:url';import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {spawnSync} from 'node:child_process';
 const here=dirname(fileURLToPath(import.meta.url)),mods=process.env.NODE_PATH?.split(':')[0]||join(process.cwd(),'node_modules'),rq=createRequire(join(mods,'x.js')),es=rq('esbuild'),{chromium}=createRequire(import.meta.url)('playwright');
-// сценка, кадр, начало внутри кадра, скорость, длительность: сначала можно разглядеть, к концу мелькает
-const CUT=[['royale','run',.5,1,.42],['race','chase',.75,1.1,.36],['foot','kick',1.0,1,.34],['boss','slam',1.0,1,.32],['snow','fire',.45,1,.26],['race','duel',.5,1.1,.24],['royale','drop',.4,1.6,.22],['foot','goal',.2,1.2,.2],['boss','roar',.4,1.2,.18],['race','jump',.4,1.6,.16],['foot','joy',.35,1.4,.14],['boss','leap',.45,1.6,.14],['race','chase',1.5,1,.12],['royale','fire',.6,1,.1]];
+// сценка, кадр, начало внутри кадра, скорость, длительность: ровно два такта музыки (150 ударов в минуту), сначала кадр на удар, к концу мелькает
+const CUT=[['royale','run',.5,1,0.4],['race','chase',.75,1.1,0.4],['foot','kick',1.0,1,0.4],['boss','slam',1.0,1,0.4],['snow','fire',.45,1,0.2],['race','duel',.5,1.1,0.2],['royale','drop',.4,1.6,0.2],['foot','goal',.2,1.2,0.2],['boss','roar',.4,1.2,0.2],['race','jump',.4,1.6,0.2],['foot','joy',.35,1.4,0.1],['boss','leap',.45,1.6,0.1],['race','chase',1.5,1,0.1],['royale','fire',.6,1,0.1]];
 const FPS=30,SUB=4,LEN=CUT.reduce((a,c)=>a+c[4],0),SIZE={v:[576,1200],h:[1200,576]};
 const dir=mkdtempSync(join(tmpdir(),'flash-'));es.buildSync({stdin:{contents:`import {make} from './main.js';window.make=make`,resolveDir:here},bundle:true,format:'iife',loader:{'.bin':'binary','.webp':'binary'},outfile:join(dir,'a.js'),nodePaths:[mods]});writeFileSync(join(dir,'a.html'),'<canvas id=c></canvas><script src=a.js></script>');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
