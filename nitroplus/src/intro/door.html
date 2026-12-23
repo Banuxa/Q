@@ -1,17 +1,24 @@
 <style>#door{position:fixed;inset:0;z-index:1001;overflow:hidden;background:#fff;color:#202124;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font:16px/1.5 Roboto,Arial,sans-serif}
-#door .dp{position:absolute;inset:0;padding:max(17vh,72px) 28px 0;max-width:600px;margin:0 auto}
-#door h1{display:inline-block;margin:0 0 14px -4px;padding:4px;font:500 76px/1 Roboto,Arial,sans-serif;letter-spacing:-.02em;color:#5f6368}#door h1.z{touch-action:none;min-width:88px}
-#door p{margin:0 0 12px;color:#5f6368}#door p.t{font-size:22px;line-height:1.3;color:#202124}
-#door button{margin-top:14px;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#1a73e8;color:#fff;font:500 14px Roboto,Arial,sans-serif}
+#door{-webkit-tap-highlight-color:transparent}
+#door .dp{position:absolute;inset:0;padding:min(107.5px,14.4vh) 24px 0;color:#5f6368}
+#door svg{display:block;width:36px;height:43.2px;fill:#757575}
+#door h1{margin:52px 0 0;font:500 22.5px/29px Roboto,Arial,sans-serif;letter-spacing:0;color:inherit}
+#door p{margin:0;color:inherit;font-size:14.25px;line-height:23px}#door h1+p{margin-top:16.5px}#door p.y{margin-top:8px}#door p.r{font-size:15px;line-height:24px}
+#doorH{display:inline-block;margin:1px 0 0 -24px;padding:16px 72px 16px 24px;font-size:12px;line-height:20px}#doorH.z{touch-action:none}
+#door button{position:absolute;left:24px;right:24px;bottom:85px;height:48px;padding:0;border:0;border-radius:20px;background:#1a73e8;color:#fff;font:500 14px Roboto,Arial,sans-serif}#door #doorD{bottom:25px;background:none;color:#1a73e8}
 #doorN{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
-#doorB{position:absolute;inset:auto 0 0;height:26vh}
 #door input{position:absolute;top:8px;left:8px;width:40px;height:20px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;font-size:16px}
-@media(prefers-color-scheme:dark){#door{background:#202124;color:#e8eaed}#door h1,#door p{color:#9aa0a6}#door p.t{color:#e8eaed}#door button{background:#8ab4f8;color:#202124}}
-@media(max-height:480px){#door .dp{padding-top:28px}#door h1{font-size:56px;margin-bottom:6px}}
+@media(prefers-color-scheme:dark){#door{background:#202124}#door .dp{color:#9aa0a6}#door svg{fill:#acacac}#door button{background:#8cb4f9;color:#202124}#door #doorD{color:#8cb4f9}}
+@media(min-width:601px),(max-height:480px){#door .dp{max-width:600px;margin:0 auto}#door button{left:auto;bottom:auto;top:min(430px,82vh);width:auto;height:36px;padding:0 18px}#door #doorD{left:24px;right:auto;bottom:auto;padding:0}}
+@media(max-height:480px){#door .dp{padding-top:20px}#door h1{margin-top:18px}#door h1+p{margin-top:8px}#door p.y{margin-top:2px}#doorH{margin-top:0;padding-top:6px;padding-bottom:18px}}
 #show{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #show .nw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#show .nw.dim{background:rgba(0,0,0,.35)}#show .il{width:min(74vw,360px);height:auto;overflow:visible}#show .dim .il{filter:drop-shadow(0 3px 10px #000)}
-#show .fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 16px;color:#fff;text-align:center}#show .fb b{font:900 52px/1 Roboto,system-ui,sans-serif}#show .fb small{font-size:14px}
+#show .fb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #introAgain{min-height:48px;padding:0 16px;margin-left:auto;border:0;border-radius:6px;background:none;color:var(--dim);font:600 14px Roboto,system-ui,sans-serif;cursor:pointer}#introAgain:focus-visible{outline:3px solid #fff;outline-offset:-3px}</style>
-<div id="door" hidden><div class="dp" id="doorP"><h1 id="doorC">404</h1><p class="t">Nie znaleziono strony</p><p>Strona, której szukasz, nie istnieje, została usunięta lub przeniesiona pod inny adres.</p><p>Sprawdź, czy adres jest wpisany poprawnie, i spróbuj ponownie.</p><button type="button" id="doorR">Odśwież stronę</button></div><canvas id="doorN" aria-hidden="true"></canvas><div id="doorB"></div><input id="doorI" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" tabindex="-1" aria-hidden="true"></div>
+<div id="door" hidden><div class="dp" id="doorP"><svg viewBox="0 0 10 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h7v1H1v10h8V5H5V1h1v3h4v8H0zM7 1h1v1H7zM8 2h1v1H8zM9 3h1v1H9zM2.5 3h1v2h-1zM3.5 7.7h3v1h-3zM2.5 8.7h1v1h-1zM6.5 8.7h1v1h-1z"/></svg><h1>This site can’t be reached</h1><p><b>NITRO</b> file could not be found.</p><p class="y">Try:</p><p class="r">Retry</p><div id="doorH"><span>Error</span> <span id="doorC">404</span></div><button type="button" id="doorR">Reload</button><button type="button" id="doorD">Details</button></div><canvas id="doorN" aria-hidden="true"></canvas><input id="doorI" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" tabindex="-1" aria-hidden="true"></div>
 <div id="show" hidden></div>
+<template id="introFlashV"><!--FILE flash-v.webm--></template>
+<template id="introFlashH"><!--FILE flash-h.webm--></template>
+<template id="introSndGlitch"><!--FILE sound/glitch.ogg--></template>
+<template id="introSndNitro"><!--FILE sound/nitro.ogg--></template>
 <script>DOOR</script>

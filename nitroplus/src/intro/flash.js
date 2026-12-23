@@ -1,7 +1,11 @@
-// ЗАГЛУШКА флешбека игр позади логотипа: цветные карточки вместо сценок. Настоящий ролик подставить сюда же: el на весь экран, draw(t) по времени t, LEN секунд
-const CARDS=[['Рояль','#5f7d3a','#b8d3e8'],['Гонки','#3b0f5c','#ff3fc4'],['Футбол','#1f7a2c','#f2b21c'],['Дракон','#2a0d06','#ff7a1c'],['Снег','#8fa6bd','#ffffff']],STEP=.27;
-export const LEN=3;
+// Флешбек игр позади логотипа: готовое видео из flashback.mjs (вертикальное или горизонтальное, по экрану), лежит в <template>
+export const LEN=3.2;
+const url={},src=k=>url[k]=url[k]||URL.createObjectURL(new Blob([Uint8Array.from(atob(document.getElementById('introFlash'+k).content.textContent.trim()),c=>c.charCodeAt(0))],{type:'video/webm'}));
+let warm=null;
+const make=()=>{const k=innerWidth>innerHeight?'H':'V';if(warm&&warm.k===k)return warm;const v=document.createElement('video');v.className='fb';v.muted=v.playsInline=true;v.disableRemotePlayback=true;v.preload='auto';v.src=src(k);v.load();return warm={k,v}};
+export const ready=()=>make(); // заранее, пока держат ноль: чтобы первый кадр не опоздал
 export class Flash{
-  constructor(){this.el=document.createElement('div');this.el.className='fb';this.b=document.createElement('b');const s=document.createElement('small');s.textContent='здесь будет флешбек игр';this.el.append(this.b,s);this.i=-1}
-  draw(t){const i=Math.floor(t/STEP),k=t/STEP-i;if(i!==this.i){this.i=i;const [n,a,c]=CARDS[i%CARDS.length];this.b.textContent=n;this.el.style.background=`linear-gradient(${i*47}deg,${a} 55%,${c})`}this.b.style.transform=`scale(${1.25-.2*k})`}
+  constructor(still){this.el=make().v;warm=null;this.still=still;this.on=false;if(still)this.el.currentTime=.25}
+  draw(t){const v=this.el;if(this.still)return;if(!this.on){this.on=true;v.play().catch(()=>{})}else if(!v.seeking&&!v.ended&&v.readyState>2&&Math.abs(v.currentTime-t)>.2)v.currentTime=Math.min(LEN-.05,t+.05)}
+  stop(){this.el.pause();this.el.removeAttribute('src');this.el.load()}
 }

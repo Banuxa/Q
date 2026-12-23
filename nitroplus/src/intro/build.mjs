@@ -1,5 +1,5 @@
 // Сборка запуска приставки: node build.mjs  (нужны three и esbuild: npm i --no-save three@0.188 esbuild)
-// Вставляет блок в ../../nitro.html (между <!--INTRO--> и <!--/INTRO-->): вход из door.html и door.js, флешбек пока заглушка flash.js.
+// Вставляет блок в ../../nitro.html (между <!--INTRO--> и <!--/INTRO-->): вход из door.html и door.js, видео флешбека flash-v.webm и flash-h.webm (их делает flashback.mjs), звук sound/glitch.ogg и sound/nitro.ogg (sound/door.py).
 // NITRO_FILM=1 node build.mjs — вместо входа прежний ролик (main.js, shell.html)
 // NITRO_WORD=слово node build.mjs — сменить слово для входа; само слово в файлы не попадает
 import {readFileSync,writeFileSync} from 'node:fs';import {gzipSync} from 'node:zlib';import {createRequire} from 'node:module';import {dirname,join} from 'node:path';import {fileURLToPath} from 'node:url';
@@ -15,6 +15,7 @@ const parts=[...bins,Buffer.from(r.outputFiles[0].contents)],hd=Buffer.alloc(4+4
 const code=gzipSync(Buffer.concat([hd,...parts]),{level:9}).toString('base64'),snd=readFileSync(join(here,'sound/track.ogg')).toString('base64');
 return read('shell.html').replace(/<!--\/?CSS-->/g,'').replace('\nFULL\n',()=>'\n'+full+'\n').replace('LOAD',()=>LOAD).replace('>SOUND<',()=>'>'+snd+'<').replace('>CODE<',()=>'>'+code+'<')}
 async function door(){const r=await es.build({...opt,entryPoints:[join(here,'door.js')],format:'iife'});
-return '<!--INTRO-->\n'+read('door.html').replace('DOOR</script>',()=>r.outputFiles[0].text.trim()+'</script>')+'\n'+full+'\n<!--/INTRO-->'}
+const b64=f=>readFileSync(join(here,f)).toString('base64');
+return '<!--INTRO-->\n'+read('door.html').replace(/<!--FILE (\S+)-->/g,(_,f)=>b64(f)).replace('DOOR</script>',()=>r.outputFiles[0].text.trim()+'</script>')+'\n'+full+'\n<!--/INTRO-->'}
 const put=(file,tag,block,before)=>{const f=join(here,file),re=new RegExp(`<!--${tag}-->[\\s\\S]*<!--/${tag}-->`);let h=readFileSync(f,'utf8');h=re.test(h)?h.replace(re,()=>block):before(h,block);writeFileSync(f,h);console.log(file,'блок',(block.length/1024).toFixed(0),'КБ, файл',(h.length/1024).toFixed(0),'КБ')};
 put('../../nitro.html','INTRO',await(E.NITRO_FILM?film():door()),(h,b)=>h.replace('<body>',()=>'<body>\n'+b));
