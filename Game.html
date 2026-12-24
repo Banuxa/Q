@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.12';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.13';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -5465,10 +5465,10 @@ reg({id:'klondike',name:ru('Косынка'),tag:ru('Карты'),desc:ru('Кл�
     return need.length?ru('Некуда положить ')+RL(c.r)+SU[c.s]+ru('. Подойдёт: ')+need.join(ru(' или ')):ru('Король уже в начале столбца')}
   // подсказка: полезный ход мигает (открыть закрытую карту > в дом > со сброса в раскладку > освободить столбец), иначе — колода;
   // повторное нажатие без хода — следующий ход из списка (hSig — раскладка, при которой его собрали)
-  let hSig='',hK=0;
+  let hSig='',hK=0,hN=0;
   function hintPick(ms){const by=new Map();ms.forEach(m=>{const k=m.p.cards[m.i];if(!by.has(k)||by.get(k).v<m.v)by.set(k,m)});
     const l=[...by.values()].sort((x,y)=>y.v-x.v);if(!l.length)return null;
-    const sg=piles.map(p=>p.cards.length+(p.cards.length?':'+top(p).r+top(p).s:'')).join(',');hK=sg===hSig?(hK+1)%l.length:0;hSig=sg;return l[hK]}
+    const sg=piles.map(p=>p.cards.length+(p.cards.length?':'+top(p).r+top(p).s:'')).join(',');hK=sg===hSig?(hK+1)%l.length:0;hSig=sg;hN=l.length;return l[hK]}
   function hint(){if(T.busy||won)return;const ms=[];
     piles.forEach(p=>p.cards.forEach((c,i)=>{if(!(p===waste||F.includes(p)?i===p.cards.length-1:Tb.includes(p)&&c.up))return;
       const opens=Tb.includes(p)&&i>0&&!p.cards[i-1].up;
@@ -5478,7 +5478,8 @@ reg({id:'klondike',name:ru('Косынка'),tag:ru('Карты'),desc:ru('Кл�
         if(v>0)ms.push({p,i,q,v})})}));
     const best=hintPick(ms);
     const glow=el=>{a.fxEl(el,'fx-good');a.after(500,()=>a.fxEl(el,'fx-good'))};haptic(15);
-    if(best){best.p.cards.slice(best.i).forEach(c=>glow(c.el));glow(best.q.cards.length?top(best.q).el:best.q.slot);SFX.tap();return}
+    if(best){best.p.cards.slice(best.i).forEach(c=>glow(c.el));glow(best.q.cards.length?top(best.q).el:best.q.slot);SFX.tap();
+      if(hN>1){const r=best.p.cards[best.i].el.getBoundingClientRect();fxText(r.left+r.width/2,r.top+8,(hK+1)+'/'+hN,C.green)}return}
     if(stock.cards.length||waste.cards.length){glow(stock.cards.length?top(stock).el:stock.slot);toast(stock.cards.length?ru('Ходов в раскладке нет: открой карту из колоды'):ru('Ходов в раскладке нет: переверни сброс в колоду'));return}
     toast(ru('Ходов больше нет: начни заново'))}
   const avail=()=>[waste,...Tb].filter(p=>p.cards.length).map(p=>[p,p.cards.length-1]);
@@ -5536,10 +5537,10 @@ reg({id:'spider',name:ru('Паук'),tag:ru('Карты'),desc:ru('Пасьян�
     toast(c.r===13&&i===0?ru('Король уже в начале столбца'):ru('Некуда положить ')+RL(c.r)+SU[c.s]+ru('. Подойдёт: ')+(c.r<13?RL(c.r+1)+ru(' сверху столбца')+(i>0?ru(' или ')+ru('пустой столбец'):''):ru('пустой столбец')))}
   // подсказка: полезный ход мигает (открыть закрытую карту > освободить столбец > ряд той же масти > открыть карту под рядом), иначе — колода;
   // повторное нажатие без хода — следующий ход из списка
-  let hSig='',hK=0;
+  let hSig='',hK=0,hN=0;
   function hintPick(ms){const by=new Map();ms.forEach(m=>{const k=m.p.cards[m.i];if(!by.has(k)||by.get(k).v<m.v)by.set(k,m)});
     const l=[...by.values()].sort((x,y)=>y.v-x.v);if(!l.length)return null;
-    const sg=piles.map(p=>p.cards.length+(p.cards.length?':'+top(p).r+top(p).s:'')).join(',');hK=sg===hSig?(hK+1)%l.length:0;hSig=sg;return l[hK]}
+    const sg=piles.map(p=>p.cards.length+(p.cards.length?':'+top(p).r+top(p).s:'')).join(',');hK=sg===hSig?(hK+1)%l.length:0;hSig=sg;hN=l.length;return l[hK]}
   function hint(){if(T.busy||won)return;const ms=[];
     Tb.forEach(p=>p.cards.forEach((c,i)=>{if(!run(p,i))return;const pr=p.cards[i-1];
       Tb.forEach(q=>{if(q===p)return;const t=top(q);let v=0;
@@ -5549,7 +5550,8 @@ reg({id:'spider',name:ru('Паук'),tag:ru('Карты'),desc:ru('Пасьян�
         ms.push({p,i,q,v})})}));
     const best=hintPick(ms);
     const glow=el=>{a.fxEl(el,'fx-good');a.after(500,()=>a.fxEl(el,'fx-good'))};haptic(15);
-    if(best){best.p.cards.slice(best.i).forEach(c=>glow(c.el));glow(best.q.cards.length?top(best.q).el:best.q.slot);SFX.tap();return}
+    if(best){best.p.cards.slice(best.i).forEach(c=>glow(c.el));glow(best.q.cards.length?top(best.q).el:best.q.slot);SFX.tap();
+      if(hN>1){const r=best.p.cards[best.i].el.getBoundingClientRect();fxText(r.left+r.width/2,r.top+8,(hK+1)+'/'+hN,C.green)}return}
     if(stock.cards.length){const em=Tb.filter(t=>!t.cards.length);if(em.length){em.forEach(t=>glow(t.slot));toast(ru('Заполни пустой столбец, потом сдай карты из колоды'))}
       else{glow(top(stock).el);toast(ru('Ходов нет: сдай карты из колоды'))}return}
     toast(ru('Ходов больше нет: начни заново'))}
