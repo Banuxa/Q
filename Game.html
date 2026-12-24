@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Карманная аркада</title>
-<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.10';window.ARC_BETA=true</script>
+<script>/* ВЕРСИЯ АРКАДЫ — повышай при каждой правке Game.html (правило в CLAUDE.md, раздел «Версия») */window.ARC_VER='0.35.11';window.ARC_BETA=true</script>
 <script id="i18n">/* ===== ЯЗЫК ИНТЕРФЕЙСА: русский (исходный) или украинский =====
    Строки в коде пишутся по-русски и оборачиваются в ru('…'); статичную разметку переводит i18nDom().
    Перевод — словарь UK ниже: "русская строка":"українська". Нет в словаре — остаётся по-русски.
@@ -365,6 +365,8 @@ const UK={"Закрытая карта откроется, когда с неё 
 "Твой ход ✕":"Твій хід ✕",
 "Ход соперника · ты играешь ○":"Хід суперника · ти граєш ○",
 "Твой ход":"Твій хід",
+"Повышать нельзя: ва-банк был меньше минимального рейза — только колл или пас":"Підвищувати не можна: ва-банк був менший за мінімальний рейз — лише колл або пас",
+" · без повышения":" · без підвищення",
 "Ходят крестики ✕":"Ходять хрестики ✕",
 " · ничьих ":" · нічиїх ",
 "Ничья":"Нічия",
@@ -5832,7 +5834,7 @@ reg({id:'poker',name:'Покер',tag:ru('Карты'),net:{key:'pk.mode',val:'n
   a.btn('✕',rz,()=>{rOpen=false;render()},'kx');const rzOk=a.btn(ru('Поставить'),rz,()=>confirmRaise(),'on kok');
   const LV=[[10,20],[15,30],[25,50],[40,80],[50,100],[75,150],[100,200],[150,300],[200,400],[300,600],[500,1000],[750,1500],[1000,2000],[1500,3000],[2500,5000],[4000,8000],[6000,12000],[10000,20000],[15000,30000],[25000,50000],[40000,80000]];
   const BOT=['Борис',ru('Вера'),'Гоша',ru('Дина'),ru('Егор')];
-  let S=null,V=null,me=0,rOpen=false,rAmt=0,counted=false,lobby=null,pre='',preKey='',panelK='',panelSig='',stBase='',tickS=-1,tmEls=[];
+  let S=null,V=null,me=0,rOpen=false,rAmt=0,counted=false,lobby=null,pre='',preKey='',panelK='',panelSig='',stBase='',tickS=-1,tmEls=[],noReK='';
   const seenK=new Set();let dealI=0;
   // ---- правила (на полном состоянии S у хоста и на виде V у гостя) ----
   const live=X=>[...Array(X.n).keys()].filter(q=>!X.folded[q]);
@@ -6069,7 +6071,9 @@ reg({id:'poker',name:'Покер',tag:ru('Карты'),net:{key:'pk.mode',val:'n
     hideAll();
     if(L.length&&rOpen){rz.hidden=false;rAmt=clampAmt(rAmt||R.min);rzShow()}
     else if(L.length){foldB.hidden=!has('fold');callB.hidden=false;callB.textContent=has('check')?'Чек':'Колл '+fmtN(tc);
-      raiseB.hidden=!R;raiseB.textContent=X.curBet?'Рейз…':'Ставка…';allB.hidden=!has('allin')}
+      raiseB.hidden=!R;raiseB.textContent=X.curBet?'Рейз…':'Ставка…';allB.hidden=!has('allin');
+      // неполный ва-банк не открывает торговлю: объясняем, куда делся «Рейз» (один раз на круг)
+      if(X.noRe&&X.noRe[me]){const k=X.handNo+'.'+X.street+'.'+X.curBet;if(k!==noReK){noReK=k;toast(ru('Повышать нельзя: ва-банк был меньше минимального рейза — только колл или пас'))}}}
     else if(!X.res&&!X.over&&!X.abort&&!myOut&&!X.folded[me]&&!X.allin[me]){preCF.hidden=preCall.hidden=false;
       preCF.classList.toggle('on',pre==='cf');preCall.classList.toggle('on',pre==='call');preCall.textContent=ru('Колл любую')}
     if(X.res&&!X.over&&host)nextB.hidden=false;
@@ -6083,7 +6087,7 @@ reg({id:'poker',name:'Покер',tag:ru('Карты'),net:{key:'pk.mode',val:'n
       s+=X.res.show.length?' — '+(ws[0].name||''):ru(', остальные спасовали');
       if(!X.hands[me].length||!X.chips[me]&&net)s+=ru(' · ты выбыл, смотришь игру');
       status.textContent=s+(host?ru(' · «Дальше» — новая раздача'):ru(' · ждём новую раздачу'));return}
-    if(X.toAct===me){stBase=tc?ru('Твой ход: ')+fmtN(tc)+ru(' чтобы уравнять'):ru('Твой ход');status.textContent=stBase+(timed?' · '+Math.ceil(Math.max(0,X.dlL-performance.now())/1000)+' с':'')}
+    if(X.toAct===me){stBase=(tc?ru('Твой ход: ')+fmtN(tc)+ru(' чтобы уравнять'):ru('Твой ход'))+(X.noRe&&X.noRe[me]?ru(' · без повышения'):'');status.textContent=stBase+(timed?' · '+Math.ceil(Math.max(0,X.dlL-performance.now())/1000)+' с':'')}
     else if(X.toAct<0)status.textContent=X.reveal?ru('Все ва-банк — открываем карты'):'…';
     else status.textContent=(net?ru('Ходит '):ru('Думает '))+nm(X.toAct)+(X.folded[me]?ru(' · ты спасовал'):pre?ru(' · ход выбран заранее'):'')}
   // ---- журнал и таблица комбинаций ----
